@@ -1,0 +1,3549 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marina POS - App Cameriere</title>
+    <style>
+        /* STILI PRINCIPALI DELL'APP CAMERIERA */
+        :root {
+            --bg: #050819;
+            --glass: #0d1b2f;
+            --panel: #0b1224;
+            --accent: #22c55e;
+            --accent-soft: rgba(34, 197, 94, 0.08);
+            --accent-strong: rgba(34, 197, 94, 0.25);
+            --danger: #ef4444;
+            --danger-soft: rgba(248, 113, 113, 0.12);
+            --info: #38bdf8;
+            --muted: #94a3b8;
+            --text: #e5e7eb;
+            --border: rgba(148, 163, 184, 0.38);
+            --ring: rgba(56, 189, 248, 0.35);
+            --shadow: 0 18px 45px rgba(15, 23, 42, 0.75);
+            --radius: 16px;
+            --nuovo-fucsia: #FF00FF;
+            --nuovo-fucsia-glow: #FF4DFF;
+            --nuovo-fucsia-soft: rgba(255, 0, 255, 0.3);
+            --phase-color: #FFD700;
+            --phase-color-soft: rgba(255, 215, 0, 0.2);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            height: 100%;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            color: var(--text);
+            background: #020617;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at top, rgba(56, 189, 248, 0.18), transparent 58%),
+                radial-gradient(circle at 15% 80%, rgba(34, 197, 94, 0.18), transparent 55%),
+                radial-gradient(circle at 80% 90%, rgba(129, 140, 248, 0.16), transparent 55%),
+                radial-gradient(circle at 20% 20%, rgba(255, 0, 255, 0.12), transparent 40%);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* HEADER */
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(10, 17, 40, 0.95);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-bottom: 1px solid var(--ring);
+            padding: 12px 16px;
+            box-shadow: 0 8px 30px rgba(15, 23, 42, 0.9);
+        }
+
+        .app-title {
+            font-weight: 700;
+            font-size: 18px;
+            letter-spacing: 0.06em;
+            color: #e2e8f0;
+        }
+
+        .app-subtitle {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        .status-badge {
+            background: var(--accent-soft);
+            border: 1px solid var(--accent);
+            border-radius: 20px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        /* STATS PANEL */
+        .stats-panel {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 8px;
+            padding: 12px 16px;
+            background: var(--glass);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 8px;
+            background: var(--panel);
+            border-radius: 12px;
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        .stat-value.nuovo { 
+            color: var(--nuovo-fucsia);
+            text-shadow: 0 0 10px rgba(255, 0, 255, 0.7), 0 0 20px rgba(255, 0, 255, 0.5);
+        }
+        .stat-value.preparazione { color: #FF8A00; }
+        .stat-value.pronto { color: #39FF14; }
+        .stat-value.servito { color: #00E5FF; }
+        .stat-value.conto { color: #FFD700; }
+
+        /* GRIGLIA TAVOLI */
+        .tables-container {
+            padding: 16px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 12px;
+        }
+
+        .table-card {
+            background: radial-gradient(circle at top left, rgba(129, 140, 248, 0.35), transparent 55%), rgba(15, 23, 42, 0.96);
+            border-radius: 16px;
+            border: 2px solid var(--border);
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-size: 18px;
+            font-weight: 800;
+            cursor: pointer;
+            -webkit-user-select: none;
+            user-select: none;
+            position: relative;
+            transition: all 0.3s ease;
+            padding: 12px;
+        }
+
+        .table-card:hover {
+            transform: scale(1.05);
+        }
+
+        .table-card.libero {
+            border-color: #2E4F3A;
+            background: radial-gradient(circle at top left, rgba(46, 79, 58, 0.22), transparent 60%), rgba(15, 23, 42, 0.96);
+            box-shadow: inset 0 0 0 1px rgba(46, 79, 58, 0.55);
+            animation: none !important;
+        }
+
+        .table-card.nuovo {
+            border-color: var(--nuovo-fucsia);
+            background: radial-gradient(circle at top left, rgba(255, 0, 255, 0.35), transparent 55%), rgba(15, 23, 42, 0.96);
+            animation: border-blink-nuovo 1.05s infinite;
+        }
+
+        .table-card.preparazione {
+            border-color: #FF8A00;
+            background: radial-gradient(circle at top left, rgba(255, 138, 0, 0.35), transparent 55%), rgba(15, 23, 42, 0.96);
+            animation: border-blink-preparazione 1.15s infinite;
+        }
+
+        .table-card.pronto {
+            border-color: #39FF14;
+            background: radial-gradient(circle at top left, rgba(57, 255, 20, 0.35), transparent 55%), rgba(15, 23, 42, 0.96);
+            animation: border-blink-pronto 1.15s infinite;
+        }
+
+        .table-card.servito {
+            border-color: #00E5FF;
+            background: radial-gradient(circle at top left, rgba(0, 229, 255, 0.35), transparent 55%), rgba(15, 23, 42, 0.96);
+            animation: border-blink-servito 1.15s infinite;
+        }
+
+        .table-card.conto {
+            border-color: #FFD700;
+            background: radial-gradient(circle at top left, rgba(255, 215, 0, 0.30), transparent 55%), rgba(15, 23, 42, 0.96);
+            animation: border-blink-conto 1.15s infinite;
+        }
+
+        .table-badge {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: #dc2626;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 999px;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .table-status {
+            position: absolute;
+            bottom: 8px;
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .table-amount {
+            font-size: 14px;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        /* BADGE FASE */
+        .phase-badge {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            background: var(--phase-color);
+            color: #000;
+            padding: 2px 6px;
+            border-radius: 999px;
+            font-size: 10px;
+            font-weight: 700;
+            box-shadow: 0 0 8px rgba(255, 215, 0, 0.7);
+        }
+
+        /* MODAL DETTAGLIO TAVOLO */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(5, 8, 25, 0.95);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: var(--glass);
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            max-width: 500px;
+            width: 100%;
+            max-height: 90vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .modal-body {
+            padding: 16px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .modal-footer {
+            padding: 16px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 10px;
+
+            /* FIX: bottoni sempre dentro e cliccabili su mobile */
+            flex-wrap: wrap;
+            justify-content: space-between;
+
+            position: sticky;
+            bottom: 0;
+            z-index: 10001;
+            background: linear-gradient(to top, rgba(5, 8, 25, 0.98), rgba(5, 8, 25, 0.88));
+            padding-bottom: calc(16px + env(safe-area-inset-bottom));
+        }
+
+        .order-list {
+            max-height: 300px;
+            overflow-y: auto;
+            margin: 12px 0;
+        }
+
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px;
+            border-bottom: 1px solid var(--border);
+            align-items: center;
+        }
+
+        .order-info {
+            flex: 1;
+        }
+
+        .order-name {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .order-details {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .order-status {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .order-status.pronto {
+            background: #8b5cf6;
+            color: white;
+        }
+
+        .order-status.preparazione {
+            background: #f59e0b;
+            color: black;
+        }
+
+        .order-status.nuovo {
+            background: var(--nuovo-fucsia);
+            color: white;
+            box-shadow: 0 0 8px rgba(255, 0, 255, 0.6);
+        }
+
+        .empty-state {
+            padding: 20px;
+            text-align: center;
+            color: var(--muted);
+            border: 1px dashed var(--border);
+            border-radius: 12px;
+        }
+
+        /* BOTTONI */
+        .btn {
+            border: none;
+            border-radius: 999px;
+            padding: 10px 16px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            color: #0b1224;
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            border: 1px solid rgba(34, 197, 94, 0.9);
+            box-shadow: 0 12px 25px rgba(22, 163, 74, 0.65);
+            transition: all 0.2s ease;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px rgba(22, 163, 74, 0.8);
+        }
+
+        .btn.alt {
+            color: #fff;
+            background: linear-gradient(135deg, #0ea5e9, #2563eb);
+            border-color: rgba(37, 99, 235, 0.9);
+        }
+
+        .btn.danger {
+            color: #fff;
+            background: linear-gradient(135deg, #f97373, #ef4444);
+            border-color: rgba(248, 113, 113, 0.9);
+        }
+
+        .btn.ghost {
+            color: var(--muted);
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid var(--border);
+            box-shadow: none;
+        }
+
+        .btn.sm {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        /* NOTIFICHE */
+        .notification {
+            position: fixed;
+            top: 70px;
+            right: 20px;
+            z-index: 1000;
+            max-width: 350px;
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 12px;
+            margin-bottom: 8px;
+            box-shadow: var(--shadow);
+            animation: slideIn 0.3s ease;
+            border-left: 4px solid var(--info);
+        }
+
+        .notification.success {
+            border-left-color: var(--accent);
+        }
+
+        .notification.error {
+            border-left-color: var(--danger);
+        }
+
+        /* ANIMAZIONI */
+        @keyframes pulse-glow {
+            0% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(139, 92, 246, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0); }
+        }
+
+        /* === LAMPEGGIO CONTORNO (STATI) === */
+        @keyframes border-blink-preparazione {
+            0%, 100% { box-shadow: 0 0 0 2px rgba(255, 138, 0, 0.25), 0 0 0 rgba(255, 138, 0, 0.0); }
+            50%      { box-shadow: 0 0 0 2px rgba(255, 138, 0, 1),    0 0 22px rgba(255, 138, 0, 0.85); }
+        }
+        @keyframes border-blink-pronto {
+            0%, 100% { box-shadow: 0 0 0 2px rgba(57, 255, 20, 0.22), 0 0 0 rgba(57, 255, 20, 0.0); }
+            50%      { box-shadow: 0 0 0 2px rgba(57, 255, 20, 1),    0 0 22px rgba(57, 255, 20, 0.85); }
+        }
+        @keyframes border-blink-servito {
+            0%, 100% { box-shadow: 0 0 0 2px rgba(0, 229, 255, 0.22), 0 0 0 rgba(0, 229, 255, 0.0); }
+            50%      { box-shadow: 0 0 0 2px rgba(0, 229, 255, 1),    0 0 22px rgba(0, 229, 255, 0.85); }
+        }
+        @keyframes border-blink-conto {
+            0%, 100% { box-shadow: 0 0 0 2px rgba(255, 215, 0, 0.22), 0 0 0 rgba(255, 215, 0, 0.0); }
+            50%      { box-shadow: 0 0 0 2px rgba(255, 215, 0, 1),    0 0 22px rgba(255, 215, 0, 0.85); }
+        }
+        
+        /* CAMBIATO: animazione fucsia glow per nuovo */
+        @keyframes border-blink-nuovo {
+            0%, 100% { 
+                box-shadow: 0 0 0 2px rgba(255, 0, 255, 0.3), 0 0 0 rgba(255, 0, 255, 0.0);
+                border-color: var(--nuovo-fucsia);
+            }
+            50% { 
+                box-shadow: 0 0 0 3px var(--nuovo-fucsia-glow), 0 0 25px rgba(255, 77, 255, 0.9);
+                border-color: var(--nuovo-fucsia-glow);
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .stats-panel {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            
+            .tables-container {
+                grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            }
+            
+            .table-card {
+                min-height: 110px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .tables-container {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            
+            .table-card {
+                min-height: 100px;
+            }
+            
+            .app-title {
+                font-size: 16px;
+            }
+            
+            .modal-content {
+                margin: 10px;
+            }
+        }
+
+        /* NUOVI STILI PER IL MENU DI GESTIONE TAVOLO */
+        .table-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            flex: 1;
+            min-width: 120px;
+            text-align: center;
+            padding: 12px;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .action-btn:hover {
+            background: var(--accent-soft);
+            transform: translateY(-2px);
+        }
+
+        .action-icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .action-label {
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .menu-items {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-top: 16px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .menu-item {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .menu-item:hover {
+            background: var(--accent-soft);
+            transform: translateY(-2px);
+        }
+
+        .menu-item-name {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .menu-item-price {
+            font-size: 14px;
+            color: var(--accent);
+        }
+
+        .menu-categories{
+            display:grid;
+            grid-template-columns:repeat(4, minmax(0, 1fr));
+            gap:10px;
+            margin-bottom:16px;
+            overflow:visible;
+            padding-bottom:0;
+        }
+
+        .category-btn {
+            padding: 10px 8px;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+
+            /* FIX testo che esce */
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            max-width: 100%;
+            overflow: hidden;
+
+            /* 2 righe max (clamp) */
+            white-space: normal;
+            line-height: 1.1;
+            font-size: 12px;
+            font-weight: 800;
+
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+
+        .category-btn.active {
+            background: var(--accent-soft);
+            border-color: var(--accent);
+        }
+
+        .cart-items {
+            max-height: 200px;
+            overflow-y: auto;
+            margin: 16px 0;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .cart-item-info {
+            flex: 1;
+        }
+
+        .cart-item-name {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .cart-item-details {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .cart-item-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .qty-btn {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        /* NUOVI STILI PER IL SISTEMA DI PAGAMENTO */
+        .payment-methods {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin: 16px 0;
+        }
+
+        .payment-method {
+            padding: 12px;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        .payment-method:hover {
+            background: var(--accent-soft);
+            transform: translateY(-2px);
+        }
+
+        .payment-method.selected {
+            background: var(--accent-soft);
+            border-color: var(--accent);
+        }
+
+        .payment-icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .payment-label {
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .payment-details {
+            margin-top: 16px;
+            padding: 16px;
+            background: var(--panel);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .payment-summary {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .cash-input {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .form-input {
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--glass);
+            color: var(--text);
+            font-size: 14px;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .receipt {
+            background: white;
+            color: black;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: monospace;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .receipt-header {
+            text-align: center;
+            margin-bottom: 16px;
+            border-bottom: 1px dashed #000;
+            padding-bottom: 8px;
+        }
+
+        .receipt-line {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 4px;
+        }
+
+        .receipt-total {
+            border-top: 1px dashed #000;
+            padding-top: 8px;
+            margin-top: 8px;
+            font-weight: bold;
+        }
+    
+        /* ===== TIMER PRONTO (APP CAMERIERA) ===== */
+        .table-card { position: relative; }
+        .table-timer{
+            position:absolute;
+            bottom:6px;
+            right:8px;
+            font-size:11px;
+            font-weight:900;
+            color:#ffffff;
+            background:rgba(0,0,0,.45);
+            padding:2px 6px;
+            border-radius:6px;
+        }
+
+        /* ===== FASE SEPARATOR ===== */
+        .round-sep {
+            margin: 12px 0;
+            padding: 8px 0;
+            border-top: 2px dashed rgba(255, 255, 255, 0.3);
+            border-bottom: 2px dashed rgba(255, 255, 255, 0.3);
+            text-align: center;
+        }
+
+        .round-tag {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 900;
+            padding: 4px 12px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            background: var(--phase-color-soft);
+            color: var(--phase-color);
+        }
+
+        /* ===== INDICATORE FASI ATTIVE ===== */
+        .phase-indicator {
+            display: flex;
+            gap: 4px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .phase-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--muted);
+        }
+
+        .phase-dot.active {
+            background: var(--phase-color);
+            box-shadow: 0 0 8px var(--phase-color);
+        }
+
+        /* ===== VISUALIZZAZIONE FASI IN ORDINE ===== */
+        .phase-group {
+            margin-bottom: 16px;
+            border: 1px solid var(--phase-color-soft);
+            border-radius: 12px;
+            padding: 12px;
+            background: rgba(15, 23, 42, 0.7);
+        }
+
+        .phase-group-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--phase-color-soft);
+        }
+
+        .phase-group-title {
+            font-weight: 700;
+            color: var(--phase-color);
+            font-size: 14px;
+        }
+
+        .phase-group-status {
+            font-size: 10px;
+            padding: 4px 8px;
+            border-radius: 12px;
+            background: var(--phase-color-soft);
+            color: var(--phase-color);
+        }
+
+        /* ==============================
+           FIX BOTTONI MOBILE – TESTO / OVERFLOW
+           ============================== */
+        button,
+        .btn,
+        .action-btn {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            line-height: 1.1;
+            font-size: 14px;
+            min-height: 44px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            max-width: 100%;
+        }
+        .modal-footer .btn,
+        .modal-footer button {
+            flex: 1;
+            min-width: 0;
+        }
+        /* ==============================
+           FOOTER CARRELLO – CLICK FIX (MENU MODAL)
+           ============================== */
+        #menu-modal .modal-footer {
+            position: sticky;
+            bottom: 0;
+            z-index: 10002;
+        }
+
+
+        /* ==============================
+           FIX BOTTONI (testo dentro)
+           ============================== */
+        .modal-footer .btn{
+            flex: 1 1 140px;
+            min-width: 120px;
+            max-width: 100%;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            line-height: 1.1;
+            font-size: 14px;
+            padding: 12px 14px;
+            min-height: 44px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* griglia categorie più comoda su schermi piccoli */
+        @media (max-width: 520px){
+            .menu-categories{
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+        @media (max-width: 380px){
+            .menu-categories{
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        
+/* =========================================
+   NOTA COMANDA – ROSSO GLOW (APP CAMERIERA)
+   ========================================= */
+@keyframes note-red-glow {
+  0% { border-color: rgba(239, 68, 68, 0.55); box-shadow: 0 0 6px rgba(239, 68, 68, 0.35), 0 0 12px rgba(239, 68, 68, 0.25); }
+  50% { border-color: rgba(255, 0, 0, 1); box-shadow: 0 0 14px rgba(255, 0, 0, 0.95), 0 0 30px rgba(255, 0, 0, 0.85); }
+  100% { border-color: rgba(239, 68, 68, 0.55); box-shadow: 0 0 6px rgba(239, 68, 68, 0.35), 0 0 12px rgba(239, 68, 68, 0.25); }
+}
+.note-wrap{
+  margin-top: 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(148,163,184,.35);
+  background: rgba(15,23,42,.55);
+  padding: 10px 10px 12px;
+}
+.note-wrap.has-note{
+  border: 2px solid rgba(239, 68, 68, 0.6);
+  animation: note-red-glow 1.2s infinite alternate;
+}
+.note-head{
+  display:flex; align-items:center; justify-content:space-between;
+  gap:10px; margin-bottom:8px;
+  font-weight: 900;
+  letter-spacing: .4px;
+}
+.note-head .note-title{ font-size: 13px; color: #e5e7eb; text-transform: uppercase; display:flex; align-items:center; gap:8px;}
+.note-head .note-clear{
+  border: 1px solid rgba(148,163,184,.35);
+  background: rgba(2,6,23,.35);
+  color: #e5e7eb;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-weight: 900;
+  cursor: pointer;
+}
+.note-head .note-clear:hover{ filter: brightness(1.1); }
+#cart-note{
+  width: 100%;
+  resize: none;
+  min-height: 44px;
+  max-height: 90px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(148,163,184,.35);
+  background: rgba(2,6,23,.35);
+  color: #e5e7eb;
+  outline: none;
+  font-weight: 800;
+  letter-spacing: .3px;
+}
+.note-wrap.has-note #cart-note{
+  border-color: rgba(239,68,68,.8);
+}
+
+</style>
+
+<!-- MARINA_APP_CAMERIERE_INTEGRATA_v20_2 -->
+</head>
+<body>
+    <div id="notification-center"></div>
+
+    <!-- Header dell'app -->
+    <header class="app-header">
+        <div>
+            <div class="app-title">Marina POS - App Cameriere</div>
+            <div class="app-subtitle">Terminale sala collegato al POS Marina</div>
+        </div>
+        <div class="status-badge" id="connection-status">🟢 Connesso</div>
+    </header>
+
+    <!-- Pannello statistiche -->
+    <div class="stats-panel">
+        <div class="stat-item">
+            <div class="stat-value nuovo" id="stat-nuovi">0</div>
+            <div class="stat-label">NUOVI ORDINI</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-value preparazione" id="stat-preparazione">0</div>
+            <div class="stat-label">IN PREPARAZIONE</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-value pronto" id="stat-pronto">0</div>
+            <div class="stat-label">PRONTO</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-value servito" id="stat-servito">0</div>
+            <div class="stat-label">SERVITO</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-value conto" id="stat-conto">0</div>
+            <div class="stat-label">CONTO</div>
+        </div>
+    </div>
+
+    <!-- Griglia tavoli -->
+    <div class="tables-container" id="tables-grid">
+        <!-- I tavoli verranno caricati dinamicamente -->
+    </div>
+
+    <!-- Modal dettaglio tavolo -->
+    <div id="table-modal" class="modal-overlay" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title">Dettaglio Tavolo</h3>
+                <button class="btn sm ghost" onclick="closeTableModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div id="modal-table-info">
+                    <!-- Informazioni sul tavolo -->
+                </div>
+                
+                <!-- Indicatore fasi attive -->
+                <div id="phase-indicator-container" style="margin: 12px 0;"></div>
+                
+                <!-- Azioni rapide per il tavolo -->
+                <div class="table-actions" id="table-actions">
+                    <div class="action-btn" onclick="openTableMenu()">
+                        <div class="action-icon">📋</div>
+                        <div class="action-label">Apri Menu</div>
+                    </div>
+                    <div class="action-btn" onclick="addQuickOrder()">
+                        <div class="action-icon">➕</div>
+                        <div class="action-label">Ordine Veloce</div>
+                    </div>
+                    <div class="action-btn" onclick="requestBill()">
+                        <div class="action-icon">🧾</div>
+                        <div class="action-label">Chiedi Conto</div>
+                    </div>
+                    <div class="action-btn" onclick="markPaidWaiter()">
+                        <div class="action-icon">✅</div>
+                        <div class="action-label">Pagato</div>
+                    </div>
+                    <div class="action-btn" onclick="openPaymentModal()">
+                        <div class="action-icon">💳</div>
+                        <div class="action-label">Paga Conto</div>
+                    </div>
+                    <div class="action-btn" onclick="splitBill()">
+                        <div class="action-icon">💳</div>
+                        <div class="action-label">Dividi Conto</div>
+                    </div>
+                </div>
+                
+                <!-- Visualizzazione ordini raggruppati per fase -->
+                <div class="order-list" id="modal-orders-list">
+                    <!-- Lista ordini raggruppati per fase -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn danger" id="btn-close-table" onclick="closeTable()">Chiudi Tavolo</button>
+                <button class="btn" id="btn-serve-all" onclick="serveAllOrders()">Servi Tutti</button>
+                <button class="btn" id="btn-serve-phase" onclick="serveCurrentPhase()" style="display: none;">Servi Fase Attiva</button>
+                <button class="btn alt" onclick="closeTableModal()">Chiudi</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal menu per aggiungere ordini -->
+    <div id="menu-modal" class="modal-overlay" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="menu-modal-title">Menu - Aggiungi Ordini</h3>
+                <button class="btn sm ghost" onclick="closeMenuModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="menu-categories" id="menu-categories">
+                    <!-- Categorie menu -->
+                </div>
+                <div class="menu-items" id="menu-items">
+                    <!-- Elementi menu -->
+                </div>
+                
+                <div style="margin-top: 16px;">
+                    <h4>Carrello Tavolo <span id="cart-table-number"></span></h4>
+                    <div class="phase-indicator" id="cart-phase-indicator">
+                        <div class="phase-dot active" title="Fase 1"></div>
+                    </div>
+                    <div class="order-list" id="cart-items">
+                        <!-- Elementi carrello -->
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-top: 12px;">
+                        <strong>Totale:</strong>
+                        <strong id="cart-total">€ 0,00</strong>
+
+                    <div class="note-wrap" id="waiter-note-wrap">
+                        <div class="note-head">
+                            <div class="note-title">📝 Nota comanda</div>
+                            <button class="note-clear" type="button" onclick="clearCartNote(); renderWaiterNoteGlow();">Svuota</button>
+                        </div>
+                        <textarea id="cart-note" placeholder="Esempio: Allergie presenti - SENZA mozzarella / senza sale / ..." oninput="setCartNote(this.value); renderWaiterNoteGlow();"></textarea>
+                    </div>
+
+                    </div>
+            </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn danger" onclick="clearCart()">Svuota Carrello</button>
+                <button class="btn" type="button" onclick="addPhaseSeparatorToCart(event); return false;" style="margin-right:8px; background: var(--phase-color-soft); color: var(--phase-color); border-color: var(--phase-color);">➕ FASE</button>
+                <button class="btn" type="button" onclick="sendOrderToKitchen()">Invia a Cucina</button>
+                <button class="btn alt" onclick="closeMenuModal()">Chiudi</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal pagamento -->
+    <div id="payment-modal" class="modal-overlay" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="payment-modal-title">Pagamento - Tavolo <span id="payment-table-number"></span></h3>
+                <button class="btn sm ghost" onclick="closePaymentModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="payment-summary">
+                    <div>Totale da pagare:</div>
+                    <div id="payment-total">€ 0,00</div>
+                </div>
+                
+                <h4 style="margin-bottom: 12px;">Seleziona metodo di pagamento:</h4>
+                <div class="payment-methods" id="payment-methods">
+                    <div class="payment-method" data-method="cash" onclick="selectPaymentMethod('cash')">
+                        <div class="payment-icon">💵</div>
+                        <div class="payment-label">Contanti</div>
+                    </div>
+                    <div class="payment-method" data-method="card" onclick="selectPaymentMethod('card')">
+                        <div class="payment-icon">💳</div>
+                        <div class="payment-label">Carta</div>
+                    </div>
+                    <div class="payment-method" data-method="bancomat" onclick="selectPaymentMethod('bancomat')">
+                        <div class="payment-icon">🏦</div>
+                        <div class="payment-label">Bancomat</div>
+                    </div>
+                    <div class="payment-method" data-method="satispay" onclick="selectPaymentMethod('satispay')">
+                        <div class="payment-icon">📱</div>
+                        <div class="payment-label">Satispay</div>
+                    </div>
+                    <div class="payment-method" data-method="paypal" onclick="selectPaymentMethod('paypal')">
+                        <div class="payment-icon">🔵</div>
+                        <div class="payment-label">PayPal</div>
+                    </div>
+                    <div class="payment-method" data-method="meal_voucher" onclick="selectPaymentMethod('meal_voucher')">
+                        <div class="payment-icon">🍽️</div>
+                        <div class="payment-label">Ticket</div>
+                    </div>
+                </div>
+                
+                <div class="payment-details" id="payment-details" style="display: none;">
+                    <div id="cash-payment" style="display: none;">
+                        <h4>Pagamento in contanti</h4>
+                        <div class="cash-input">
+                            <label for="cash-amount">Importo consegnato:</label>
+                            <input type="number" id="cash-amount" class="form-input" placeholder="0,00" step="0.01" oninput="calculateChange()">
+                        </div>
+                        <div style="margin-top: 12px;">
+                            <div class="payment-summary">
+                                <div>Resto:</div>
+                                <div id="change-amount">€ 0,00</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="card-payment" style="display: none;">
+                        <h4>Pagamento con carta</h4>
+                        <p>Inserisci la carta nel terminale...</p>
+                        <div style="text-align: center; margin: 16px 0;">
+                            <div style="font-size: 48px;">💳</div>
+                        </div>
+                    </div>
+                    
+                    <div id="other-payment" style="display: none;">
+                        <h4 id="other-payment-title">Pagamento</h4>
+                        <p id="other-payment-message">Procedi con il pagamento...</p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn danger" onclick="closePaymentModal()">Annulla</button>
+                <button class="btn" id="confirm-payment-btn" onclick="processPayment()" disabled>Conferma Pagamento</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal ricevuta -->
+    <div id="receipt-modal" class="modal-overlay" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Ricevuta di Pagamento</h3>
+                <button class="btn sm ghost" onclick="closeReceiptModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="receipt" id="receipt-content">
+                    <!-- Contenuto ricevuta -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn alt" onclick="printReceipt()">Stampa Ricevuta</button>
+                <button class="btn" onclick="closeReceiptModal()">Chiudi</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =====================================================
+        //               APP CAMERIERA PER TABLET/SMARTPHONE
+        // =====================================================
+
+        // UTIL
+        const $ = s => document.querySelector(s);
+        const $$ = s => document.querySelectorAll(s);
+        const euro = n => "€ " + Number(n).toFixed(2).replace(".", ",");
+        const newId = (p = 'ID') => p + '-' + Date.now().toString(36) + '-' + Math.floor(Math.random() * 9999);
+
+        // CHIAVI STORAGE (condivise con il sistema POS principale)
+        const LS_TABLES = "zlina_tables";
+        const LS_KDS = "zlina_kds";
+        // ---- BAR routing (Drink caldi/freddi) ----
+        const BAR_CATEGORIES = new Set([
+            'BEVANDE', 'BEVANDE CALDE', 'BEVANDE_FREDDE', 'ALCOLICI', 'BIRRE', 'VINI', 'BOLLICINE', 'COCKTAIL', 'CAFFETTERIA', 'BAR'
+        ]);
+        function _normalizeCat(x){ return String(x||'').trim().toUpperCase(); }
+        function _isBarItem(item){
+            const cat = _normalizeCat(item.category || item.cat || item.group || item.menuCategory);
+            if (cat && BAR_CATEGORIES.has(cat)) return true;
+            const n = String(item.name||'').toLowerCase();
+            return /caff[eè]|cappuccino|the|t[eè]|cioccolat|spritz|birra|vino|prosecco|cocktail|amaro|gin|rum|vodka|whisky|acqua|mineral|cola|fanta|sprite|succo|spremuta/.test(n);
+        }
+
+        const LS_MENU = "zlina_menu";
+        const LS_PAYMENTS = "zlina_payments";
+        const MAX_TABLES = 69;
+
+        // STATO
+        const state = {
+            selectedTable: null,
+            tables: [],
+            orders: [],
+            menu: [],
+            cart: [],
+            cartPhases: [1], // Array di fasi nel carrello
+            currentPhase: 1, // Fase corrente
+            currentCategory: "GETRAENKE",
+            autoRefresh: true,
+            selectedPaymentMethod: null,
+            paymentAmount: 0,
+            cartNote: ""
+        };
+
+        // METODI DI PAGAMENTO
+        const PAYMENT_METHODS = {
+            cash: { name: "Contanti", icon: "💵" },
+            card: { name: "Carta di Credito", icon: "💳" },
+            bancomat: { name: "Bancomat", icon: "🏦" },
+            satispay: { name: "Satispay", icon: "📱" },
+            paypal: { name: "PayPal", icon: "🔵" },
+            meal_voucher: { name: "Ticket Pasto", icon: "🍽️" }
+        };
+
+                // MENU (ALLINEATO AL POS)
+        let MENU_ITEMS = [
+            {
+                        "id": "BAR-WS-NATUR",
+                        "name": "Ws natur.",
+                        "price": 4.0,
+                        "category": "GETRAENKE"
+            },
+            {
+                        "id": "BAR-COLA",
+                        "name": "Cola",
+                        "price": 4.0,
+                        "category": "GETRAENKE"
+            },
+            {
+                        "id": "BAR-WS-MEDIUM",
+                        "name": "ws medium",
+                        "price": 4.0,
+                        "category": "GETRAENKE"
+            },
+            {
+                        "id": "BAR-COLA-ZERO",
+                        "name": "Cola zero",
+                        "price": 4.0,
+                        "category": "GETRAENKE"
+            },
+            {
+                        "id": "BAR-MIRINDA",
+                        "name": "Mirinda",
+                        "price": 4.0,
+                        "category": "GETRAENKE"
+            },
+            {
+                        "id": "BAR-A-SCHORLE",
+                        "name": "A.schorle",
+                        "price": 4.0,
+                        "category": "GETRAENKE"
+            },
+            {
+                        "id": "BAR-SEVEN-UP",
+                        "name": "Seven up",
+                        "price": 4.0,
+                        "category": "GETRAENKE"
+            },
+            {
+                        "id": "BAR-JEVER",
+                        "name": "Jever",
+                        "price": 4.0,
+                        "category": "GETRAENKE"
+            },
+            {
+                        "id": "BAR-JV-ZITRO",
+                        "name": "Jv zitro",
+                        "price": 4.0,
+                        "category": "GETRAENKE"
+            },
+            {
+                        "id": "BAR-RADEBERGE",
+                        "name": "Radeberge",
+                        "price": 4.0,
+                        "category": "GETRAENKE"
+            },
+            {
+                        "id": "BAR-JV-AF",
+                        "name": "Jv AF",
+                        "price": 4.0,
+                        "category": "GETRAENKE"
+            },
+            {
+                        "id": "BAR-RADLER-ALSTER",
+                        "name": "Radler Alster",
+                        "price": 4.0,
+                        "category": "GETRAENKE"
+            },
+            {
+                        "id": "BAR-WEIZEN",
+                        "name": "Weizen",
+                        "price": 6.0,
+                        "category": "GETRAENKE"
+            },
+            {
+                        "id": "BAR-WZ-AF",
+                        "name": "Wz AF",
+                        "price": 6.0,
+                        "category": "GETRAENKE"
+            },
+            {
+                        "id": "BAR-PROSECCO",
+                        "name": "Prosecco",
+                        "price": 7.0,
+                        "category": "GETRAENKE"
+            },
+            {
+                        "id": "BAR-SPRITZ",
+                        "name": "Spritz",
+                        "price": 7.0,
+                        "category": "GETRAENKE"
+            },
+            {
+                        "id": "BAR-WEISSWEIN",
+                        "name": "Weißwein.",
+                        "price": 7.0,
+                        "category": "GETRAENKE"
+            },
+            {
+                        "id": "BAR-HUGO",
+                        "name": "Hugo",
+                        "price": 7.0,
+                        "category": "GETRAENKE"
+            },
+            {
+                        "id": "BAR-ROTWEIN",
+                        "name": "Rotwein",
+                        "price": 7.0,
+                        "category": "GETRAENKE"
+            },
+            {
+                        "id": "BAR-RABARBER",
+                        "name": "Rabarber",
+                        "price": 4.0,
+                        "category": "GETRAENKE"
+            },
+            {
+                        "id": "BAR-EISTEE",
+                        "name": "Eistee",
+                        "price": 4.0,
+                        "category": "GETRAENKE"
+            },
+            {
+                        "id": "BAR-HOLUNDER",
+                        "name": "Holunder",
+                        "price": 4.0,
+                        "category": "GETRAENKE"
+            },
+            {
+                        "id": "BAR-ESP-DOP",
+                        "name": "Esp. dop.",
+                        "price": 4.0,
+                        "category": "GETRAENKE"
+            },
+            {
+                        "id": "BAR-KAFFEE",
+                        "name": "Kaffee",
+                        "price": 4.0,
+                        "category": "GETRAENKE"
+            },
+            {
+                        "id": "BAR-CAPPUCCI",
+                        "name": "Cappucci",
+                        "price": 4.0,
+                        "category": "GETRAENKE"
+            },
+            {
+                        "id": "BAR-MILCHKAFE",
+                        "name": "Milchkafe",
+                        "price": 4.0,
+                        "category": "GETRAENKE"
+            },
+            {
+                        "id": "BAR-MACCHIATO",
+                        "name": "Macchiato",
+                        "price": 4.0,
+                        "category": "GETRAENKE"
+            },
+            {
+                        "id": "BAR-KAKAO",
+                        "name": "Kakao",
+                        "price": 4.0,
+                        "category": "Getränke"
+            },
+            {
+                        "id": "BAR-ESPRESSO",
+                        "name": "Espresso",
+                        "price": 3.0,
+                        "category": "GETRAENKE"
+            },
+            {
+                        "id": "BAR-TEE",
+                        "name": "Tee",
+                        "price": 3.5,
+                        "category": "GETRAENKE"
+            },
+            {
+                        "id": "BAR-APFEL",
+                        "name": "Apfel",
+                        "price": 4.5,
+                        "category": "KUCHEN"
+            },
+            {
+                        "id": "BAR-K-SE",
+                        "name": "Käse",
+                        "price": 4.5,
+                        "category": "KUCHEN"
+            },
+            {
+                        "id": "BAR-ERDBEER",
+                        "name": "Erdbeer",
+                        "price": 4.5,
+                        "category": "KUCHEN"
+            },
+            {
+                        "id": "BAR-KIRSCH",
+                        "name": "Kirsch",
+                        "price": 4.5,
+                        "category": "KUCHEN"
+            },
+            {
+                        "id": "BAR-PFLAUMEN",
+                        "name": "Pflaumen",
+                        "price": 4.5,
+                        "category": "KUCHEN"
+            },
+            {
+                        "id": "BAR-PFIRSICH",
+                        "name": "Pfirsich",
+                        "price": 4.5,
+                        "category": "KUCHEN"
+            },
+            {
+                        "id": "BAR-BLAUBEER",
+                        "name": "Blaubeer",
+                        "price": 4.5,
+                        "category": "KUCHEN"
+            },
+            {
+                        "id": "BAR-BIRNE",
+                        "name": "Birne",
+                        "price": 4.5,
+                        "category": "KUCHEN"
+            },
+            {
+                        "id": "BAR-CHOCOLATE",
+                        "name": "Chocolate",
+                        "price": 4.5,
+                        "category": "KUCHEN"
+            },
+            {
+                        "id": "BAR-STRAUBERY",
+                        "name": "Straubery",
+                        "price": 4.5,
+                        "category": "KUCHEN"
+            },
+            {
+                        "id": "BAR-SAHNE",
+                        "name": "Sahne",
+                        "price": 1.0,
+                        "category": "KUCHEN"
+            },
+            {
+                        "id": "BAR-CALIPPO-LIME",
+                        "name": "Calippo Lime",
+                        "price": 2.5,
+                        "category": "LANGNESE"
+            },
+            {
+                        "id": "BAR-CALIPPO-COLA",
+                        "name": "Calippo cola",
+                        "price": 2.5,
+                        "category": "LANGNESE"
+            },
+            {
+                        "id": "BAR-CAPRI",
+                        "name": "Capri",
+                        "price": 2.5,
+                        "category": "LANGNESE"
+            },
+            {
+                        "id": "BAR-FLUTSCH",
+                        "name": "Flutsch",
+                        "price": 2.5,
+                        "category": "LANGNESE"
+            },
+            {
+                        "id": "BAR-HARIBO",
+                        "name": "Haribo",
+                        "price": 3.0,
+                        "category": "LANGNESE"
+            },
+            {
+                        "id": "BAR-NOGGER",
+                        "name": "Nogger",
+                        "price": 3.5,
+                        "category": "LANGNESE"
+            },
+            {
+                        "id": "BAR-CORNETTO-NUSS",
+                        "name": "Cornetto nuss",
+                        "price": 3.5,
+                        "category": "LANGNESE"
+            },
+            {
+                        "id": "BAR-CORNETTO-ZITRONE",
+                        "name": "Cornetto zitrone",
+                        "price": 3.5,
+                        "category": "LANGNESE"
+            },
+            {
+                        "id": "BAR-CORNETTO-CARAMEL",
+                        "name": "Cornetto caramel",
+                        "price": 3.5,
+                        "category": "LANGNESE"
+            },
+            {
+                        "id": "BAR-MAGNUM-CLASSIC",
+                        "name": "Magnum classic",
+                        "price": 4.0,
+                        "category": "LANGNESE"
+            },
+            {
+                        "id": "BAR-MAGNUM-MANDEL",
+                        "name": "Magnum mandel",
+                        "price": 4.0,
+                        "category": "LANGNESE"
+            },
+            {
+                        "id": "BAR-MAGNUM-CARAMEL",
+                        "name": "Magnum caramel",
+                        "price": 4.0,
+                        "category": "LANGNESE"
+            },
+            {
+                        "id": "BAR-MAGNUM-SUNLOVER",
+                        "name": "Magnum sunlover",
+                        "price": 4.0,
+                        "category": "LANGNESE"
+            },
+            {
+                        "id": "BAR-MAGNUM-EUPHORIA",
+                        "name": "Magnum euphoria",
+                        "price": 4.0,
+                        "category": "LANGNESE"
+            },
+            {
+                        "id": "BAR-KING-CONE",
+                        "name": "King cone",
+                        "price": 4.5,
+                        "category": "LANGNESE"
+            },
+            {
+                        "id": "FOOD-POLLO-SPIESS",
+                        "name": "Pollo spiess",
+                        "price": 13.5,
+                        "category": "SPEISEN"
+            },
+            {
+                        "id": "FOOD-POLLO-PAILERT",
+                        "name": "Pollo pailert",
+                        "price": 14.5,
+                        "category": "SPEISEN"
+            },
+            {
+                        "id": "FOOD-J-GER-SCHNITZEL",
+                        "name": "Jäger schnitzel",
+                        "price": 17.5,
+                        "category": "SPEISEN"
+            },
+            {
+                        "id": "FOOD-UNGAR-SCHNITZEL",
+                        "name": "Ungar schnitzel",
+                        "price": 17.5,
+                        "category": "SPEISEN"
+            },
+            {
+                        "id": "FOOD-BACKFISCH",
+                        "name": "Backfisch",
+                        "price": 17.5,
+                        "category": "SPEISEN"
+            },
+            {
+                        "id": "FOOD-SCHOLLE",
+                        "name": "Scholle",
+                        "price": 17.5,
+                        "category": "SPEISEN"
+            },
+            {
+                        "id": "FOOD-LACHS",
+                        "name": "Lachs",
+                        "price": 17.5,
+                        "category": "SPEISEN"
+            },
+            {
+                        "id": "FOOD-POMMES",
+                        "name": "Pommes +",
+                        "price": 5.0,
+                        "category": "SPEISEN"
+            },
+            {
+                        "id": "FOOD-KRINGEL",
+                        "name": "Kringel +",
+                        "price": 6.0,
+                        "category": "SPEISEN"
+            },
+            {
+                        "id": "FOOD-MAJO",
+                        "name": "Majo +",
+                        "price": 0.5,
+                        "category": "SPEISEN"
+            },
+            {
+                        "id": "FOOD-KETCHUP",
+                        "name": "Ketchup +",
+                        "price": 0.5,
+                        "category": "SPEISEN"
+            },
+            {
+                        "id": "FOOD-SENF",
+                        "name": "Senf +",
+                        "price": 0.5,
+                        "category": "SPEISEN"
+            },
+            {
+                        "id": "FOOD-REMOULA",
+                        "name": "Remoula +",
+                        "price": 0.5,
+                        "category": "SPEISEN"
+            },
+            {
+                        "id": "FOOD-SALAT",
+                        "name": "Salat +",
+                        "price": 5.0,
+                        "category": "SPEISEN"
+            },
+            {
+                        "id": "FOOD-GEM-SE",
+                        "name": "Gemüse +",
+                        "price": 5.0,
+                        "category": "SPEISEN"
+            },
+            {
+                        "id": "FOOD-POMMES",
+                        "name": "Pommes",
+                        "price": 5.0,
+                        "category": "SNACKS"
+            },
+            {
+                        "id": "FOOD-KRINGEL",
+                        "name": "Kringel",
+                        "price": 6.0,
+                        "category": "SNACKS"
+            },
+            {
+                        "id": "FOOD-CROSSIES",
+                        "name": "Crossies",
+                        "price": 6.0,
+                        "category": "SNACKS"
+            },
+            {
+                        "id": "FOOD-FRIKADELE",
+                        "name": "Frikadele",
+                        "price": 6.0,
+                        "category": "SNACKS"
+            },
+            {
+                        "id": "FOOD-FISCH-FRIKADELE",
+                        "name": "Fisch Frikadele",
+                        "price": 7.5,
+                        "category": "SNACKS"
+            },
+            {
+                        "id": "FOOD-MAJO",
+                        "name": "Majo",
+                        "price": 0.5,
+                        "category": "SNACKS"
+            },
+            {
+                        "id": "FOOD-KETCHUP",
+                        "name": "Ketchup",
+                        "price": 0.5,
+                        "category": "SNACKS"
+            },
+            {
+                        "id": "FOOD-SENF",
+                        "name": "Senf",
+                        "price": 0.5,
+                        "category": "SNACKS"
+            },
+            {
+                        "id": "FOOD-MAJO",
+                        "name": "Majo +",
+                        "price": 0.5,
+                        "category": "SNACKS"
+            },
+            {
+                        "id": "FOOD-KETCHUP",
+                        "name": "Ketchup +",
+                        "price": 0.5,
+                        "category": "SNACKS"
+            },
+            {
+                        "id": "FOOD-SENF",
+                        "name": "Senf +",
+                        "price": 0.5,
+                        "category": "SNACKS"
+            },
+            {
+                        "id": "FOOD-REMOULA",
+                        "name": "Remoula +",
+                        "price": 0.5,
+                        "category": "SNACKS"
+            },
+            {
+                        "id": "FOOD-MAJO-KETCHUP",
+                        "name": "Majo + Ketchup",
+                        "price": 1.0,
+                        "category": "SNACKS"
+            },
+            {
+                        "id": "FOOD-KARTOFFEL-CREME",
+                        "name": "Kartoffel Creme",
+                        "price": 7.5,
+                        "category": "BACKKARTOFFEL"
+            },
+            {
+                        "id": "FOOD-KARTOFFEL-MATJES",
+                        "name": "Kartoffel matjes",
+                        "price": 12.5,
+                        "category": "BACKKARTOFFEL"
+            },
+            {
+                        "id": "FOOD-KARTOFFEL-SHRIMPS",
+                        "name": "Kartoffel shrimps",
+                        "price": 12.5,
+                        "category": "BACKKARTOFFEL"
+            },
+            {
+                        "id": "FOOD-KARTOFFEL-SALMONE",
+                        "name": "Kartoffel salmone",
+                        "price": 12.5,
+                        "category": "BACKKARTOFFEL"
+            },
+            {
+                        "id": "FOOD-KARTOFFEL-SPIEDINO",
+                        "name": "Kartoffel spiedino",
+                        "price": 12.5,
+                        "category": "BACKKARTOFFEL"
+            },
+            {
+                        "id": "FOOD-BR-TCHEN-MATJES",
+                        "name": "Brötchen Matjes",
+                        "price": 6.5,
+                        "category": "FISCHBROETCHEN"
+            },
+            {
+                        "id": "FOOD-BR-TCHEN-BRATHERIN",
+                        "name": "Brötchen Bratherin",
+                        "price": 6.5,
+                        "category": "FISCHBROETCHEN"
+            },
+            {
+                        "id": "FOOD-BR-TCHEN-BISMARK",
+                        "name": "Brötchen Bismark",
+                        "price": 6.5,
+                        "category": "FISCHBROETCHEN"
+            },
+            {
+                        "id": "FOOD-BR-TCHEN-SHRIMPS",
+                        "name": "Brötchen Shrimps",
+                        "price": 7.5,
+                        "category": "FISCHBROETCHEN"
+            },
+            {
+                        "id": "FOOD-BR-TCHEN-LACHS",
+                        "name": "Brötchen Lachs",
+                        "price": 7.5,
+                        "category": "FISCHBROETCHEN"
+            },
+            {
+                        "id": "FOOD-FISCH-FRIKADELE",
+                        "name": "Fisch Frikadele",
+                        "price": 7.5,
+                        "category": "FISCHBROETCHEN"
+            },
+            {
+                        "id": "BAR-EIS",
+                        "name": "Eis",
+                        "price": 5.0,
+                        "category": "EIS"
+            },
+            {
+                        "id": "BAR-EIS-SCHOKO",
+                        "name": "Eis Schoko",
+                        "price": 7.0,
+                        "category": "EIS"
+            },
+            {
+                        "id": "BAR-EIS-AMARENA",
+                        "name": "Eis Amarena",
+                        "price": 7.0,
+                        "category": "EIS"
+            },
+            {
+                        "id": "BAR-EIS-VOV",
+                        "name": "Eis Vov",
+                        "price": 7.0,
+                        "category": "EIS"
+            },
+            {
+                        "id": "BAR-SAHNE",
+                        "name": "Sahne",
+                        "price": 1.0,
+                        "category": "EIS"
+            },
+            {
+                        "id": "FOOD-PIZZA",
+                        "name": "PIZZA",
+                        "price": 11.0,
+                        "category": "PIZZA"
+            },
+            {
+                        "id": "FOOD-SALAMI",
+                        "name": "Salami",
+                        "price": 1.0,
+                        "category": "PIZZA"
+            },
+            {
+                        "id": "FOOD-PROSCIUTTO",
+                        "name": "Prosciutto",
+                        "price": 1.0,
+                        "category": "PIZZA"
+            },
+            {
+                        "id": "FOOD-CHAMPIONS",
+                        "name": "Champions",
+                        "price": 1.0,
+                        "category": "PIZZA"
+            },
+            {
+                        "id": "FOOD-PAPRIKA",
+                        "name": "Paprika",
+                        "price": 1.0,
+                        "category": "PIZZA"
+            },
+            {
+                        "id": "FOOD-TONNO",
+                        "name": "Tonno",
+                        "price": 1.0,
+                        "category": "PIZZA"
+            },
+            {
+                        "id": "FOOD-PIZZA-MINI",
+                        "name": "Pizza mini",
+                        "price": 8.0,
+                        "category": "PIZZA_MINI"
+            },
+            {
+                        "id": "FOOD-SALAMI",
+                        "name": "Salami",
+                        "price": 1.0,
+                        "category": "PIZZA_MINI"
+            },
+            {
+                        "id": "FOOD-PROSCIUTTO",
+                        "name": "Prosciutto",
+                        "price": 1.0,
+                        "category": "PIZZA_MINI"
+            },
+            {
+                        "id": "FOOD-CHAMPIONS",
+                        "name": "Champions",
+                        "price": 1.0,
+                        "category": "PIZZA_MINI"
+            },
+            {
+                        "id": "FOOD-PAPRIKA",
+                        "name": "Paprika",
+                        "price": 1.0,
+                        "category": "PIZZA_MINI"
+            },
+            {
+                        "id": "FOOD-TONNO",
+                        "name": "Tonno",
+                        "price": 1.0,
+                        "category": "PIZZA_MINI"
+            },
+            {
+                        "id": "FOOD-CROISSANT",
+                        "name": "Croissant",
+                        "price": 3.5,
+                        "category": "BACKWAREN"
+            },
+            {
+                        "id": "FOOD-BREZEL",
+                        "name": "Brezel",
+                        "price": 3.5,
+                        "category": "BACKWAREN"
+            },
+            {
+                        "id": "FOOD-K-SESTANGE",
+                        "name": "Käsestange",
+                        "price": 3.5,
+                        "category": "BACKWAREN"
+            }
+];
+
+        let MENU_CATEGORIES = [
+            {
+                        "id": "GETRAENKE",
+                        "name": "🥤 GETRAENKE"
+            },
+            {
+                        "id": "Getränke",
+                        "name": "🥤 Getränke"
+            },
+            {
+                        "id": "KUCHEN",
+                        "name": "🍰 KUCHEN"
+            },
+            {
+                        "id": "LANGNESE",
+                        "name": "🍦 LANGNESE"
+            },
+            {
+                        "id": "SPEISEN",
+                        "name": "🍽️ SPEISEN"
+            },
+            {
+                        "id": "SNACKS",
+                        "name": "🍟 SNACKS"
+            },
+            {
+                        "id": "BACKKARTOFFEL",
+                        "name": "🥔 BACKKARTOFFEL"
+            },
+            {
+                        "id": "FISCHBROETCHEN",
+                        "name": "🐟 FISCHBROETCHEN"
+            },
+            {
+                        "id": "EIS",
+                        "name": "🍦 EIS"
+            },
+            {
+                        "id": "PIZZA",
+                        "name": "🍕 PIZZA"
+            },
+            {
+                        "id": "PIZZA_MINI",
+                        "name": "🍕 PIZZA MINI"
+            },
+            {
+                        "id": "BACKWAREN",
+                        "name": "🥐 BACKWAREN"
+            }
+];
+
+        // =====================================================
+        //              MENU MARINA DINAMICO DAL POS
+        // =====================================================
+        function marinaPrettyCategory(cat){
+            const raw = String(cat || 'MENU').trim() || 'MENU';
+            const icons = {
+                GETRAENKE:'🥤', Getränke:'🥤', SPEISEN:'🍽️', Speisen:'🍽️', SNACKS:'🍟',
+                FISCHBROETCHEN:'🐟', PIZZA:'🍕', PIZZA_MINI:'🍕', BACKKARTOFFEL:'🥔',
+                EIS:'🍦', LANGNESE:'🍦', KUCHEN:'🍰', BACKWAREN:'🥐'
+            };
+            return (icons[raw] || '🍽️') + ' ' + raw.replace(/_/g,' ');
+        }
+        function marinaLoadJsonKey(key, fallback){
+            try { return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback)); }
+            catch(e){ return fallback; }
+        }
+        function syncMarinaMenuFromPOS(){
+            try{
+                const inv = marinaLoadJsonKey('marina_inventory_products_v1', []);
+                if (!Array.isArray(inv) || inv.length === 0) return false;
+                const mapped = inv
+                  .filter(p => p && p.active !== false && Number(p.price || 0) > 0)
+                  .map((p, idx) => ({
+                      id: String(p.sku || p.id || ('MAR-' + idx)),
+                      name: String(p.menuName || p.name || p.label || p.sku || 'Prodotto'),
+                      price: Number(p.price || 0),
+                      category: String(p.menuCategory || p.category || 'MENU')
+                  }));
+                if (!mapped.length) return false;
+                MENU_ITEMS = mapped;
+                const seen = new Set();
+                MENU_CATEGORIES = [];
+                mapped.forEach(p => {
+                    if (!seen.has(p.category)) {
+                        seen.add(p.category);
+                        MENU_CATEGORIES.push({ id:p.category, name:marinaPrettyCategory(p.category) });
+                    }
+                });
+                if (!MENU_CATEGORIES.some(c => c.id === state.currentCategory)) {
+                    state.currentCategory = MENU_CATEGORIES[0]?.id || 'MENU';
+                }
+                return true;
+            }catch(e){ console.warn('Menu Marina non sincronizzato', e); return false; }
+        }
+
+
+
+        // NOTIFICHE
+        function showNotification(message, type = 'info', duration = 3000) {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:start;">
+                    <div>${message}</div>
+                    <button onclick="this.parentElement.parentElement.remove()" 
+                            style="background:none; border:none; color:var(--muted); cursor:pointer; font-size:16px;">×</button>
+                </div>
+            `;
+            
+            $('#notification-center').appendChild(notification);
+            
+            setTimeout(() => {
+                if (notification.parentElement) notification.remove();
+            }, duration);
+        }
+
+        // =====================================================
+        //              NOTE COMANDA (ALLERGIE / SENZA...)
+        // =====================================================
+        function setCartNote(v){
+            state.cartNote = (v || "").trim();
+            // aggiorna UI glow
+            try{ renderWaiterNoteGlow(); }catch(e){}
+        }
+        function clearCartNote(){
+            state.cartNote = "";
+            const el = document.getElementById("cart-note");
+            if (el) el.value = "";
+            try{ renderWaiterNoteGlow(); }catch(e){}
+        }
+
+
+        // =====================================================
+        //              GESTIONE DATI
+        // =====================================================
+
+        function getTablesMap() {
+            try {
+                return JSON.parse(localStorage.getItem(LS_TABLES) || '{}');
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function getNextPhaseForTable(tableNumber){
+            const list = getKDSList();
+            let maxPhase = 0;
+            list.forEach(o => {
+                if (o && o.table === tableNumber){
+                    const p = Number(o.phase ?? o.round ?? 0) || 0;
+                    if (p > maxPhase) maxPhase = p;
+                }
+            });
+            return maxPhase + 1;
+        }
+
+        function getKDSList() {
+            try {
+                return JSON.parse(localStorage.getItem(LS_KDS) || '[]');
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveKDSList(list) {
+            localStorage.setItem(LS_KDS, JSON.stringify(list));
+            try {
+                const kdcKey = 'kdc_orders_v142';
+                const existing = JSON.parse(localStorage.getItem(kdcKey) || '[]');
+                const byId = new Map();
+                (Array.isArray(existing) ? existing : []).forEach(o => byId.set(String(o.id), o));
+                (Array.isArray(list) ? list : []).forEach(o => byId.set(String(o.id), o));
+                localStorage.setItem(kdcKey, JSON.stringify(Array.from(byId.values())));
+                localStorage.setItem('zlina_kds_signal', JSON.stringify({type:'KDS_UPDATE', source:'MARINA_APP_CAMERIERE', ts:Date.now()}));
+                try { window.dispatchEvent(new StorageEvent('storage', {key: LS_KDS})); } catch(_) { window.dispatchEvent(new Event('storage')); }
+                try { const bc = new BroadcastChannel('zlina_kds_sync'); bc.postMessage({type:'KDS_UPDATE', source:'MARINA_APP_CAMERIERE'}); setTimeout(()=>bc.close(),250); } catch(_e) {}
+            } catch(e) {}
+        }
+
+        function saveTablesMap(tables) {
+            localStorage.setItem(LS_TABLES, JSON.stringify(tables));
+        }
+
+        function getPaymentsList() {
+            try {
+                return JSON.parse(localStorage.getItem(LS_PAYMENTS) || '[]');
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function savePaymentsList(payments) {
+            localStorage.setItem(LS_PAYMENTS, JSON.stringify(payments));
+        }
+
+        // =====================================================
+        //              INTERFACCIA UTENTE
+        // =====================================================
+
+        function updateStats() {
+            const tables = getTablesMap();
+            let nuovi = 0, conto = 0, servito = 0, preparazione = 0, pronto = 0;
+
+            for (let i = 1; i <= MAX_TABLES; i++) {
+                const table = tables[i] || { lines: [], open: false };
+                
+                // Calcola il totale dalle linee del tavolo
+                let totalAmount = table.lines ? table.lines.reduce((sum, item) => sum + (item.price * item.qty), 0) : 0;
+                
+                // Se il totale è zero ma ci sono ordini KDS per questo tavolo, calcola il totale dagli ordini KDS
+                if (totalAmount === 0) {
+                    const kdsOrders = getKDSList().filter(order => order.table === i);
+                    if (kdsOrders.length > 0) {
+                        kdsOrders.forEach(order => {
+                            order.lines.forEach(line => {
+                                totalAmount += line.price * line.qty;
+                            });
+                        });
+                    }
+                }
+
+                if (!table.open || totalAmount === 0) {
+                    continue;
+                }
+
+                const hasNewOrders = checkNewOrdersForTable(i);
+
+                if (hasNewOrders) {
+                    nuovi++;
+                    continue;
+                }
+
+                const hasReadyOrders = checkReadyOrdersForTable(i);
+                if (hasReadyOrders) {
+                    pronto++;
+                    continue;
+                }
+
+                const hasPreparingOrders = checkPreparingOrdersForTable(i);
+                if (hasPreparingOrders) {
+                    preparazione++;
+                    continue;
+                }
+
+                if (table.contoRequested === true) {
+                    conto++;
+                } else {
+                    servito++;
+                }
+            }
+
+            $('#stat-nuovi').textContent = nuovi;
+            $('#stat-preparazione').textContent = preparazione;
+            $('#stat-pronto').textContent = pronto;
+            $('#stat-servito').textContent = servito;
+            $('#stat-conto').textContent = conto;
+        }
+
+        function checkReadyOrdersForTable(tableNumber) {
+            const kdsOrders = getKDSList();
+            return kdsOrders.some(order =>
+                order.table === tableNumber && order.status === 'ready'
+            );
+        }
+
+        function checkNewOrdersForTable(tableNumber) {
+            const kdsOrders = getKDSList();
+            return kdsOrders.some(order =>
+                order.table === tableNumber && order.status === 'new'
+            );
+        }
+
+        function checkPreparingOrdersForTable(tableNumber) {
+            const kdsOrders = getKDSList();
+            return kdsOrders.some(order =>
+                order.table === tableNumber && order.status === 'preparing'
+            );
+        }
+
+        function checkPendingOrdersForTable(tableNumber) {
+            return checkNewOrdersForTable(tableNumber) || checkPreparingOrdersForTable(tableNumber);
+        }
+
+        function checkServedOrdersForTable(tableNumber) {
+            const kdsOrders = getKDSList();
+            // Controlla se ci sono ancora ordini non serviti
+            return kdsOrders.some(order =>
+                order.table === tableNumber && 
+                (order.status === 'new' || order.status === 'preparing' || order.status === 'ready')
+            );
+        }
+
+        function getTableTotalAmount(tableNumber) {
+            const tables = getTablesMap();
+            const table = tables[tableNumber] || { lines: [], open: false };
+            
+            // Calcola il totale dalle linee del tavolo
+            let totalAmount = table.lines ? table.lines.reduce((sum, item) => sum + (item.price * item.qty), 0) : 0;
+            
+            // Se il totale è zero ma ci sono ordini KDS per questo tavolo, calcola il totale dagli ordini KDS
+            if (totalAmount === 0) {
+                const kdsOrders = getKDSList().filter(order => order.table === tableNumber);
+                if (kdsOrders.length > 0) {
+                    kdsOrders.forEach(order => {
+                        order.lines.forEach(line => {
+                            totalAmount += line.price * line.qty;
+                        });
+                    });
+                }
+            }
+            
+            return totalAmount;
+        }
+
+        function renderTablesGrid() {
+            const grid = $('#tables-grid');
+            if (!grid) return;
+
+            const tables = getTablesMap();
+            let html = '';
+
+            for (let i = 1; i <= MAX_TABLES; i++) {
+                const table = tables[i] || { lines: [], open: false };
+                const totalItems = table.lines ? table.lines.reduce((sum, item) => sum + (item.qty || 0), 0) : 0;
+                const totalAmount = getTableTotalAmount(i);
+
+                let status = 'libero';
+                let statusText = 'LIBERO';
+                let statusClass = 'libero';
+
+                // Verifica se ci sono ordini KDS per questo tavolo (anche se le linee del tavolo sono vuote)
+                const hasKDSOrders = getKDSList().some(order => order.table === i);
+                
+                if ((table.open && totalAmount > 0) || hasKDSOrders) {
+                    const hasNewOrders = checkNewOrdersForTable(i);
+                    const hasReadyOrders = checkReadyOrdersForTable(i);
+                    const hasPreparingOrders = checkPreparingOrdersForTable(i);
+
+                    if (hasNewOrders) {
+                        status = 'nuovo';
+                        statusText = 'NUOVO ORDINE';
+                        statusClass = 'nuovo';
+                    } else if (hasReadyOrders) {
+                        status = 'pronto';
+                        statusText = 'PRONTO';
+                        statusClass = 'pronto';
+                    } else if (hasPreparingOrders) {
+                        status = 'preparazione';
+                        statusText = 'IN PREPARAZIONE';
+                        statusClass = 'preparazione';
+                    } else if (table.contoRequested === true) {
+                        status = 'conto';
+                        statusText = 'CONTO';
+                        statusClass = 'conto';
+                    } else {
+                        status = 'servito';
+                        statusText = 'SERVITO';
+                        statusClass = 'servito';
+                    }
+                }
+
+                // Conta le fasi attive per questo tavolo
+                const kdsOrders = getKDSList();
+                const tablePhases = new Set();
+                kdsOrders.forEach(order => {
+                    if (order.table === i && order.phase) {
+                        tablePhases.add(order.phase);
+                    }
+                });
+                const activePhases = Array.from(tablePhases).length;
+
+                html += `
+                    <div class="table-card ${statusClass}" onclick="openTableModal(${i})">
+                        ${activePhases > 0 ? `<div class="phase-badge">F${activePhases}</div>` : ''}
+                        <div style="font-size:24px;font-weight:800">${i}</div>
+                        <div class="table-amount">${euro(totalAmount)}</div>
+                        ${statusClass === 'pronto' ? (() => {
+                            const rs = getReadySinceMap();
+                            const since = rs[i];
+                            return since ? `<div class="table-timer">⏱ ${formatMMSS(Date.now() - since)}</div>` : '';
+                        })() : ''}
+                        ${totalItems > 0 ? `<div class="table-badge">${totalItems}</div>` : ''}
+                        <div class="table-status" style="color: ${
+                            status === 'nuovo' ? '#FF00FF' :
+                            status === 'pronto' ? '#39FF14' :
+                            status === 'preparazione' ? '#FF8A00' :
+                            status === 'servito' ? '#00E5FF' :
+                            status === 'conto' ? '#FFD700' : '#FFFFFF'
+                        }">${statusText}</div>
+                    </div>
+                `;
+            }
+
+            grid.innerHTML = html;
+        }
+
+        function openTableModal(tableNumber) {
+            state.selectedTable = tableNumber;
+            
+            const modal = $('#table-modal');
+            const modalTitle = $('#modal-title');
+            const tableInfo = $('#modal-table-info');
+            const phaseIndicator = $('#phase-indicator-container');
+            const ordersList = $('#modal-orders-list');
+            const serveAllBtn = $('#btn-serve-all');
+            const servePhaseBtn = $('#btn-serve-phase');
+            const closeTableBtn = $('#btn-close-table');
+            
+            modalTitle.textContent = `Tavolo ${tableNumber}`;
+            
+            const totalAmount = getTableTotalAmount(tableNumber);
+            
+            tableInfo.innerHTML = `
+                <div style="margin-bottom: 16px;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                        <span>Stato:</span>
+                        <span style="font-weight: 600; color: ${
+                            totalAmount > 0 ? 
+                                (checkReadyOrdersForTable(tableNumber) ? '#8b5cf6' : 
+                                checkPendingOrdersForTable(tableNumber) ? '#f59e0b' : '#ef4444') 
+                            : '#22c55e'
+                        }">
+                            ${totalAmount > 0 ? 
+                                (checkReadyOrdersForTable(tableNumber) ? 'PRONTO' : 
+                                checkPendingOrdersForTable(tableNumber) ? 'IN ATTESA' : 'OCCUPATO') 
+                            : 'LIBERO'}
+                        </span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span>Totale:</span>
+                        <span style="font-weight: 600;">${euro(totalAmount)}</span>
+                    </div>
+                </div>
+            `;
+            
+            // Mostra indicatore fasi
+            const kdsOrders = getKDSList();
+            const tableOrders = kdsOrders.filter(order => order.table === tableNumber);
+            const phases = new Set();
+            tableOrders.forEach(order => phases.add(order.phase || 1));
+            
+            if (phases.size > 0) {
+                phaseIndicator.innerHTML = `
+                    <div class="phase-indicator">
+                        ${Array.from(phases).sort().map(phase => 
+                            `<div class="phase-dot ${checkReadyOrdersForPhase(tableNumber, phase) ? 'active' : ''}" title="Fase ${phase}"></div>`
+                        ).join('')}
+                    </div>
+                    <div style="text-align: center; font-size: 11px; color: var(--muted); margin-top: 4px;">
+                        ${phases.size} fase${phases.size > 1 ? 'i' : ''} attive
+                    </div>
+                `;
+            } else {
+                phaseIndicator.innerHTML = '';
+            }
+            
+            // Mostra le comande raggruppate per fase
+            if (tableOrders.length === 0) {
+                ordersList.innerHTML = '<div class="empty-state">Nessuna comanda attiva per questo tavolo</div>';
+                serveAllBtn.style.display = 'none';
+                servePhaseBtn.style.display = 'none';
+            } else {
+                let hasReadyOrders = false;
+                let hasReadyPhase = false;
+                let currentPhase = null;
+                
+                // Raggruppa per fase
+                const ordersByPhase = {};
+                tableOrders.forEach(order => {
+                    const phase = order.phase || 1;
+                    if (!ordersByPhase[phase]) {
+                        ordersByPhase[phase] = [];
+                    }
+                    ordersByPhase[phase].push(order);
+                });
+                
+                // Ordina le fasi
+                const sortedPhases = Object.keys(ordersByPhase).sort((a, b) => a - b);
+                
+                let ordersHTML = '';
+                
+                sortedPhases.forEach(phase => {
+                    const phaseOrders = ordersByPhase[phase];
+                    const phaseHasReadyOrders = phaseOrders.some(o => o.status === 'ready');
+                    
+                    ordersHTML += `
+                        <div class="phase-group" id="phase-group-${phase}">
+                            <div class="phase-group-header">
+                                <div class="phase-group-title">FASE ${phase}</div>
+                                <div class="phase-group-status">
+                                    ${phaseHasReadyOrders ? 'PRONTO' : 
+                                      phaseOrders.some(o => o.status === 'preparing') ? 'IN PREPARAZIONE' :
+                                      phaseOrders.some(o => o.status === 'new') ? 'NUOVO' : 'SERVITO'}
+                                </div>
+                            </div>
+                    `;
+                    
+                    phaseOrders.forEach(order => {
+                        if (order.status === 'ready') {
+                            hasReadyOrders = true;
+                            hasReadyPhase = true;
+                            currentPhase = phase;
+                        }
+                        
+                        ordersHTML += `
+                            <div class="order-item">
+                                <div class="order-info">
+                                    <div class="order-name">${order.label || `Comanda ${order.id.substring(0, 8)}`}</div>
+                                    <div class="order-details">
+                                        ${order.time} • ${order.lines.length} articoli
+                                    </div>
+                                </div>
+                                <div class="order-status ${order.status}">
+                                    ${order.status === 'ready' ? 'PRONTO' : 
+                                     order.status === 'preparing' ? 'IN PREP.' : 
+                                     'NUOVO'}
+                                </div>
+                                ${order.status === 'ready' ? 
+                                    `<button class="btn sm" onclick="serveOrder('${order.id}')">Servito</button>` : 
+                                    ''}
+                            </div>
+                        `;
+                    });
+                    
+                    ordersHTML += `</div>`;
+                });
+                
+                ordersList.innerHTML = ordersHTML;
+                serveAllBtn.style.display = hasReadyOrders ? 'block' : 'none';
+                servePhaseBtn.style.display = hasReadyPhase ? 'block' : 'none';
+                
+                if (hasReadyPhase) {
+                    servePhaseBtn.onclick = () => servePhaseOrders(tableNumber, currentPhase);
+                    servePhaseBtn.textContent = `Servi Fase ${currentPhase}`;
+                }
+            }
+            
+            closeTableBtn.style.display = totalAmount > 0 ? 'block' : 'none';
+            modal.style.display = 'flex';
+        }
+
+        function closeTableModal() {
+            $('#table-modal').style.display = 'none';
+        }
+
+        function checkReadyOrdersForPhase(tableNumber, phase) {
+            const kdsOrders = getKDSList();
+            return kdsOrders.some(order =>
+                order.table === tableNumber && order.phase == phase && order.status === 'ready'
+            );
+        }
+
+        function serveOrder(orderId) {
+            const kdsList = getKDSList();
+            const orderIndex = kdsList.findIndex(o => o.id === orderId);
+            
+            if (orderIndex >= 0) {
+                // MODIFICA: Cambia lo stato a "served" invece di rimuovere
+                kdsList[orderIndex].status = 'served';
+                kdsList[orderIndex].servedAt = new Date().toISOString();
+                saveKDSList(kdsList);
+                
+                showNotification(`✅ Comanda servita`, 'success');
+                
+                if (state.selectedTable) {
+                    openTableModal(state.selectedTable);
+                }
+                updateStats();
+                renderTablesGrid();
+            }
+        }
+
+        function servePhaseOrders(tableNumber, phase) {
+            const kdsList = getKDSList();
+            const phaseOrders = kdsList.filter(order => 
+                order.table === tableNumber && order.phase == phase && order.status === 'ready'
+            );
+            
+            if (phaseOrders.length === 0) {
+                showNotification(`Nessuna comanda pronta nella Fase ${phase}`, 'info');
+                return;
+            }
+            
+            // MODIFICA: Cambia lo stato a "served" invece di rimuovere
+            phaseOrders.forEach(order => {
+                order.status = 'served';
+                order.servedAt = new Date().toISOString();
+            });
+            
+            saveKDSList(kdsList);
+            
+            showNotification(`✅ ${phaseOrders.length} comande della Fase ${phase} servite`, 'success');
+            
+            if (state.selectedTable) {
+                openTableModal(state.selectedTable);
+            }
+            updateStats();
+            renderTablesGrid();
+        }
+
+        function serveAllOrders() {
+            if (!state.selectedTable) return;
+            
+            const kdsList = getKDSList();
+            const tableOrders = kdsList.filter(order => 
+                order.table === state.selectedTable && order.status === 'ready'
+            );
+            
+            if (tableOrders.length === 0) {
+                showNotification('Nessuna comanda pronta da servire', 'info');
+                return;
+            }
+            
+            // MODIFICA: Cambia lo stato a "served" invece di rimuovere
+            tableOrders.forEach(order => {
+                order.status = 'served';
+                order.servedAt = new Date().toISOString();
+            });
+            
+            saveKDSList(kdsList);
+            
+            showNotification(`✅ ${tableOrders.length} comande servite`, 'success');
+            
+            if (state.selectedTable) {
+                openTableModal(state.selectedTable);
+            }
+            updateStats();
+            renderTablesGrid();
+        }
+
+        function closeTable() {
+            if (!state.selectedTable) return;
+            
+            const tables = getTablesMap();
+            tables[state.selectedTable] = { lines: [], open: false };
+            saveTablesMap(tables);
+            
+            // MODIFICA: Rimuovi solo le comande servite, mantieni le altre
+            const kdsList = getKDSList();
+            const updatedKdsList = kdsList.filter(order => 
+                !(order.table === state.selectedTable && order.status === 'served')
+            );
+            saveKDSList(updatedKdsList);
+            
+            showNotification(`✅ Tavolo ${state.selectedTable} chiuso`, 'success');
+            
+            closeTableModal();
+            updateStats();
+            renderTablesGrid();
+        }
+
+        
+        // =====================================================
+        //              CONTO (RICHIESTA CONTO / PAGATO)
+        // =====================================================
+
+        function requestBill() {
+            if (!state.selectedTable) return;
+            const tables = getTablesMap();
+            const t = tables[state.selectedTable] || { lines: [], open: true };
+            t.open = true;
+            t.contoRequested = true;
+            t.contoRequestedAt = Date.now();
+            tables[state.selectedTable] = t;
+            saveTablesMap(tables);
+
+            showNotification('🧾💛 Conto richiesto', 'success');
+            updateStats();
+            renderTablesGrid();
+            // aggiorna modal
+            openTableModal(state.selectedTable);
+        }
+
+        function markPaidWaiter() {
+            if (!state.selectedTable) return;
+            const tables = getTablesMap();
+            // Quando il cameriere segna "pagato", chiudiamo il tavolo e resettiamo la richiesta conto
+            tables[state.selectedTable] = { lines: [], open: false, contoRequested: false, paidAt: Date.now() };
+            saveTablesMap(tables);
+
+            // pulizia KDS: rimuovo comande servite (non tocco eventuali non servite)
+            const kdsList = getKDSList();
+            const updated = kdsList.filter(order => !(order.table === state.selectedTable && order.status === 'served'));
+            saveKDSList(updated);
+
+            showNotification('✅ Pagato (tavolo chiuso)', 'success');
+            closeTableModal();
+            updateStats();
+            renderTablesGrid();
+        }
+
+// =====================================================
+        //              GESTIONE CARRELLO E FASI
+        // =====================================================
+
+        function updateCart() {
+            const cartContainer = $('#cart-items');
+            const totalElement = $('#cart-total');
+            const phaseIndicator = $('#cart-phase-indicator');
+            
+            if (!cartContainer || !totalElement || !phaseIndicator) return;
+            
+            // Aggiorna indicatore fasi
+            phaseIndicator.innerHTML = state.cartPhases.map(phase => 
+                `<div class="phase-dot ${phase === state.currentPhase ? 'active' : ''}" title="Fase ${phase}"></div>`
+            ).join('');
+            
+            if (state.cart.length === 0) {
+                cartContainer.innerHTML = '<div class="empty-state">Carrello vuoto</div>';
+                totalElement.textContent = '€ 0,00';
+                return;
+            try{ renderWaiterNoteGlow(); }catch(e){}
+            }
+            
+            let total = 0;
+            let html = '';
+            let currentPhase = state.currentPhase;
+            
+            // Raggruppa elementi per fase
+            const itemsByPhase = {};
+            state.cart.forEach(item => {
+                const phase = item.phase || 1;
+                if (!itemsByPhase[phase]) {
+                    itemsByPhase[phase] = [];
+                }
+                itemsByPhase[phase].push(item);
+            });
+            
+            // Ordina fasi
+            const sortedPhases = Object.keys(itemsByPhase).sort((a, b) => a - b);
+            
+            sortedPhases.forEach(phase => {
+                // Aggiungi header fase
+                html += `
+                    <div class="round-sep">
+                        <span class="round-tag">FASE ${phase}</span>
+                    </div>
+                `;
+                
+                // Aggiungi elementi della fase
+                itemsByPhase[phase].forEach(item => {
+                    if (item.__type !== 'FASE_SEP') {
+                        const itemTotal = item.price * item.quantity;
+                        total += itemTotal;
+                        
+                        html += `
+                            <div class="cart-item">
+                                <div class="cart-item-info">
+                                    <div class="cart-item-name">${item.name}</div>
+                                    <div class="cart-item-details">${euro(item.price)} × ${item.quantity} • Fase ${phase}</div>
+                                </div>
+                                <div class="cart-item-actions">
+                                    <button class="qty-btn" onclick="updateCartItemQuantity('${item.id}', -1, ${phase})">-</button>
+                                    <span style="margin: 0 8px;">${item.quantity}</span>
+                                    <button class="qty-btn" onclick="updateCartItemQuantity('${item.id}', 1, ${phase})">+</button>
+                                    <button class="btn sm danger" onclick="removeFromCart('${item.id}', ${phase})" style="margin-left: 8px;">×</button>
+                                </div>
+                            </div>
+                        `;
+                    }
+                });
+            });
+            
+            cartContainer.innerHTML = html;
+            totalElement.textContent = euro(total);
+        }
+
+        function removeFromCart(itemId, phase) {
+            const itemIndex = state.cart.findIndex(i => i.id === itemId && (i.phase || 1) == phase);
+            
+            if (itemIndex >= 0) {
+                state.cart.splice(itemIndex, 1);
+                updateCart();
+                showNotification('Elemento rimosso dal carrello', 'info');
+            }
+        }
+
+        function updateCartItemQuantity(itemId, change, phase) {
+            const item = state.cart.find(i => i.id === itemId && (i.phase || 1) == phase);
+            
+            if (item) {
+                item.quantity += change;
+                
+                if (item.quantity <= 0) {
+                    removeFromCart(itemId, phase);
+                } else {
+                    updateCart();
+                }
+            }
+        }
+
+        function clearCart() {
+            state.cart = [];
+            state.cartPhases = [1];
+            state.currentPhase = 1;
+            clearCartNote();
+            updateCart();
+            showNotification('Carrello svuotato', 'info');
+        }
+
+        function addToCart(itemId) {
+            const item = MENU_ITEMS.find(i => i.id === itemId);
+            if (!item) return;
+            
+            const existingItem = state.cart.find(i => 
+                i.id === itemId && (i.phase || 1) == state.currentPhase
+            );
+            
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                state.cart.push({
+                    id: item.id,
+                    name: item.name,
+                    price: item.price,
+                    quantity: 1,
+                    phase: state.currentPhase,
+                    category: item.category || state.currentCategory
+                });
+            }
+            
+            updateCart();
+            showNotification(`✅ ${item.name} aggiunto al carrello (Fase ${state.currentPhase})`, 'success');
+        }
+
+        function addPhaseSeparatorToCart(e) {
+            if (e) { 
+                e.preventDefault(); 
+                e.stopPropagation(); 
+            }
+            
+            const nextPhase = state.cartPhases.length + 1;
+            state.cartPhases.push(nextPhase);
+            state.currentPhase = nextPhase;
+            
+            updateCart();
+            showNotification(`Nuova FASE ${nextPhase} creata`, 'info');
+        }
+
+        function selectPhase(phase) {
+            state.currentPhase = phase;
+            updateCart();
+        }
+
+        // =====================================================
+        //              GESTIONE MENU E ORDINI
+        // =====================================================
+
+        function openTableMenu() {
+            if (!state.selectedTable) return;
+            
+            closeTableModal();
+            
+            const modal = $('#menu-modal');
+            const modalTitle = $('#menu-modal-title');
+            const cartTableNumber = $('#cart-table-number');
+            
+            modalTitle.textContent = `Menu - Tavolo ${state.selectedTable}`;
+            cartTableNumber.textContent = state.selectedTable;
+            
+            state.cart = [];
+            state.cartPhases = [1];
+            state.currentPhase = 1;
+            clearCartNote();
+            updateCart();
+            
+            syncMarinaMenuFromPOS();
+            renderMenuCategories();
+            renderMenuItems();
+            
+            modal.style.display = 'flex';
+        }
+
+        function closeMenuModal() {
+            $('#menu-modal').style.display = 'none';
+        }
+
+        function renderMenuCategories() {
+            const container = $('#menu-categories');
+            if (!container) return;
+            
+            container.innerHTML = MENU_CATEGORIES.map(category => `
+                <div class="category-btn ${state.currentCategory === category.id ? 'active' : ''}" 
+                     onclick="selectCategory('${category.id}')">
+                    ${category.name}
+                </div>
+            `).join('');
+        }
+
+        function selectCategory(categoryId) {
+            state.currentCategory = categoryId;
+            renderMenuCategories();
+            renderMenuItems();
+        }
+
+        function renderMenuItems() {
+            const container = $('#menu-items');
+            if (!container) return;
+            
+            const items = MENU_ITEMS.filter(item => item.category === state.currentCategory);
+            
+            if (items.length === 0) {
+                container.innerHTML = '<div class="empty-state">Nessun elemento in questa categoria</div>';
+                return;
+            }
+            
+            container.innerHTML = items.map(item => `
+                <div class="menu-item" onclick="addToCart('${item.id}')">
+                    <div class="menu-item-name">${item.name}</div>
+                    <div class="menu-item-price">${euro(item.price)}</div>
+                    <div style="font-size:10px; color:var(--phase-color);">Fase ${state.currentPhase}</div>
+                </div>
+            `).join('');
+        }
+
+        function sendOrderToKitchen() {
+            // Recupera tavolo in modo robusto (state -> UI)
+            let tableNumber = state.selectedTable;
+
+            if (!tableNumber) {
+                const elNum = document.getElementById('cart-table-number');
+                const n = elNum ? parseInt(String(elNum.textContent).trim(), 10) : NaN;
+                if (!Number.isNaN(n) && n > 0) tableNumber = n;
+            }
+
+            if (!tableNumber) {
+                const titleEl = document.getElementById('menu-modal-title') || document.getElementById('modal-title');
+                const t = titleEl ? String(titleEl.textContent) : '';
+                const m = t.match(/Tavolo\s*(\d+)/i);
+                if (m) tableNumber = parseInt(m[1], 10);
+            }
+
+            if (!state.cart || state.cart.length === 0) {
+                showNotification('Carrello vuoto', 'error');
+                return;
+            }
+
+            if (!tableNumber) {
+                showNotification('Nessun tavolo selezionato', 'error');
+                return;
+            }
+            // Raggruppa elementi per fase
+            const itemsByPhase = {};
+            state.cart.forEach(item => {
+                const phase = item.phase || 1;
+                if (!itemsByPhase[phase]) {
+                    itemsByPhase[phase] = [];
+                }
+                if (item.__type !== 'FASE_SEP') {
+                    itemsByPhase[phase].push(item);
+                }
+            });
+
+            // Verifica che ci sia almeno una fase con articoli
+            const phasesWithItems = Object.keys(itemsByPhase).filter(phase => itemsByPhase[phase].length > 0);
+            if (phasesWithItems.length === 0) {
+                showNotification('Non ci sono prodotti nel carrello', 'error');
+                return;
+            }
+
+            const kdsList = getKDSList();
+            const tables = getTablesMap();
+            
+            // Invia ogni fase come comanda separata
+            phasesWithItems.forEach(phase => {
+                const phaseItems = itemsByPhase[phase];
+                const nextPhaseNumber = getNextPhaseForTable(tableNumber);
+
+                // split per station (CUCINA vs BAR) mantenendo la stessa FASE
+                const barItems = [];
+                const kitchenItems = [];
+                phaseItems.forEach(item => (_isBarItem(item) ? barItems : kitchenItems).push(item));
+
+                function makeOrder(station, items){
+                    if (!items.length) return null;
+                    return {
+                        id: newId('KDS'),
+                        time: new Date().toLocaleString(),
+                        table: tableNumber,
+                        type: 'dine',
+                        label: `Tavolo ${tableNumber} - Fase ${nextPhaseNumber}`,
+                        phase: nextPhaseNumber,
+                        round: nextPhaseNumber,
+                        station: station, // ✅ NEW
+                        note: state.cartNote || "",
+                        lines: items.map(item => ({
+                            sku: item.id,
+                            name: item.name,
+                            price: item.price,
+                            qty: item.quantity,
+                            phase: parseInt(phase),
+                            category: item.category || item.menuCategory || "",
+                            station: station
+                        })),
+                        status: 'new',
+                        createdAt: new Date().toISOString(),
+                        hasPhaseSeparator: true
+                    };
+                }
+
+                const kitchenOrder = makeOrder('kitchen', kitchenItems);
+                const barOrder = makeOrder('bar', barItems);
+
+                if (kitchenOrder) kdsList.push(kitchenOrder);
+                if (barOrder) kdsList.push(barOrder);
+            });
+
+            // Salva le comande
+            saveKDSList(kdsList);
+
+            // Aggiorna il tavolo
+            if (!tables[tableNumber]) {
+                tables[tableNumber] = { lines: [], open: true };
+            }
+            
+            tables[tableNumber].open = true;
+            tables[tableNumber].lines = tables[tableNumber].lines || [];
+            
+            // Aggiungi tutti gli articoli al tavolo (mantenendo il riferimento alla fase)
+            state.cart.forEach(cartItem => {
+                if (cartItem.__type !== 'FASE_SEP') {
+                    const existingItem = tables[tableNumber].lines.find(item => 
+                        item.sku === cartItem.id && item.phase == cartItem.phase
+                    );
+                    
+                    if (existingItem) {
+                        existingItem.qty += cartItem.quantity;
+                    } else {
+                        tables[tableNumber].lines.push({
+                            sku: cartItem.id,
+                            name: cartItem.name,
+                            price: cartItem.price,
+                            qty: cartItem.quantity,
+                            phase: cartItem.phase || 1,
+                            category: cartItem.category || state.currentCategory
+                        });
+                    }
+                }
+            });
+            
+            tables[tableNumber].lastUpdate = new Date().toISOString();
+            saveTablesMap(tables);
+
+            showNotification(`✅ ${phasesWithItems.length} fase/i inviate alla cucina per il Tavolo ${tableNumber}`, 'success');
+
+            closeMenuModal();
+            state.cart = [];
+            state.cartPhases = [1];
+            state.currentPhase = 1;
+            
+            updateStats();
+            renderTablesGrid();
+        }
+
+        // =====================================================
+        //              GESTIONE PAGAMENTI
+        // =====================================================
+
+        function openPaymentModal() {
+            if (!state.selectedTable) return;
+            const tableNumber = state.selectedTable;
+            
+            closeTableModal();
+            
+            const modal = $('#payment-modal');
+            const modalTitle = $('#payment-table-number');
+            const totalAmountElement = $('#payment-total');
+            
+            modalTitle.textContent = tableNumber;
+            
+            const totalAmount = getTableTotalAmount(tableNumber);
+            state.paymentAmount = totalAmount;
+            totalAmountElement.textContent = euro(totalAmount);
+            
+            state.selectedPaymentMethod = null;
+            $$('.payment-method').forEach(el => el.classList.remove('selected'));
+            $('#payment-details').style.display = 'none';
+            $('#cash-payment').style.display = 'none';
+            $('#card-payment').style.display = 'none';
+            $('#other-payment').style.display = 'none';
+            $('#confirm-payment-btn').disabled = true;
+            $('#cash-amount').value = '';
+            $('#change-amount').textContent = '€ 0,00';
+            
+            modal.style.display = 'flex';
+        }
+
+        function closePaymentModal() {
+            $('#payment-modal').style.display = 'none';
+        }
+
+        function selectPaymentMethod(method) {
+            state.selectedPaymentMethod = method;
+            
+            $$('.payment-method').forEach(el => el.classList.remove('selected'));
+            $(`.payment-method[data-method="${method}"]`).classList.add('selected');
+            
+            $('#payment-details').style.display = 'block';
+            $('#confirm-payment-btn').disabled = false;
+            
+            $('#cash-payment').style.display = method === 'cash' ? 'block' : 'none';
+            $('#card-payment').style.display = method === 'card' || method === 'bancomat' ? 'block' : 'none';
+            $('#other-payment').style.display = !['cash', 'card', 'bancomat'].includes(method) ? 'block' : 'none';
+            
+            if (method === 'card') {
+                $('#other-payment-title').textContent = 'Pagamento con Carta di Credito';
+                $('#other-payment-message').textContent = 'Inserisci la carta nel terminale...';
+            } else if (method === 'bancomat') {
+                $('#other-payment-title').textContent = 'Pagamento con Bancomat';
+                $('#other-payment-message').textContent = 'Inserisci la carta nel terminale...';
+            } else if (method === 'satispay') {
+                $('#other-payment-title').textContent = 'Pagamento con Satispay';
+                $('#other-payment-message').textContent = 'Scansiona il QR code con l\'app Satispay...';
+            } else if (method === 'paypal') {
+                $('#other-payment-title').textContent = 'Pagamento con PayPal';
+                $('#other-payment-message').textContent = 'Accedi al tuo account PayPal per completare il pagamento...';
+            } else if (method === 'meal_voucher') {
+                $('#other-payment-title').textContent = 'Pagamento con Ticket Pasto';
+                $('#other-payment-message').textContent = 'Inserisci il ticket nel lettore...';
+            }
+        }
+
+        function calculateChange() {
+            const cashAmount = parseFloat($('#cash-amount').value) || 0;
+            const change = cashAmount - state.paymentAmount;
+            
+            if (change >= 0) {
+                $('#change-amount').textContent = euro(change);
+                $('#confirm-payment-btn').disabled = false;
+            } else {
+                $('#change-amount').textContent = euro(0);
+                $('#confirm-payment-btn').disabled = true;
+            }
+        }
+
+        function processPayment() {
+            if (!state.selectedTable || !state.selectedPaymentMethod) return;
+            
+            const totalAmount = getTableTotalAmount(state.selectedTable);
+            
+            if (state.selectedPaymentMethod === 'cash') {
+                const cashAmount = parseFloat($('#cash-amount').value) || 0;
+                if (cashAmount < totalAmount) {
+                    showNotification('Importo in contanti insufficiente', 'error');
+                    return;
+                }
+            }
+            
+            const tables = getTablesMap();
+            const table = tables[state.selectedTable] || { lines: [] };
+            
+            const payment = {
+                id: newId('PAY'),
+                table: state.selectedTable,
+                amount: totalAmount,
+                method: state.selectedPaymentMethod,
+                methodName: PAYMENT_METHODS[state.selectedPaymentMethod].name,
+                date: new Date().toISOString(),
+                items: table.lines || []
+            };
+            
+            const payments = getPaymentsList();
+            payments.push(payment);
+            savePaymentsList(payments);
+            
+            tables[state.selectedTable] = { lines: [], open: false };
+            saveTablesMap(tables);
+            
+            const kdsList = getKDSList();
+            const updatedKdsList = kdsList.filter(order => order.table !== state.selectedTable);
+            saveKDSList(updatedKdsList);
+            
+            showNotification(`✅ Pagamento di ${euro(totalAmount)} effettuato con ${PAYMENT_METHODS[state.selectedPaymentMethod].name}`, 'success');
+            
+            closePaymentModal();
+            showReceipt(payment);
+            
+            updateStats();
+            renderTablesGrid();
+        }
+
+        function showReceipt(payment) {
+            const receiptContent = $('#receipt-content');
+            
+            let receiptHTML = `
+                <div class="receipt-header">
+                    <h3>Ristorante Zlina</h3>
+                    <div>Via Roma 123, Milano</div>
+                    <div>P.IVA: 12345678901</div>
+                    <div>${new Date(payment.date).toLocaleString()}</div>
+                </div>
+                
+                <div style="margin-bottom: 16px;">
+                    <div class="receipt-line">
+                        <div>Tavolo:</div>
+                        <div>${payment.table}</div>
+                    </div>
+                    <div class="receipt-line">
+                        <div>Ricevuta N°:</div>
+                        <div>${payment.id}</div>
+                    </div>
+                </div>
+                
+                <div style="margin-bottom: 16px;">
+                    <div style="border-bottom: 1px dashed #000; margin-bottom: 8px;"></div>
+            `;
+            
+            payment.items.forEach(item => {
+                receiptHTML += `
+                    <div class="receipt-line">
+                        <div>${item.qty}x ${item.name} ${item.phase ? `(F${item.phase})` : ''}</div>
+                        <div>${euro(item.price * item.qty)}</div>
+                    </div>
+                `;
+            });
+            
+            receiptHTML += `
+                    <div style="border-bottom: 1px dashed #000; margin-top: 8px;"></div>
+                </div>
+                
+                <div class="receipt-total">
+                    <div class="receipt-line">
+                        <div>TOTALE:</div>
+                        <div>${euro(payment.amount)}</div>
+                    </div>
+                    <div class="receipt-line">
+                        <div>Pagamento:</div>
+                        <div>${payment.methodName}</div>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 16px; text-align: center;">
+                    <div>Grazie e arrivederci!</div>
+                </div>
+            `;
+            
+            receiptContent.innerHTML = receiptHTML;
+            $('#receipt-modal').style.display = 'flex';
+        }
+
+        function closeReceiptModal() {
+            $('#receipt-modal').style.display = 'none';
+        }
+
+        function printReceipt() {
+            const receiptContent = $('#receipt-content').innerHTML;
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>Ricevuta</title>
+                    <style>
+                        body { font-family: monospace; margin: 0; padding: 20px; }
+                        .receipt-header { text-align: center; margin-bottom: 16px; border-bottom: 1px dashed #000; padding-bottom: 8px; }
+                        .receipt-line { display: flex; justify-content: space-between; margin-bottom: 4px; }
+                        .receipt-total { border-top: 1px dashed #000; padding-top: 8px; margin-top: 8px; font-weight: bold; }
+                    
+/* =========================================
+   NOTA COMANDA – ROSSO GLOW (APP CAMERIERA)
+   ========================================= */
+@keyframes note-red-glow {
+  0% { border-color: rgba(239, 68, 68, 0.55); box-shadow: 0 0 6px rgba(239, 68, 68, 0.35), 0 0 12px rgba(239, 68, 68, 0.25); }
+  50% { border-color: rgba(255, 0, 0, 1); box-shadow: 0 0 14px rgba(255, 0, 0, 0.95), 0 0 30px rgba(255, 0, 0, 0.85); }
+  100% { border-color: rgba(239, 68, 68, 0.55); box-shadow: 0 0 6px rgba(239, 68, 68, 0.35), 0 0 12px rgba(239, 68, 68, 0.25); }
+}
+.note-wrap{
+  margin-top: 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(148,163,184,.35);
+  background: rgba(15,23,42,.55);
+  padding: 10px 10px 12px;
+}
+.note-wrap.has-note{
+  border: 2px solid rgba(239, 68, 68, 0.6);
+  animation: note-red-glow 1.2s infinite alternate;
+}
+.note-head{
+  display:flex; align-items:center; justify-content:space-between;
+  gap:10px; margin-bottom:8px;
+  font-weight: 900;
+  letter-spacing: .4px;
+}
+.note-head .note-title{ font-size: 13px; color: #e5e7eb; text-transform: uppercase; display:flex; align-items:center; gap:8px;}
+.note-head .note-clear{
+  border: 1px solid rgba(148,163,184,.35);
+  background: rgba(2,6,23,.35);
+  color: #e5e7eb;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-weight: 900;
+  cursor: pointer;
+}
+.note-head .note-clear:hover{ filter: brightness(1.1); }
+#cart-note{
+  width: 100%;
+  resize: none;
+  min-height: 44px;
+  max-height: 90px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(148,163,184,.35);
+  background: rgba(2,6,23,.35);
+  color: #e5e7eb;
+  outline: none;
+  font-weight: 800;
+  letter-spacing: .3px;
+}
+.note-wrap.has-note #cart-note{
+  border-color: rgba(239,68,68,.8);
+}
+
+</style>
+                </head>
+                <body>
+                    ${receiptContent}
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+            printWindow.print();
+        }
+
+        // =====================================================
+        //              FUNZIONI AGGIUNTIVE
+        // =====================================================
+
+        function addQuickOrder() {
+            if (!state.selectedTable) return;
+            
+            state.cart = [
+                { id: "PIZ-MAR", name: "Margherita", price: 8.50, quantity: 1, phase: 1 },
+                { id: "BEV-COCACOLA", name: "Coca-Cola", price: 3.50, quantity: 2, phase: 1 }
+            ];
+            
+            sendOrderToKitchen();
+        }
+
+        function splitBill() {
+            if (!state.selectedTable) return;
+            
+            showNotification(`Funzionalità "Dividi Conto" per Tavolo ${state.selectedTable} attivata`, 'info');
+        }
+
+        // =====================================================
+        //              TIMER PRONTO - FIXED FOR PHASE 1
+        // =====================================================
+
+        const LS_READY_SINCE = 'zlina_ready_since_v1';
+        const LS_READY_ALERT = 'zlina_ready_alert_v1';
+
+        function getReadySinceMap() {
+            try { return JSON.parse(localStorage.getItem(LS_READY_SINCE) || '{}'); } catch(e){ return {}; }
+        }
+        
+        function saveReadySinceMap(m) {
+            localStorage.setItem(LS_READY_SINCE, JSON.stringify(m || {}));
+        }
+        
+        function getReadyAlertMap() {
+            try { return JSON.parse(localStorage.getItem(LS_READY_ALERT) || '{}'); } catch(e){ return {}; }
+        }
+        
+        function saveReadyAlertMap(m) {
+            localStorage.setItem(LS_READY_ALERT, JSON.stringify(m || {}));
+        }
+
+        const readyAudio = new Audio("data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YQgAAAAA");
+
+        function playReadySound10s() {
+            readyAudio.loop = true;
+            readyAudio.play().catch(()=>{});
+            setTimeout(()=>{ try{ readyAudio.pause(); }catch(e){} }, 10000);
+        }
+
+        function updateReadyTransitions() {
+            const readySince = getReadySinceMap();
+            const alerted = getReadyAlertMap();
+
+            for(let i = 1; i <= MAX_TABLES; i++) {
+                const isReady = checkReadyOrdersForTable(i);
+                const isPreparing = checkPreparingOrdersForTable(i);
+
+                if(isReady && !readySince[i]) {
+                    readySince[i] = Date.now();
+
+                    if(!alerted[i]) {
+                        alerted[i] = Date.now();
+                        playReadySound10s();
+                    }
+                }
+
+                if(!isReady && readySince[i]) {
+                    delete readySince[i];
+                    delete alerted[i];
+                }
+            }
+
+            saveReadySinceMap(readySince);
+            saveReadyAlertMap(alerted);
+        }
+
+        function formatMMSS(ms) {
+            const s = Math.max(0, Math.floor(ms/1000));
+            const m = String(Math.floor(s/60)).padStart(2,'0');
+            const ss = String(s%60).padStart(2,'0');
+            return `${m}:${ss}`;
+        }
+
+        // =====================================================
+        //              SINCRONIZZAZIONE E AUTO-AGGIORNAMENTO
+        // =====================================================
+
+        function startAutoRefresh() {
+            setInterval(() => {
+                if (state.autoRefresh) {
+                    updateStats();
+                    updateReadyTransitions();
+                    renderTablesGrid();
+                    
+                    if (state.selectedTable && $('#table-modal').style.display === 'flex') {
+                        openTableModal(state.selectedTable);
+                    }
+                }
+            }, 3000);
+        }
+
+        // =====================================================
+        //              INIZIALIZZAZIONE
+        // =====================================================
+
+        function initApp() {
+            syncMarinaMenuFromPOS();
+            updateStats();
+            renderTablesGrid();
+            startAutoRefresh();
+            
+            // Inizializza i timer per gli ordini pronti
+            updateReadyTransitions();
+            
+            showNotification('👩‍🍳 App Cameriere Marina inizializzata', 'success');
+            
+            // Integrazione reale: nessun dato live automatico.
+            // Se zlina_tables è vuoto, la griglia resta libera e si popola dal POS Marina.
+        }
+
+        function createLIVEData() {
+            const tables = {};
+            
+            for (let i = 1; i <= MAX_TABLES; i++) {
+                const isOpen = Math.random() > 0.3;
+                if (isOpen) {
+                    tables[i] = {
+                        lines: [
+                            { sku: 'PIZ-MAR', name: 'Margherita', price: 8.5, qty: 1, phase: 1 },
+                            { sku: 'BEV-COCACOLA', name: 'Coca-Cola', price: 3.5, qty: 2, phase: 1 }
+                        ],
+                        open: true,
+                        lastUpdate: new Date().toISOString()
+                    };
+                } else {
+                    tables[i] = {
+                        lines: [],
+                        open: false,
+                        lastUpdate: new Date().toISOString()
+                    };
+                }
+            }
+            
+            localStorage.setItem(LS_TABLES, JSON.stringify(tables));
+            
+            const kdsOrders = [
+                {
+                    id: newId('KDS'),
+                    time: new Date().toLocaleString(),
+                    table: 2,
+                    type: 'dine',
+                    label: 'Tavolo 2 • FASE 1',
+                    phase: 1,
+                    lines: [
+                        { sku: 'PIZ-DIAVOLA', name: 'Diavola', price: 10.5, qty: 1, phase: 1 },
+                        { sku: 'BEV-VINO-ROSSO', name: 'Vino Rosso', price: 8.5, qty: 1, phase: 1 }
+                    ],
+                    status: 'ready',
+                    createdAt: new Date().toISOString()
+                },
+                {
+                    id: newId('KDS'),
+                    time: new Date().toLocaleString(),
+                    table: 5,
+                    type: 'dine',
+                    label: 'Tavolo 5 • FASE 1',
+                    phase: 1,
+                    lines: [
+                        { sku: 'PIZ-QUATTRO-FORM', name: 'Quattro Formaggi', price: 11.5, qty: 2, phase: 1 }
+                    ],
+                    status: 'preparing',
+                    createdAt: new Date().toISOString()
+                },
+                // Aggiungiamo un ordine per la fase 2 per test
+                {
+                    id: newId('KDS'),
+                    time: new Date().toLocaleString(),
+                    table: 7,
+                    type: 'dine',
+                    label: 'Tavolo 7 • FASE 2',
+                    phase: 2,
+                    lines: [
+                        { sku: 'ANT-BRUSCHETTE', name: 'Bruschette Miste', price: 8.0, qty: 1, phase: 2 }
+                    ],
+                    status: 'ready',
+                    createdAt: new Date().toISOString()
+                }
+            ];
+            
+            localStorage.setItem(LS_KDS, JSON.stringify(kdsOrders));
+            
+            updateStats();
+            renderTablesGrid();
+            updateReadyTransitions(); // Aggiorna i timer per i dati live
+            
+            showNotification('📊 Dati live creati per test', 'info');
+        }
+
+        // =====================================================
+        //              ESPORTA FUNZIONI PER ONCLICK
+        // =====================================================
+
+        window.addToCart = addToCart;
+        window.removeFromCart = removeFromCart;
+        window.clearCart = clearCart;
+        window.setCartNote = setCartNote;
+        window.clearCartNote = clearCartNote;
+        window.sendOrderToKitchen = sendOrderToKitchen;
+        window.addPhaseSeparatorToCart = addPhaseSeparatorToCart;
+        window.updateCartItemQuantity = updateCartItemQuantity;
+        window.openTableMenu = openTableMenu;
+        window.selectCategory = selectCategory;
+        window.selectPhase = selectPhase;
+        window.serveCurrentPhase = servePhaseOrders;
+
+        // AVVIA L'APP
+        document.addEventListener('DOMContentLoaded', initApp);
+        window.addEventListener('storage', function(e){
+            if (!e || !e.key) return;
+            if (['marina_inventory_products_v1','marina_inventory_categories_v1'].includes(e.key)) {
+                syncMarinaMenuFromPOS();
+                try { renderMenuCategories(); renderMenuItems(); } catch(_) {}
+            }
+            if (['zlina_tables','zlina_kds','kdc_orders_v142','zlina_kds_signal'].includes(e.key)) {
+                try { updateStats(); renderTablesGrid(); updateReadyTransitions(); } catch(_) {}
+            }
+        });
+        try {
+            const bc = new BroadcastChannel('zlina_kds_sync');
+            bc.onmessage = function(){ try { updateStats(); renderTablesGrid(); updateReadyTransitions(); } catch(_){} };
+        } catch(e) {}
+    
+        function renderWaiterNoteGlow(){
+            const wrap = document.getElementById('waiter-note-wrap');
+            const ta = document.getElementById('cart-note');
+            if (ta) ta.value = state.cartNote || "";
+            if (!wrap) return;
+            const has = !!(state.cartNote && String(state.cartNote).trim().length);
+            wrap.classList.toggle('has-note', has);
+        }
+
+</script>
+</body>
+</html>

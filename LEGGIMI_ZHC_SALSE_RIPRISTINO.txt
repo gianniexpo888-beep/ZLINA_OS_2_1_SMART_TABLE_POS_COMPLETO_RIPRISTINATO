@@ -1,0 +1,22 @@
+ZLINA OS 2.1 — ZHC + SALSE RIPRISTINATE
+
+CORREZIONI:
+- MAG resta Magazzino e non viene più trasformato in DRK.
+- Il vecchio pulsante ZMC diventa ZHC.
+- ZHC apre il nuovo monitor read-only di Hub Charge.
+- DRK mantiene il proprio pulsante.
+- KDC mantiene il proprio pulsante.
+- Ripristinate le salse extra per:
+  Pommes klein 200 g
+  Pommes groß 300 g
+  Kringel klein 200 g
+  Kringel groß 300 g
+- Prezzi salse:
+  Majo + 0,50 €
+  Ketchup + 0,50 €
+  Senf + 0,50 €
+  Remoula + 0,50 €
+  Majo + Ketchup 1,00 €
+
+AVVIO:
+START_ZLINA_MENU_ENGINE.bat

@@ -1,0 +1,21 @@
+ZLINA OS 2.1 — PHOTO EDITION
+
+Base: ZLINA_OS_2_1_BUILD_IMMAGINI_CHIARE_FIX(1)
+
+Contenuto:
+- layout POS originale mantenuto;
+- stile grafico aggiornato secondo il layout approvato;
+- 11 immagini fotografiche categoria ricavate dal concept AI approvato;
+- 117 schede prodotto fotografiche integrate nel codice;
+- nomi e prezzi sovrapposti in modo leggibile;
+- percorsi immagini collegati direttamente al POS;
+- database prodotti aggiornato;
+- Sala, KDC, ZHC, Magazzino, salse e DataBus non modificati.
+
+Nota:
+Le immagini sono derivate dal concept AI approvato e adattate automaticamente
+ai singoli prodotti. Alcune famiglie di prodotti condividono la stessa base
+fotografica, ma ogni pulsante possiede un file e una scheda separati.
+
+Avvio:
+START_ZLINA_MENU_ENGINE.bat

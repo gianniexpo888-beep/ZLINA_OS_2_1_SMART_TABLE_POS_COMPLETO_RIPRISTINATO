@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZLINA OS 2.1 — Core Edition</title>
+<style>
+:root{--bg:#070d19;--panel:#101a2d;--panel2:#0b1425;--line:#25375a;--text:#f4f7ff;--muted:#98a9c2;--green:#83ed8f;--blue:#69aaff;--orange:#ffb25c}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:radial-gradient(circle at 50% -10%,#17294b 0,#070d19 45%);color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif}
+body{padding:26px}.shell{max-width:1480px;margin:auto}.top{display:flex;justify-content:space-between;gap:20px;align-items:center;margin-bottom:22px}.brand h1{margin:0;font-size:clamp(30px,4vw,56px)}.brand p{margin:8px 0 0;color:var(--muted);font-size:16px}.status{display:flex;align-items:center;gap:10px;padding:12px 18px;border:1px solid #2d4b78;border-radius:999px;background:#0b1729}.dot{width:11px;height:11px;border-radius:50%;background:var(--green);box-shadow:0 0 16px var(--green)}
+.hero{display:grid;grid-template-columns:1.4fr .8fr;gap:18px;margin-bottom:20px}.brain,.bus{border:1px solid var(--line);border-radius:24px;background:linear-gradient(145deg,rgba(18,31,54,.98),rgba(8,17,31,.98));padding:24px}.brain h2,.bus h2{margin:0 0 8px}.brain strong{color:var(--green)}.buslog{height:116px;overflow:auto;font:12px ui-monospace,Consolas,monospace;color:#9fc7ff;background:#07101d;border-radius:14px;padding:12px;border:1px solid #1b2d4b}.grid{display:grid;grid-template-columns:repeat(4,minmax(210px,1fr));gap:16px}.card{position:relative;min-height:190px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(160deg,#121f36,#0a1323);padding:22px;cursor:pointer;transition:.18s transform,.18s border-color,.18s filter}.card:hover{transform:translateY(-3px);border-color:#68abff;filter:brightness(1.08)}.icon{font-size:34px}.card h3{font-size:22px;margin:13px 0 7px}.card p{margin:0;color:var(--muted);line-height:1.45}.pill{position:absolute;right:14px;top:14px;border-radius:999px;padding:5px 9px;font-size:11px;font-weight:900;background:#183250;color:#a9d2ff}.pill.ready{background:#17391f;color:#9cf0a6}.pill.dev{background:#4a3111;color:#ffd18a}.footer{margin-top:18px;color:var(--muted);display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}.smallbtn{border:1px solid #31517f;background:#10213a;color:#dbe9ff;border-radius:12px;padding:9px 12px;cursor:pointer;font-weight:800}
+@media(max-width:1050px){.grid{grid-template-columns:repeat(2,1fr)}.hero{grid-template-columns:1fr}}@media(max-width:620px){body{padding:14px}.grid{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="top">
+    <div class="brand"><h1>ZLINA OS 2.1 — CORE EDITION</h1><p>Un cervello centrale · otto moduli indipendenti · un solo DataBus</p></div>
+    <div class="status"><span class="dot"></span><b>CORE OPERATIVO</b><span id="clock"></span></div>
+  </div>
+
+  <section class="hero">
+    <div class="brain"><h2>🧠 ZLINA CORE</h2><p>Il Core avvia ogni modulo in una finestra indipendente. Chiudere Sala, CEO360 o KDC non arresta il POS. <strong>Tutti restano collegati dalla stessa origine locale.</strong></p></div>
+    <div class="bus"><h2>🔄 DataBus</h2><div id="buslog" class="buslog">Core inizializzato…</div></div>
+  </section>
+
+  <section class="grid" id="modules"></section>
+
+  <div class="footer">
+    <span>Nessuna installazione Python richiesta · Server locale PowerShell · Dati sul PC</span>
+    <button class="smallbtn" onclick="closeAllModules()">Chiudi moduli aperti</button>
+  </div>
+</div>
+<script>
+const modules=[
+ {id:'pos',icon:'🧾',title:'POS — Cassa',desc:'Vendita, tavoli, pagamenti e Bericht.',file:'zlina_ready_centrale_pos.html',state:'ready'},
+ {id:'sala',icon:'🪑',title:'Sala Aurich',desc:'Digital Twin, Smart Table e stato tavoli.',file:'sala_aurich_os2.html',state:'ready'},
+ {id:'hub',icon:'⚡',title:'Hub Charge',desc:'30 box, Q-Key, noleggio e collegamento tavoli.',file:'hub_charge_os2.html',state:'ready'},
+ {id:'ceo',icon:'🧠',title:'CEO360',desc:'Controllo centrale, magazzino, vendite e operatori.',file:'ceo360_control_center.html',state:'ready'},
+ {id:'kdc',icon:'🍳',title:'KDC Cucina',desc:'Ordini nuovi, preparazione e pronti.',file:'kdc_kiosk_ready_home_checked_pos.html',state:'ready'},
+ {id:'cameriere',icon:'📱',title:'Cameriere',desc:'Ordini e stati tavolo da dispositivo mobile.',file:'marina_app_cameriere.html',state:'ready'},
+ {id:'manager',icon:'📊',title:'Manager',desc:'Bericht e controllo operativo mobile.',file:'manager_mobile_bericht.html',state:'ready'},
+ {id:'drk',icon:'🖥️',title:'DRK Monitor',desc:'Monitor ordini e stato operativo.',file:'monitor_drk_ready_home_checked_pos.html',state:'ready'}
+];
+const windows={};
+const BUS_KEY='zlina_os2_databus_events';
+function pushEvent(type,payload={}){
+ let rows=[];try{rows=JSON.parse(localStorage.getItem(BUS_KEY)||'[]')}catch(e){}
+ const row={id:'CORE-'+Date.now(),type,payload,createdAt:new Date().toISOString()};
+ rows.unshift(row);localStorage.setItem(BUS_KEY,JSON.stringify(rows.slice(0,300)));renderBus();
+ try{new BroadcastChannel('zlina_os2_core').postMessage(row)}catch(e){}
+}
+function openModule(m){
+ const features='popup=no,resizable=yes,scrollbars=yes';
+ windows[m.id]=window.open(m.file,'ZLINA_'+m.id.toUpperCase(),features);
+ if(windows[m.id]){windows[m.id].focus();pushEvent('MODULE_OPENED',{module:m.id,title:m.title});}
+ else alert('Il browser ha bloccato la finestra. Consenti i popup per 127.0.0.1.');
+}
+function closeAllModules(){Object.values(windows).forEach(w=>{try{if(w&&!w.closed)w.close()}catch(e){}});pushEvent('MODULES_CLOSED',{});}
+function renderBus(){let rows=[];try{rows=JSON.parse(localStorage.getItem(BUS_KEY)||'[]')}catch(e){};document.getElementById('buslog').innerHTML=(rows.slice(0,6).map(r=>`${new Date(r.createdAt).toLocaleTimeString()} · ${r.type} · ${(r.payload&&r.payload.module)||'CORE'}`).join('<br>')||'Nessun evento');}
+document.getElementById('modules').innerHTML=modules.map((m,i)=>`<article class="card" data-i="${i}"><span class="pill ${m.state}">${m.state==='ready'?'OPERATIVO':'SVILUPPO'}</span><div class="icon">${m.icon}</div><h3>${m.title}</h3><p>${m.desc}</p></article>`).join('');
+document.querySelectorAll('.card').forEach(c=>c.addEventListener('click',()=>openModule(modules[+c.dataset.i])));
+setInterval(()=>document.getElementById('clock').textContent=new Date().toLocaleTimeString(),1000);renderBus();pushEvent('CORE_STARTED',{version:'2.1'});
+</script>
+</body>
+</html>

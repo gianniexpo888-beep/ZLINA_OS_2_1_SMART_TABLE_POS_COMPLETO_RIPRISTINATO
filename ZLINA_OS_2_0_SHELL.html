@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZLINA OS 2.0 — Shared Core</title>
+<style>
+:root{
+  --bg:#07101d;--panel:#0d1830;--line:#263b62;--text:#f4f8ff;
+  --muted:#9db0c8;--green:#77e88a;--blue:#67a9ff;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif}
+body{display:grid;grid-template-columns:230px 1fr}
+aside{
+  background:linear-gradient(180deg,#0d1930,#07101d);
+  border-right:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;gap:12px
+}
+.brand{padding:6px 8px 16px;border-bottom:1px solid var(--line)}
+.brand h1{font-size:24px;margin:0}.brand small{color:var(--muted)}
+.nav{display:flex;flex-direction:column;gap:8px;overflow:auto}
+button{
+  width:100%;border:1px solid #263c62;border-radius:14px;padding:13px 14px;
+  background:#101d36;color:#eef6ff;font-weight:900;text-align:left;cursor:pointer
+}
+button:hover{filter:brightness(1.13)}
+button.active{background:linear-gradient(180deg,#69b0ff,#477fe1);color:#031121;border-color:#7fc2ff}
+.core{
+  margin-top:auto;background:#091427;border:1px solid var(--line);border-radius:14px;padding:12px;
+  color:var(--muted);font-size:12px;line-height:1.45
+}
+.dot{display:inline-block;width:8px;height:8px;background:var(--green);border-radius:50%;margin-right:6px;box-shadow:0 0 10px var(--green)}
+main{position:relative;min-width:0;min-height:0}
+.frame{
+  position:absolute;inset:0;width:100%;height:100%;border:0;background:white;
+  visibility:hidden;opacity:0;pointer-events:none
+}
+.frame.active{visibility:visible;opacity:1;pointer-events:auto}
+.topbar{
+  position:absolute;z-index:50;right:12px;top:10px;display:flex;gap:8px;pointer-events:none
+}
+.badge{background:rgba(7,16,29,.88);border:1px solid #2b4169;color:#cce0f6;border-radius:999px;padding:7px 11px;font-size:11px;font-weight:900}
+</style>
+</head>
+<body>
+<aside>
+  <div class="brand">
+    <h1>ZLINA OS 2.0</h1>
+    <small>Un cervello · 8 tentacoli</small>
+  </div>
+  <div class="nav">
+    <button class="active" data-target="pos">🧾 POS — Cassa</button>
+    <button data-target="sala">🪑 Sala Aurich</button>
+    <button data-target="smart">📲 Smart Table</button>
+    <button data-target="hub">⚡ Hub Charge</button>
+    <button data-target="ceo">🧠 CEO360</button>
+    <button data-target="kdc">🍳 KDC</button>
+    <button data-target="cameriere">📱 Cameriere</button>
+    <button data-target="manager">📊 Manager</button>
+    <button data-target="drk">🖥️ DRK Monitor</button>
+  </div>
+  <div class="core">
+    <div><span class="dot"></span>Shared Core attivo</div>
+    <div>Stessa origine: <b>127.0.0.1:8080</b></div>
+    <div>Le finestre restano aperte in memoria.</div>
+  </div>
+</aside>
+
+<main>
+  <div class="topbar"><div class="badge" id="currentModule">POS — Cassa</div></div>
+
+  <iframe id="pos" class="frame active" src="zlina_ready_centrale_pos.html"></iframe>
+  <iframe id="sala" class="frame" src="sala_aurich_os2.html"></iframe>
+  <iframe id="smart" class="frame" src="smart_table_kiosk.html"></iframe>
+  <iframe id="hub" class="frame" src="ceo360_control_center.html"></iframe>
+  <iframe id="ceo" class="frame" src="ceo360_control_center.html"></iframe>
+  <iframe id="kdc" class="frame" src="kdc_kiosk_ready_home_checked_pos.html"></iframe>
+  <iframe id="cameriere" class="frame" src="marina_app_cameriere.html"></iframe>
+  <iframe id="manager" class="frame" src="manager_mobile_bericht.html"></iframe>
+  <iframe id="drk" class="frame" src="monitor_drk_ready_home_checked_pos.html"></iframe>
+</main>
+
+<script>
+const labels={
+  pos:"POS — Cassa",sala:"Sala Aurich",smart:"Smart Table",hub:"Hub Charge",
+  ceo:"CEO360",kdc:"KDC",cameriere:"Cameriere",manager:"Manager",drk:"DRK Monitor"
+};
+const KEY="zlina_os2_last_module";
+
+window.showModule = function showModule(id){
+  document.querySelectorAll(".frame").forEach(f=>f.classList.toggle("active",f.id===id));
+  document.querySelectorAll("button[data-target]").forEach(b=>b.classList.toggle("active",b.dataset.target===id));
+  document.getElementById("currentModule").textContent=labels[id]||id;
+  localStorage.setItem(KEY,id);
+
+  // Event bus shared among all modules.
+  let events=[];
+  try{events=JSON.parse(localStorage.getItem("zlina_os2_databus_events")||"[]")}catch(e){}
+  events.unshift({id:"NAV-"+Date.now(),type:"MODULE_OPENED",payload:{module:id},createdAt:new Date().toISOString()});
+  localStorage.setItem("zlina_os2_databus_events",JSON.stringify(events.slice(0,300)));
+}
+
+
+window.openTableInPOS = function(tableId){
+  const posFrame=document.getElementById('pos');
+  if(!posFrame) return false;
+  try{
+    const ok=posFrame.contentWindow &&
+             typeof posFrame.contentWindow.zlinaOpenExternalTable==='function' &&
+             posFrame.contentWindow.zlinaOpenExternalTable(tableId);
+    if(ok){
+      window.showModule('pos');
+      return true;
+    }
+  }catch(e){
+    console.error('[ZLINA OS 2.1] ponte Sala-POS fallito',e);
+  }
+  return false;
+};
+
+
+document.querySelectorAll("button[data-target]").forEach(b=>{
+  b.addEventListener("click",()=>showModule(b.dataset.target));
+});
+
+document.addEventListener("DOMContentLoaded",()=>{
+  const saved=localStorage.getItem(KEY);
+  if(saved && document.getElementById(saved)) showModule(saved);
+});
+</script>
+</body>
+</html>

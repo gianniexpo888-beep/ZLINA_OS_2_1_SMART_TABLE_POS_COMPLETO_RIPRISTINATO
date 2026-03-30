@@ -1,0 +1,25 @@
+ZLINA POS Pro 6.3 — LAB DIGITAL ENGINE STEP 6.3
+
+COSA È CAMBIATO
+- Aggiunto LAB Manager in CEO360.
+- Integrato LAB-001 Banco lavoro principale refrigerato.
+- Aggiunto database Data/lab_database.json.
+- Aggiunta immagine assets/lab/LAB001_banco_lavoro_refrigerato.jpg.
+- Aggiunto START_CEO360.bat senza nome KIOSK.
+
+COSA TESTARE
+1. Apri START_CEO360.bat.
+2. Verifica pulsante LAB Manager nella barra sinistra.
+3. Apri LAB Manager.
+4. Verifica immagine LAB-001.
+5. Verifica prodotti: Pommes, Kringol, Nuggets, Pommes aggiuntive.
+6. Verifica porzioni vendibili totali: 221.
+7. Premi Salva LAB-001.
+8. Chiudi e riapri CEO360.
+
+NON MODIFICATO
+- POS centrale
+- KDS
+- DRK
+- Tavoli
+- Cassa

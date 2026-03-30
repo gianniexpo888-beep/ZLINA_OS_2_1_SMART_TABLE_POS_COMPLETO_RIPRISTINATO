@@ -1,0 +1,1 @@
+v19.6: aggiunta preparazione ricevuta delivery interno. Bottone 🛵 crea DELIVERY numerato, genera ricevuta, salva journal ricevute, invia KDC e mostra anteprima/stampa senza toccare categorie/prodotti.

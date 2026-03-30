@@ -1,0 +1,1 @@
+v19.5: base v19.2 stabile. Sinistra intatta. Icona bici laterale spostata sotto COMANDA, discreta. Bottone orologio sostituito da scooter: invia carrello come DELIVERY interno numerato a KDC e lo registra per dispatch fattorino.

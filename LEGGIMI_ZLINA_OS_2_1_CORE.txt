@@ -1,0 +1,20 @@
+ZLINA OS 2.1 — CORE EDITION
+
+AVVIO
+1. Estrarre completamente lo ZIP.
+2. Fare doppio clic su START_ZLINA_CORE.bat.
+3. Si apre ZLINA CORE nel browser.
+4. Da Core aprire POS, Sala, Hub Charge, CEO360, KDC e gli altri moduli.
+
+NOVITA
+- Non richiede Python.
+- Un solo avvio.
+- Ogni modulo si apre in una finestra indipendente.
+- Chiudere un modulo non arresta gli altri.
+- Tutti i moduli sono serviti dalla stessa origine locale 127.0.0.1:8080.
+- DataBus condiviso tramite storage locale e BroadcastChannel.
+- Hub Charge ora ha un modulo operativo separato e collegato a Sala, POS e CEO360.
+
+NOTA
+La finestra PowerShell è il server locale ZLINA CORE. Deve restare aperta durante l'uso.
+Per arrestare tutto, chiudere la finestra PowerShell.

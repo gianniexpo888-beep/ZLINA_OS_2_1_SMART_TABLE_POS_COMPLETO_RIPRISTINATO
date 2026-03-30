@@ -1,0 +1,1 @@
+OP1 SAFE V2: modulo Operator 360 isolato. Non modifica renderCategories, renderProducts, boot POS, KDC, Delivery o Customer360. Aggiunge solo overlay fullscreen e pulsanti Dashboard nel pannello Turni Operai.

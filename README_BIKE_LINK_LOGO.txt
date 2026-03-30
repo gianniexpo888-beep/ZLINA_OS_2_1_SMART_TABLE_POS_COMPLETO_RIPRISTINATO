@@ -1,0 +1,1 @@
+Micro modifica: usato logo Bike Link creato in precedenza per il collegamento delivery/bike. Badge sferico, stessa zona, spostato circa 1 cm a sinistra e 1 cm in basso. Nessuna modifica a core POS, categorie, prodotti, Bericht, Aurich map.

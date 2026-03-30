@@ -1,0 +1,21 @@
+ZLINA POS Pro 6.2.1 — HOTFIX MAGAZZINO
+
+Cambiato:
+- Corretto link Magazzino in CEO360 Mission Control.
+- Il pulsante Magazzino ora apre zlina_ready_centrale_pos.html#magazzino.
+- Aggiunto piccolo listener nel POS centrale: se aperto con #magazzino, clicca automaticamente MAG📦.
+- zmc_kiosk_home_checked_pos.html trasformato in redirect sicuro verso il Magazzino integrato.
+
+Non toccato:
+- Logica vendita POS.
+- KDC.
+- DRK.
+- Dati JSON / CSV.
+- Weather & Risk Center.
+
+Test richiesto:
+1. Apri ceo360_control_center.html.
+2. Mission Control → clicca Magazzino.
+3. Deve aprire POS centrale e mostrare overlay Magazzino, non Monitor Comande.
+4. Dal POS clicca MAG📦: deve aprire lo stesso magazzino.
+5. Verifica che KDC/DRK si aprano ancora dai rispettivi pulsanti CEO360.

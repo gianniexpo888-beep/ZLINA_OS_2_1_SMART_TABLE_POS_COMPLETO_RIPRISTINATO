@@ -1,0 +1,1 @@
+v15.0: fix logica tavoli/KDC a step. Delta quantità corretto (se aggiungi lo stesso prodotto invia solo la differenza), ogni Go KDC crea una nuova FASE per lo stesso tavolo, tavolo resta occupato, KDC sincronizza status su zlina_kds e kdc_orders_v142 per evitare stati vecchi/bloccati.

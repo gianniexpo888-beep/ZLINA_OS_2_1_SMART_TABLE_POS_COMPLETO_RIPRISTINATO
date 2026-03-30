@@ -1,0 +1,18 @@
+ZLINA OS 2.0 STABLE — SHARED CORE
+
+Avvio:
+1. Doppio clic su START_ZLINA_OS_2_0_STABLE.bat
+2. Se Windows non trova "python", usare START_ZLINA_OS_2_0_STABLE_PY.bat
+
+Principio:
+- Un solo server locale.
+- Un solo indirizzo: http://127.0.0.1:8080
+- Otto moduli caricati una volta sola dentro la shell.
+- Passando da un modulo all'altro, il modulo precedente resta vivo in memoria.
+- LocalStorage e DataBus sono condivisi perché tutti i moduli hanno la stessa origine.
+
+Importante:
+- Il POS centrale non è stato riscritto.
+- Sala Aurich resta un modulo indipendente.
+- Hub Charge e CEO360 restano moduli indipendenti.
+- Questa build risolve il problema dei BAT separati che facevano perdere lo stato.

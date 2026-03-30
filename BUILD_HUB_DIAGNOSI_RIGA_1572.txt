@@ -1,0 +1,16 @@
+Diagnosi prima della correzione - righe 1567-1578 circa:
+
+1567:     var txt = 'CEO360 PAYROLL LIVE '+p.month+'\n\n' +
+1568:       p.rows.map(function(r){return r.name+' | '+r.site+' | '+hours(r.recognized)+' | '+money(r.earned)+' | '+r.status}).join('\n') +
+1569:       '\n\nTotale maturato: '+money(p.totals.earned)+'\nTarget: '+money(p.totals.target);
+1570:     var w=window.open('','_blank','width=520,height=720');
+1571:     if(!w){ window.print(); return; }
+1572:     w.document.write('<!doctype html><html><head><title>Payroll Live</title>
+1573: <style id="zlina-hub-native-css">
+1574: .zlina-hub-menu-btn{display:flex!important;align-items:center;gap:12px;width:100%;margin:8px 0;padding:14px 18px;border:1px solid rgba(55,255,155,.35);border-radius:16px;background:#0e1b31;color:#f4fbff!important;font-we
+1575: .zlina-hub-menu-btn.active{background:linear-gradient(180deg,#68b7ff,#4f87f4);color:#041225!important}
+1576: .hub-native{padding:22px;color:#eef7ff;font-family:Inter,system-ui,Arial,sans-serif}
+1577: .hub-native h2{font-size:34px;margin:0 0 6px;font-weight:950}
+1578: .hub-native .sub{color:#9fb6cc;margin-bottom:18px}
+
+Correzione applicata: rimozione residui JavaScript testuali non validi visibili nel body e frammenti Payroll fallback rotti.

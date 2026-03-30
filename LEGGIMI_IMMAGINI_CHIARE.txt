@@ -1,0 +1,15 @@
+ZLINA OS 2.1 — BUILD IMMAGINI CHIARE
+
+Modifica concreta:
+- eliminati i simboli + dai pulsanti;
+- create 117 immagini prodotto distinte;
+- create 11 immagini categoria;
+- grafica uniforme, leggibile e ad alto contrasto;
+- ogni prodotto mostra un'illustrazione coerente con il contenuto;
+- menu, prezzi, salse e moduli operativi non modificati.
+
+Queste sono illustrazioni originali integrate nella build, non fotografie casuali prese dal web.
+Le foto reali potranno sostituirle in seguito tramite il sistema immagini già presente.
+
+Avvio:
+START_ZLINA_MENU_ENGINE.bat

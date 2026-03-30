@@ -1,0 +1,1027 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Monitor DRK — Marina Vectron</title>
+  <style>
+    :root{
+      --bg1:#050818;
+      --bg2:#0b1636;
+      --glass:rgba(18, 28, 55, .72);
+      --border:rgba(255,255,255,.12);
+      --muted:rgba(255,255,255,.70);
+      --text:#eaf2ff;
+      --shadow: 0 18px 60px rgba(0,0,0,.45);
+      --radius:18px;
+
+      /* Zlina stati */
+      --zl-nuovo:#ff4dff;     /* fucsia */
+      --zl-prep:#ff8a00;      /* arancione */
+      --zl-pronto:#39ff14;    /* verde neon */
+      --zl-servito:#00e5ff;   /* azzurro */
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      color:var(--text);
+      background:
+        radial-gradient(1200px 700px at 20% 10%, rgba(0,229,255,.12), transparent 55%),
+        radial-gradient(1000px 600px at 80% 15%, rgba(255,77,255,.12), transparent 55%),
+        linear-gradient(180deg, var(--bg2), var(--bg1));
+      overflow-x:hidden;
+    }
+
+    .topbar{
+      position:sticky; top:0; z-index:50;
+      backdrop-filter: blur(10px);
+      background: linear-gradient(180deg, rgba(8,14,36,.92), rgba(8,14,36,.72));
+      border-bottom:1px solid var(--border);
+      padding:14px 18px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
+    .brand{
+      display:flex; align-items:center; gap:10px;
+      font-weight:900; letter-spacing:.4px;
+    }
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:9px 12px;
+      border-radius:999px;
+      background:rgba(255,255,255,.06);
+      border:1px solid var(--border);
+      color:var(--text);
+      font-weight:700;
+      user-select:none;
+    }
+    .controls{display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end}
+    .btn{
+      cursor:pointer;
+      border:none;
+      border-radius:999px;
+      padding:10px 14px;
+      font-weight:800;
+      color:var(--text);
+      background:rgba(255,255,255,.07);
+      border:1px solid var(--border);
+      box-shadow: 0 10px 30px rgba(0,0,0,.18);
+    }
+    .btn:hover{filter:brightness(1.08)}
+    .btn:active{transform:translateY(1px)}
+    .btn.green{background:rgba(57,255,20,.14); border-color:rgba(57,255,20,.28)}
+    .btn.red{background:rgba(255,60,60,.14); border-color:rgba(255,60,60,.28)}
+    .btn.blue{background:rgba(0,229,255,.14); border-color:rgba(0,229,255,.28)}
+
+    .wrap{padding:16px 18px 26px}
+    .stats{
+      display:grid;
+      grid-template-columns: repeat(5, minmax(160px, 1fr));
+      gap:12px;
+      margin-bottom:14px;
+    }
+    .card{
+      background:var(--glass);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .stat{
+      padding:12px 14px;
+      display:flex; flex-direction:column; gap:4px;
+      min-height:72px;
+    }
+    .stat .k{font-size:12px; color:var(--muted); font-weight:800; letter-spacing:.3px}
+    .stat .v{font-size:22px; font-weight:950}
+
+    .columns{
+      display:grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap:14px;
+    }
+    .col{
+      padding:12px;
+      min-height:60vh;
+    }
+    .colhead{
+      display:flex; align-items:center; justify-content:space-between;
+      gap:10px;
+      margin-bottom:10px;
+    }
+    .coltitle{
+      font-weight:950;
+      letter-spacing:.3px;
+      display:flex; align-items:center; gap:8px;
+    }
+    .badge{
+      font-size:12px;
+      padding:4px 9px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background:rgba(255,255,255,.06);
+      font-weight:900;
+      color:var(--muted);
+      min-width:34px;
+      text-align:center;
+    }
+
+    .list{display:flex; flex-direction:column; gap:12px}
+    .empty{
+      padding:14px;
+      border-radius:14px;
+      border:1px dashed rgba(255,255,255,.18);
+      color:rgba(255,255,255,.55);
+      text-align:center;
+    }
+
+    /* ticket */
+    .ticket{
+      border-radius:18px;
+      border:1px solid var(--border);
+      background:rgba(12,18,40,.62);
+      overflow:hidden;
+      position:relative;
+      box-shadow: 0 18px 50px rgba(0,0,0,.35);
+      animation: slideIn .22s ease-out both;
+    }
+    @keyframes slideIn{from{transform:translateY(8px); opacity:.0} to{transform:none; opacity:1}}
+    .ticket .tbar{
+      padding:10px 12px;
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:10px;
+      border-bottom:1px solid rgba(255,255,255,.08);
+    }
+    .tmeta{display:flex; flex-direction:column; gap:2px}
+    .tmeta .top{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+    .tmeta .id{font-size:11px; color:rgba(255,255,255,.62); font-weight:800}
+    .tmeta .where{font-size:13px; font-weight:950}
+    .tmeta .time{font-size:12px; color:rgba(255,255,255,.70); font-weight:800}
+    .tag{
+      margin-top:4px;
+      font-size:11px;
+      padding:3px 8px;
+      border-radius:999px;
+      font-weight:900;
+      border:1px solid rgba(255,255,255,.14);
+      background:rgba(255,255,255,.06);
+      color:rgba(255,255,255,.78);
+      width:max-content;
+    }
+
+    .titems{padding:10px 12px}
+    .line{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      padding:8px 0;
+      border-bottom:1px solid rgba(255,255,255,.07);
+    }
+    .line:last-child{border-bottom:none}
+    .ln{
+      display:flex; gap:10px; align-items:baseline;
+      min-width:0;
+    }
+    .qty{
+      font-weight:950;
+      color:rgba(255,255,255,.85);
+      min-width:32px;
+    }
+    .name{
+      font-weight:900;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      max-width:260px;
+    }
+    .note{
+      margin-top:6px;
+      font-size:12px;
+      color:rgba(255,255,255,.70);
+      border-left:3px solid rgba(255,255,255,.18);
+      padding-left:10px;
+      line-height:1.25;
+    }
+
+    /* NOTA COMANDA — ROSSO GLOW + LAMPEGGIO (come POS) */
+    @keyframes barNoteGlow {
+      0%, 100% { box-shadow: 0 0 8px rgba(255, 0, 0, .45), 0 0 18px rgba(255, 0, 0, .35); border-color: rgba(255, 60, 60, .55); }
+      50%      { box-shadow: 0 0 18px rgba(255, 0, 0, .90), 0 0 38px rgba(255, 0, 0, .65); border-color: rgba(255, 60, 60, .95); }
+    }
+    .note.note-alert{
+      margin-top:10px;
+      padding:10px 12px;
+      border-radius:14px;
+      border:2px solid rgba(255, 60, 60, .75);
+      background: rgba(120, 10, 10, .20);
+      animation: barNoteGlow 1.05s ease-in-out infinite;
+    }
+    .note.note-alert b{ color:#fff; }
+
+
+    .tactions{
+      padding:10px 12px;
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      border-top:1px solid rgba(255,255,255,.08);
+      justify-content:flex-end;
+    }
+    .mini{
+      padding:9px 12px;
+      font-size:12px;
+      font-weight:950;
+      border-radius:12px;
+      background:rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.12);
+      color:var(--text);
+      cursor:pointer;
+    }
+    .mini:hover{filter:brightness(1.08)}
+    .mini.nuovo{border-color:rgba(255,77,255,.35); background:rgba(255,77,255,.12)}
+    .mini.prep{border-color:rgba(255,138,0,.35); background:rgba(255,138,0,.12)}
+    .mini.ready{border-color:rgba(57,255,20,.35); background:rgba(57,255,20,.12)}
+    .mini.served{border-color:rgba(0,229,255,.35); background:rgba(0,229,255,.12)}
+
+    /* glow per colonna (stati) */
+    .glow-nuovo{ box-shadow: 0 0 0 2px rgba(255,77,255,.25), 0 0 26px rgba(255,77,255,.18); }
+    .glow-prep{  box-shadow: 0 0 0 2px rgba(255,138,0,.25),  0 0 26px rgba(255,138,0,.16);  }
+    .glow-ready{ box-shadow: 0 0 0 2px rgba(57,255,20,.20),   0 0 26px rgba(57,255,20,.14);   }
+    .glow-served{box-shadow: 0 0 0 2px rgba(0,229,255,.20),    0 0 26px rgba(0,229,255,.14);    }
+
+    /* DRK: tickets statici, nessun lampeggio/pulse sulle comande */
+    .ticket, .ticket *{ animation:none!important; }
+    .note.note-alert{ animation:none!important; box-shadow:none!important; }
+
+    /* responsive */
+    @media (max-width: 1400px){
+      .columns{grid-template-columns: 1fr 1fr;}
+      .stats{grid-template-columns: repeat(3, 1fr);}
+      .name{max-width:360px}
+    }
+    @media (max-width: 860px){
+      .columns{grid-template-columns: 1fr;}
+      .stats{grid-template-columns: repeat(2, 1fr);}
+      .name{max-width:420px}
+    }
+
+    /* toast */
+    .toast{
+      position:fixed;
+      right:16px; bottom:16px;
+      z-index:200;
+      display:flex; flex-direction:column; gap:10px;
+      pointer-events:none;
+    }
+    .toast .t{
+      pointer-events:none;
+      max-width:460px;
+      padding:10px 12px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.14);
+      background:rgba(10,14,30,.88);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 18px 60px rgba(0,0,0,.45);
+      font-weight:800;
+      color:rgba(255,255,255,.86);
+    }
+
+    /* configurazione categorie */
+    .cfg{
+      display:flex; gap:10px; flex-wrap:wrap; align-items:center;
+      color:rgba(255,255,255,.78);
+      font-weight:800;
+      font-size:12px;
+    }
+    .cfg label{
+      display:flex; gap:6px; align-items:center;
+      padding:6px 10px;
+      border-radius:999px;
+      background:rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.12);
+      user-select:none;
+    }
+    input[type="checkbox"]{accent-color:#00e5ff}
+  </style>
+
+
+
+
+
+<style id="monitor-stable-home-style">
+#btnBackPOS{
+  position:fixed;
+  top:10px;
+  left:50%;
+  transform:translateX(-50%);
+  width:58px;
+  height:58px;
+  border-radius:16px;
+  background:linear-gradient(145deg,#7dff3a,#39ff14);
+  color:#002600;
+  font-weight:900;
+  font-size:28px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 0 18px rgba(57,255,20,.45),0 10px 24px rgba(0,0,0,.25);
+  z-index:99999;
+  cursor:pointer;
+  user-select:none;
+  border:1px solid rgba(57,255,20,.65);
+}
+#btnBackPOS:hover{filter:brightness(1.04)}
+#btnBackPOS:active{transform:translateX(-50%) scale(.98)}
+</style>
+<script id="monitor-stable-home-script">
+(function(){
+  if (window.__MONITOR_STABILIZED__) return;
+  window.__MONITOR_STABILIZED__ = true;
+
+  function goToPOSHome(){
+    try{
+      if (window.opener && !window.opener.closed){
+        window.opener.focus();
+        window.close();
+        return;
+      }
+    }catch(e){}
+    window.location.href = 'home_launcher_pos.html';
+  }
+
+  document.addEventListener('DOMContentLoaded', function(){
+    if (!document.getElementById('btnBackPOS')){
+      const btn = document.createElement('div');
+      btn.id = 'btnBackPOS';
+      btn.title = 'Torna alla home POS';
+      btn.textContent = '↺';
+      btn.onclick = goToPOSHome;
+      document.body.appendChild(btn);
+    }
+  });
+
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape'){
+      e.preventDefault();
+      e.stopPropagation();
+      goToPOSHome();
+    }
+  }, true);
+})();
+</script>
+
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">
+      <span class="pill">🍰 Monitor DRK — Marina Vectron</span>
+      <span class="pill" id="sync-pill">SYNC: —</span>
+      <span class="pill" id="inv-pill">INV: —</span>
+    </div>
+
+    <div class="controls">
+      <button class="btn blue" id="btn-refresh">Aggiorna</button>
+      <button class="btn" id="btn-sound">🔊 Suono ON</button>
+      <button class="btn red" id="btn-clear-served">🧹 Pulisci Serviti</button>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="stats">
+      <div class="card stat"><div class="k">NUOVI (DRK)</div><div class="v" id="st-new">0</div></div>
+      <div class="card stat"><div class="k">IN PREPARAZIONE</div><div class="v" id="st-prep">0</div></div>
+      <div class="card stat"><div class="k">PRONTI</div><div class="v" id="st-ready">0</div></div>
+      <div class="card stat"><div class="k">SERVITI</div><div class="v" id="st-served">0</div></div>
+      <div class="card stat"><div class="k">ORDINI DRK TOTALI</div><div class="v" id="st-total">0</div></div>
+    </div>
+
+    <div class="card" style="padding:12px 12px; margin-bottom:14px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+        <div class="pill">📌 Filtri DRK (torte, gelati, eis, bevande)</div>
+        <div class="cfg" id="cfg"></div>
+      </div>
+      <div style="margin-top:8px; color:rgba(255,255,255,.62); font-weight:700; font-size:12px;">
+        Le righe DRK del catalogo Marina/Vectron finiscono nel Monitor DRK. Include torte, gelati, eis e bevande. (Dati da <code>marina_inventory_products_v1</code> + <code>zlina_kds</code>)
+      </div>
+    </div>
+
+    <div class="columns">
+      <div class="card col glow-nuovo">
+        <div class="colhead">
+          <div class="coltitle">🟣 Nuovi</div>
+          <div class="badge" id="b-new">0</div>
+        </div>
+        <div class="list" id="col-new"></div>
+      </div>
+
+      <div class="card col glow-prep">
+        <div class="colhead">
+          <div class="coltitle">🟠 In Preparazione</div>
+          <div class="badge" id="b-prep">0</div>
+        </div>
+        <div class="list" id="col-prep"></div>
+      </div>
+
+      <div class="card col glow-ready">
+        <div class="colhead">
+          <div class="coltitle">🟢 Pronti</div>
+          <div class="badge" id="b-ready">0</div>
+        </div>
+        <div class="list" id="col-ready"></div>
+      </div>
+
+      <div class="card col glow-served">
+        <div class="colhead">
+          <div class="coltitle">🔵 Serviti</div>
+          <div class="badge" id="b-served">0</div>
+        </div>
+        <div class="list" id="col-served"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   STORAGE (coerente con POS)
+   ========================================================= */
+const LS_KDS = "zlina_kds";
+const LS_INV = "marina_inventory_products_v1";
+const LS_INV_OLD = "zlina_inventory";
+const LS_BAR_CFG = "zlina_bar_monitor_cfg_v1";
+
+/* =========================================================
+   DRK FILTER — categorie considerate DRK
+   (le trovi anche nelle tue UI: Bevande, Bevande Calde, Birre, Vini, Bollicine, Alcolici…)
+   ========================================================= */
+const DEFAULT_DRINK_CATEGORIES = [
+  "GETRAENKE",
+  "BEVANDE",
+  "BEVANDE CALDE",
+  "BEVANDE_CALDE",
+  "ALCOLICI",
+  "BIRRE",
+  "VINI",
+  "BOLLICINE",
+  "COCKTAIL",
+  "BAR",
+  "KUCHEN",
+  "TORTE",
+  "TORTEN",
+  "DOLCI",
+  "LANGNESE",
+  "EIS",
+  "GELATI",
+  "GELATO",
+  "ICE_CREAM"
+];
+
+/* =========================================================
+   STATE
+   ========================================================= */
+const state = {
+  soundEnabled: true,
+  drinkCats: new Set(DEFAULT_DRINK_CATEGORIES.map(s => normCat(s))),
+  invMap: new Map(), // sku -> category (normalized)
+  lastSeenNewIds: new Set(), // per beep
+};
+
+function $(id){ return document.getElementById(id); }
+function euro(n){
+  const x = Number(n||0);
+  return x.toLocaleString("it-IT",{style:"currency",currency:"EUR"});
+}
+function normCat(s){
+  return String(s||"").trim().toUpperCase()
+    .replaceAll('Ä','AE').replaceAll('Ö','OE').replaceAll('Ü','UE').replaceAll('ß','SS')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .replace(/\s+/g,"_");
+}
+function safeJSON(str, fallback){
+  try{ return JSON.parse(str); }catch(e){ return fallback; }
+}
+
+function toast(msg){
+  const wrap = $("toast");
+  const el = document.createElement("div");
+  el.className = "t";
+  el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(()=>{ el.style.opacity="0"; el.style.transform="translateY(6px)"; }, 2600);
+  setTimeout(()=>{ el.remove(); }, 3200);
+}
+
+/* =========================================================
+   LOAD/SAVE
+   ========================================================= */
+function loadKDS(){
+  return safeJSON(localStorage.getItem(LS_KDS) || "[]", []);
+}
+function saveKDS(list){
+  localStorage.setItem(LS_KDS, JSON.stringify(list || []));
+  try { window.dispatchEvent(new Event("storage")); } catch(e){}
+}
+function loadINV(){
+  // inventario: array prodotti con sku + categoria (nel tuo POS è LS_INV = "marina_inventory_products_v1") :contentReference[oaicite:2]{index=2}
+  return safeJSON(localStorage.getItem(LS_INV) || localStorage.getItem(LS_INV_OLD) || "[]", []);
+}
+
+function loadCfg(){
+  const cfg = safeJSON(localStorage.getItem(LS_BAR_CFG) || "{}", {});
+  if(cfg && Array.isArray(cfg.drinkCats) && cfg.drinkCats.length){
+    state.drinkCats = new Set(cfg.drinkCats.map(normCat));
+  }
+  if(typeof cfg.soundEnabled === "boolean") state.soundEnabled = cfg.soundEnabled;
+}
+function saveCfg(){
+  localStorage.setItem(LS_BAR_CFG, JSON.stringify({
+    drinkCats: Array.from(state.drinkCats),
+    soundEnabled: state.soundEnabled
+  }));
+}
+
+/* =========================================================
+   INVENTORY MAP: sku -> category
+   ========================================================= */
+function buildInvMap(){
+  const inv = loadINV();
+  const m = new Map();
+  inv.forEach(p=>{
+    const sku = String(p.sku || p.id || "").trim();
+    if(!sku) return;
+    const cat = normCat(p.categoria || p.category || p.cat || "");
+    if(cat) m.set(sku, cat);
+  });
+  state.invMap = m;
+
+  $("inv-pill").textContent = "INV: " + (inv.length ? (inv.length + " prodotti") : "vuoto");
+}
+
+/* =========================================================
+   CONFIG UI (checkbox categorie)
+   ========================================================= */
+function renderCfg(){
+  // mostra categorie disponibili dall'inventario + default
+  const allCats = new Set(Array.from(state.drinkCats));
+  state.invMap.forEach(cat => { if(cat) allCats.add(cat); });
+
+  // ordina
+  const cats = Array.from(allCats).sort((a,b)=>a.localeCompare(b));
+
+  const root = $("cfg");
+  root.innerHTML = "";
+  cats.forEach(cat=>{
+    const id = "c_" + cat;
+    const lab = document.createElement("label");
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.id = id;
+    cb.checked = state.drinkCats.has(cat);
+    cb.addEventListener("change", ()=>{
+      if(cb.checked) state.drinkCats.add(cat);
+      else state.drinkCats.delete(cat);
+      saveCfg();
+      renderAll();
+    });
+    const span = document.createElement("span");
+    span.textContent = cat.replaceAll("_"," ");
+    lab.appendChild(cb);
+    lab.appendChild(span);
+    root.appendChild(lab);
+  });
+
+  $("btn-sound").textContent = state.soundEnabled ? "🔊 Suono ON" : "🔇 Suono OFF";
+}
+
+/* =========================================================
+   BAR LOGIC
+   - non tocca order.status (cucina)
+   - aggiunge order.barStatus: new|preparing|ready|served
+   - filtra righe drink usando inventario
+   ========================================================= */
+function lineIsDrink(line){
+  if(!line) return false;
+  if(line.__type === "FASE_SEP") return false;
+
+  const sku = String(line.sku || "").trim();
+  const cat = state.invMap.get(sku);
+
+  // se abbiamo categoria da inventario, usala
+  if(cat) return state.drinkCats.has(cat);
+
+  // fallback: euristica su SKU se inventario non ha info
+  const s = sku.toUpperCase();
+  if(s.startsWith("BEV-") || s.startsWith("DRK-") || s.startsWith("BAR-") || s.startsWith("ALC-")) return true;
+
+  // fallback: nomi tipici (ultimo fallback)
+  const name = String(line.name || "").toLowerCase();
+  const keys = ["caff", "cappucc", "latte", "the", "tè", "spritz", "birra", "vino", "acqua", "cola", "fanta", "sprite", "succo", "cocktail"];
+  return keys.some(k => name.includes(k));
+}
+
+function getBarLines(order){
+  const lines = Array.isArray(order.lines) ? order.lines : [];
+  return lines.filter(lineIsDrink).map(l=>({
+    sku: String(l.sku||""),
+    name: String(l.name||""),
+    qty: Number(l.qty||0) || 0,
+    price: Number(l.price||0) || 0,
+    note: String(l.note || l.notes || "")
+  })).filter(x=>x.qty>0);
+}
+
+function inferWhere(order){
+  // compat: table può essere numero o "TOGO"
+  const t = order.table;
+  if(t === "TOGO") return "Takeaway";
+  if(order.channel) return String(order.channel);
+  if(order.type) return String(order.type);
+  if(order.isDelivery) return "Delivery";
+  if(typeof t === "number") return "Tavolo " + t;
+  return (t ? ("Tavolo " + t) : "—");
+}
+
+function inferTime(order){
+  const dt = order.createdAt || order.time || order.ts;
+  if(!dt) return "—";
+  try{
+    const d = new Date(dt);
+    return d.toLocaleTimeString("it-IT",{hour:"2-digit", minute:"2-digit"});
+  }catch(e){
+    return "—";
+  }
+}
+
+function barStatus(order){
+  // se non esiste, lo inizializziamo SOLO se l’ordine ha righe drink
+  const s = String(order.barStatus || "").trim();
+  if(s) return s;
+  return "new";
+}
+
+function isOrderOnlyBar(order){
+  const lines = Array.isArray(order.lines) ? order.lines : [];
+  const hasDrink = lines.some(lineIsDrink);
+  const hasNonDrink = lines.some(l => l && l.__type!=="FASE_SEP" && !lineIsDrink(l));
+  return hasDrink && !hasNonDrink;
+}
+
+function setBarStatus(orderId, newStatus){
+  const kds = loadKDS();
+  const o = kds.find(x => String(x.id) === String(orderId));
+  if(!o) return;
+
+  o.barStatus = newStatus;
+  o.barUpdatedAt = new Date().toISOString();
+
+  // se è un ordine SOLO BAR, allinea anche order.status (così Cameriera vede pronto/servito)
+  if(isOrderOnlyBar(o)){
+    if(newStatus === "preparing") o.status = "preparing";
+    if(newStatus === "ready") o.status = "ready";
+    if(newStatus === "served") o.status = "served";
+  }
+
+  saveKDS(kds);
+  renderAll();
+}
+
+/* =========================================================
+   SOUND
+   ========================================================= */
+let audioCtx = null;
+function beep(){
+  if(!state.soundEnabled) return;
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = "sine";
+    o.frequency.value = 740;
+    g.gain.value = 0.03;
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start();
+    setTimeout(()=>{ o.stop(); }, 160);
+  }catch(e){}
+}
+
+/* =========================================================
+   RENDER
+   ========================================================= */
+function ticketHTML(order, lines){
+  const where = inferWhere(order);
+  const time = inferTime(order);
+  const note = String(order.note || order.notes || order.customerNote || "");
+  const id = String(order.id || "");
+  const st = barStatus(order);
+
+  const linesHtml = lines.map(l=>{
+    const name = l.name || l.sku;
+    return `
+      <div class="line">
+        <div class="ln">
+          <div class="qty">${l.qty}x</div>
+          <div class="name" title="${escapeHTML(name)}">${escapeHTML(name)}</div>
+        </div>
+        <div style="font-weight:950; color:rgba(255,255,255,.75)">${euro(l.price)}</div>
+      </div>
+      ${l.note ? `<div class="note">📝 ${escapeHTML(l.note)}</div>` : ``}
+    `;
+  }).join("");
+
+  const actions = (() => {
+    if(st === "new"){
+      return `
+        <button class="mini prep" onclick="setBarStatus('${id}','preparing')">Accetta → In Prep.</button>
+      `;
+    }
+    if(st === "preparing"){
+      return `
+        <button class="mini ready" onclick="setBarStatus('${id}','ready')">Segna Pronto</button>
+      `;
+    }
+    if(st === "ready"){
+      return `
+        <button class="mini served" onclick="setBarStatus('${id}','served')">Segna Servito</button>
+      `;
+    }
+    // served
+    return `
+      <button class="mini" onclick="removeBarTicket('${id}')">Rimuovi dal Monitor</button>
+    `;
+  })();
+
+  return `
+    <div class="ticket">
+      <div class="tbar">
+        <div class="tmeta">
+          <div class="top">
+            <div class="where">${escapeHTML(where)}</div>
+            <div class="id">${escapeHTML(id)}</div>
+          </div>
+          <div class="time">⏱ ${escapeHTML(time)}</div>
+          ${order.takeaway ? `<div class="tag">TAKEAWAY</div>` : ``}
+          ${order.delivery ? `<div class="tag">DELIVERY</div>` : ``}
+        </div>
+        <div class="tag">${st.toUpperCase()}</div>
+      </div>
+      <div class="titems">
+        ${linesHtml}
+        ${note ? `<div class="note note-alert">🧾 <b>NOTA:</b> ${escapeHTML(note)}</div>` : ``}
+      </div>
+      <div class="tactions">${actions}</div>
+    </div>
+  `;
+}
+
+function escapeHTML(s){
+  return String(s||"").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+  }[c]));
+}
+
+function removeBarTicket(orderId){
+  // NON eliminiamo l'ordine dal KDS (perché serve alla cucina/storico)
+  // segniamo solo un flag "barHidden" se è già served
+  const kds = loadKDS();
+  const o = kds.find(x => String(x.id) === String(orderId));
+  if(!o) return;
+  o.barHidden = true;
+  o.barUpdatedAt = new Date().toISOString();
+  saveKDS(kds);
+  renderAll();
+}
+
+function clearServed(){
+  const kds = loadKDS();
+  let n = 0;
+  kds.forEach(o=>{
+    if(o && o.barStatus === "served"){
+      o.barHidden = true;
+      n++;
+    }
+  });
+  saveKDS(kds);
+  toast(n ? `🧹 Nascosti ${n} ticket DRK serviti` : "Nessun ticket servito da pulire");
+  renderAll();
+}
+
+function renderAll(){
+  buildInvMap(); // aggiorna anche pill inv
+  const kds = loadKDS();
+
+  // crea “DRK tickets” dagli ordini KDS
+  const barOrders = [];
+  kds.forEach(o=>{
+    if(!o) return;
+    if(o.barHidden) return;
+
+    const lines = getBarLines(o);
+    if(!lines.length) return;
+
+    // inizializza barStatus se non presente
+    if(!o.barStatus) o.barStatus = "new";
+
+    barOrders.push({ order: o, lines });
+  });
+
+  // stats
+  const groups = { new:[], preparing:[], ready:[], served:[] };
+  barOrders.forEach(x=>{
+    const st = barStatus(x.order);
+    (groups[st] || groups.new).push(x);
+  });
+
+  // suono: se arrivano nuovi id che non avevamo visto
+  const nowNewIds = new Set(groups.new.map(x => String(x.order.id||"")));
+  let hasNew = false;
+  nowNewIds.forEach(id=>{
+    if(!state.lastSeenNewIds.has(id)) hasNew = true;
+  });
+  state.lastSeenNewIds = nowNewIds;
+  if(hasNew) beep();
+
+  $("st-new").textContent = groups.new.length;
+  $("st-prep").textContent = groups.preparing.length;
+  $("st-ready").textContent = groups.ready.length;
+  $("st-served").textContent = groups.served.length;
+  $("st-total").textContent = barOrders.length;
+
+  $("b-new").textContent = groups.new.length;
+  $("b-prep").textContent = groups.preparing.length;
+  $("b-ready").textContent = groups.ready.length;
+  $("b-served").textContent = groups.served.length;
+
+  // render columns (ordina per createdAt)
+  const sortByTime = (a,b) => {
+    const ta = new Date(a.order.createdAt || a.order.time || a.order.ts || 0).getTime();
+    const tb = new Date(b.order.createdAt || b.order.time || b.order.ts || 0).getTime();
+    return ta - tb;
+  };
+
+  renderCol("col-new", groups.new.sort(sortByTime));
+  renderCol("col-prep", groups.preparing.sort(sortByTime));
+  renderCol("col-ready", groups.ready.sort(sortByTime));
+  renderCol("col-served", groups.served.sort(sortByTime));
+
+  // sync pill
+  $("sync-pill").textContent = "SYNC: " + new Date().toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+}
+
+function renderCol(id, list){
+  const root = $(id);
+  if(!list.length){
+    root.innerHTML = `<div class="empty">Nessun ticket</div>`;
+    return;
+  }
+  root.innerHTML = list.map(x => ticketHTML(x.order, x.lines)).join("");
+}
+
+/* =========================================================
+   EVENTS
+   ========================================================= */
+$("btn-refresh").addEventListener("click", ()=>{
+  renderAll();
+  toast("🔄 Aggiornato");
+});
+
+$("btn-sound").addEventListener("click", ()=>{
+  state.soundEnabled = !state.soundEnabled;
+  saveCfg();
+  renderCfg();
+  toast(state.soundEnabled ? "🔊 Suono attivato" : "🔇 Suono disattivato");
+});
+
+$("btn-clear-served").addEventListener("click", clearServed);
+
+// auto refresh ogni 2.5s + ascolto storage
+setInterval(renderAll, 2500);
+window.addEventListener("storage", (e)=>{ if(!e.key || e.key === LS_KDS || e.key === 'zlina_kds_signal') renderAll(); });
+try{
+  const bc = new BroadcastChannel('zlina_kds_sync');
+  bc.onmessage = () => renderAll();
+}catch(e){}
+window.addEventListener('message', (e)=>{ if(e.data && e.data.type === 'KDS_UPDATE') renderAll(); });
+
+/* =========================================================
+   INIT
+   ========================================================= */
+loadCfg();
+buildInvMap();
+renderCfg();
+renderAll();
+toast("🍰 Monitor DRK pronto");
+
+</script>
+
+<script id="single-pos-return-drk">
+(function(){
+  const CENTRAL_POS = 'zlina_ready_centrale_pos.html';
+  try { localStorage.setItem('marina_single_pos', CENTRAL_POS); } catch(e) {}
+  document.addEventListener('DOMContentLoaded', function(){
+    ['btnHome','homeBtn','backBtn'].forEach(function(id){
+      const el = document.getElementById(id);
+      if(el){
+        el.onclick = function(e){
+          e.preventDefault();
+          e.stopPropagation();
+          window.location.replace(CENTRAL_POS);
+        };
+      }
+    });
+    Array.from(document.querySelectorAll('button, .btn, a')).forEach(function(el){
+      const txt = (el.textContent || '').trim().toLowerCase();
+      if(txt === '↩ home' || txt === 'home' || txt === 'indietro' || txt === 'back'){
+        el.onclick = function(e){
+          e.preventDefault();
+          e.stopPropagation();
+          window.location.replace(CENTRAL_POS);
+        };
+        if(el.tagName === 'A') el.setAttribute('href', CENTRAL_POS);
+      }
+    });
+  });
+})();
+</script>
+
+
+<script id="home-audit-drk">
+(function(){
+  document.addEventListener('DOMContentLoaded', function(){
+    const homeNodes = Array.from(document.querySelectorAll('button, a, .btn')).filter(el => ((el.textContent || '').trim().toUpperCase() === 'HOME'));
+    if (homeNodes.length > 1) {
+      homeNodes.slice(1).forEach(el => el.remove());
+    }
+    const greenHome = homeNodes[0] || null;
+    if (greenHome) {
+      greenHome.onclick = function(e){
+        e.preventDefault();
+        e.stopPropagation();
+        window.location.replace('zlina_ready_centrale_pos.html');
+      };
+      if (greenHome.tagName === 'A') greenHome.setAttribute('href', 'zlina_ready_centrale_pos.html');
+    }
+  });
+})();
+</script>
+
+
+<script id="kiosk-esc-home">
+document.addEventListener('keydown', function(e){
+  if (e.key === 'F5') e.preventDefault();
+  if (e.ctrlKey && (e.key === 'r' || e.key === 'R')) e.preventDefault();
+  if (e.key === 'Escape') window.location.href = 'home_launcher_pos.html';
+}, true);
+</script>
+
+<script id="monitor-realtime-fast-bus">
+(function(){
+  if(window.__MONITOR_REALTIME_FAST_BUS__) return;
+  window.__MONITOR_REALTIME_FAST_BUS__ = true;
+
+  var lastKick = 0;
+  function callIf(name){
+    try{ if(typeof window[name] === 'function') window[name](); }catch(e){}
+  }
+  function refreshNow(){
+    var now = Date.now();
+    if(now - lastKick < 80) return;
+    lastKick = now;
+    requestAnimationFrame(function(){
+      [
+        'loadOrders','loadComande','loadTickets','loadFromStorage','readOrders',
+        'syncOrders','updateOrders','renderOrders','render','renderAll','refresh','aggiorna'
+      ].forEach(callIf);
+    });
+  }
+
+  window.addEventListener('storage', function(e){
+    if(!e || !e.key) return;
+    var k = String(e.key).toLowerCase();
+    if(k.includes('zlina') || k.includes('kdc') || k.includes('order') || k.includes('comanda') || k.includes('marina') || k.includes('recent')){
+      refreshNow();
+    }
+  });
+
+  try{
+    var bc = new BroadcastChannel('zlina-pos-realtime');
+    bc.onmessage = refreshNow;
+    window.__zlinaRealtimeBC = bc;
+  }catch(e){}
+
+  setInterval(refreshNow, 300);
+  document.addEventListener('visibilitychange', refreshNow);
+  window.addEventListener('focus', refreshNow);
+  setTimeout(refreshNow, 120);
+})();
+</script>
+
+</body>
+</html>

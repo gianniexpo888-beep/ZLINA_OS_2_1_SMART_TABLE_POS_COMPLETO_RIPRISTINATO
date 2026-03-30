@@ -1,0 +1,15 @@
+ZLINA OS 2.1 — MENU ENGINE STABILE
+
+Questa build riparte dalla versione SINGLE TABLE CORE stabile.
+
+- Risolto l'errore JavaScript alla riga 2221.
+- Rimossa la causa: ritorni a capo illegali nei nomi prodotto.
+- Rimossa la seconda causa: script inserito dentro una stringa di stampa.
+- Pizza esclusa.
+- Pommes 200 g 3,50 € / 300 g 5,00 €.
+- Kringel 200 g 3,50 € / 300 g 5,00 €.
+- POS e Smart Table leggono lo stesso catalogo.
+- Hub Charge completo della build stabile resta invariato.
+
+AVVIO: START_ZLINA_MENU_ENGINE.bat
+Non aprire direttamente i file HTML.

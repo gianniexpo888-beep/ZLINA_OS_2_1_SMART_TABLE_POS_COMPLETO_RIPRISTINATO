@@ -1,0 +1,38 @@
+ZLINA POS Pro 6.2 — CEO360 Mission Control STEP 2
+MODULO: Weather & Risk Center
+
+COSA È CAMBIATO
+- Aggiunto nuovo menu laterale: Weather & Risk.
+- Aggiunta schermata Weather & Risk Center dentro CEO360.
+- Inseriti KPI meteo: località, vento, pioggia, rischio terrazza.
+- Inserito calcolo rischio operativo: BASSO / MEDIO / ALTO.
+- Inserite raccomandazioni operative per terrazza, ombrelloni, stufe, portafiori e personale.
+- Inserita struttura previsione 15 giorni pronta per collegamento meteo reale.
+- Aggiornata Mission Control: Weather/Risk passa da STEP 2 a PRONTO.
+- Dati salvabili in localStorage con chiave zlina_ceo360_weather_risk_v1.
+
+FILE MODIFICATI
+- ceo360_control_center.html
+
+FILE NON TOCCATI
+- zlina_ready_centrale_pos.html
+- kdc_kiosk_ready_home_checked_pos.html
+- monitor_drk_ready_home_checked_pos.html
+- zmc_kiosk_home_checked_pos.html
+- lista_prodotti_inventario_completo_v13_4.csv
+- JSON dati permanenti
+- core POS / KDS / DRK
+
+TEST DA ESEGUIRE
+1. Aprire ceo360_control_center.html.
+2. Verificare che nel menu laterale appaia Weather & Risk.
+3. Aprire Weather & Risk.
+4. Modificare vento a 55 km/h: deve diventare rischio MEDIO/ATTENZIONE.
+5. Modificare vento a 75 km/h oppure Temporali = Sì: deve diventare rischio ALTO/ALLERTA.
+6. Premere Salva rischio e riaprire CEO360: i valori devono rimanere salvati.
+7. Verificare che Mission Control mostri Weather/Risk PRONTO o ALLERTA in base ai dati.
+8. Controllare che POS, KDC, DRK e Magazzino si aprano ancora.
+
+ROLLBACK
+Se qualcosa non va, tornare allo ZIP precedente:
+ZLINA_POS_Pro_6_1_CEO360_Mission_Control_STEP1.zip

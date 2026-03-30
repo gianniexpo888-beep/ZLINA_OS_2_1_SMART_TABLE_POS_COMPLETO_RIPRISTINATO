@@ -1,0 +1,479 @@
+sku,name,category,supplier,unit,pack,qty,min,ideal,price,cost,expiryEnabled,inventoryOnly
+BAR-WS-NATUR,Ws natur.,Getränke,,pz,,-1,12,,4,0,,
+BAR-COLA,Cola,Getränke,,pz,,50,12,,4,0,,
+BAR-WS-MEDIUM,ws medium,Getränke,,pz,,0,12,,4,0,,
+BAR-COLA-ZERO,Cola zero,Getränke,,pz,,0,12,,4,0,,
+BAR-MIRINDA,Mirinda,Getränke,,pz,,0,12,,4,0,,
+BAR-A-SCHORLE,A.schorle,Getränke,,pz,,47,24,,4,1,,
+BAR-SEVEN-UP,Seven up,Getränke,,pz,,0,12,,4,0,,
+BAR-JEVER,Jever,Getränke,,pz,,-1,12,,4,0,,
+BAR-JV-ZITRO,Jv zitro,Getränke,,pz,,-1,12,,4,0,,
+BAR-RADEBERGE,Radeberge,Getränke,,pz,,0,12,,4,0,,
+BAR-JV-AF,Jv AF,Getränke,,pz,,0,12,,4,0,,
+BAR-RADLER-ALSTER,Radler Alster,Getränke,,pz,,0,12,,4,0,,
+BAR-WEIZEN,Weizen,Getränke,,pz,,0,12,,6,0,,
+BAR-WZ-AF,Wz AF,Getränke,,pz,,0,12,,6,0,,
+BAR-PROSECCO,Prosecco,Getränke,,pz,,0,12,,7,0,,
+BAR-SPRITZ,Spritz,Getränke,,pz,,0,12,,7,0,,
+BAR-WEISSWEIN,Weißwein.,Getränke,,pz,,0,12,,7,0,,
+BAR-HUGO,Hugo,Getränke,,pz,,0,12,,7,0,,
+BAR-ROTWEIN,Rotwein,Getränke,,pz,,0,12,,7,0,,
+BAR-RABARBER,Rabarber,Getränke,,pz,,0,12,,4,0,,
+BAR-EISTEE,Eistee,Getränke,,pz,,0,12,,4,0,,
+BAR-HOLUNDER,Holunder,Getränke,,pz,,0,12,,4,0,,
+BAR-ESP-DOP,Esp. dop.,Getränke,,pz,,0,12,,4,0,,
+BAR-KAFFEE,Kaffee,Getränke,,pz,,0,12,,4,0,,
+BAR-CAPPUCCI,Cappucci,Getränke,,pz,,0,12,,4,0,,
+BAR-MILCHKAFE,Milchkafe,Getränke,,pz,,0,12,,4,0,,
+BAR-MACCHIATO,Macchiato,Getränke,,pz,,0,12,,4,0,,
+BAR-KAKAO,CHOCO,Getränke,,pz,,0,12,,4,0,,
+BAR-ESPRESSO,Espresso,Getränke,,pz,,0,12,,3,0,,
+BAR-TEE,Tee,Getränke,,pz,,0,12,,3.5,0,,
+BAR-APFEL,Apfel,Kuchen,,pz,,48,24,,4.5,2,,
+BAR-K-SE,Käse,Kuchen,,pz,,0,4,,4.5,0,,
+BAR-ERDBEER,Erdbeer,Kuchen,,pz,,0,4,,4.5,0,,
+BAR-KIRSCH,Kirsch,Kuchen,,pz,,0,4,,4.5,0,,
+BAR-PFLAUMEN,Pflaumen,Kuchen,,pz,,0,4,,4.5,0,,
+BAR-PFIRSICH,Pfirsich,Kuchen,,pz,,0,4,,4.5,0,,
+BAR-BLAUBEER,Blaubeer,Kuchen,,pz,,0,4,,4.5,0,,
+BAR-BIRNE,Birne,Kuchen,,pz,,-1,4,,4.5,0,,
+BAR-CHOCOLATE,Chocolate,Kuchen,,pz,,0,4,,4.5,0,,
+BAR-STRAUBERY,Straubery,Kuchen,,pz,,0,4,,4.5,0,,
+BAR-SAHNE,Sahne,Kuchen,,pz,,0,4,,1,0,,
+BAR-CALIPPO-LIME,Calippo Lime,Langnese,,pz,,0,6,,2.5,0,,
+BAR-CALIPPO-COLA,Calippo cola,Langnese,,pz,,0,6,,2.5,0,,
+BAR-CAPRI,Capri,Langnese,,pz,,0,6,,2.5,0,,
+BAR-FLUTSCH,Flutsch,Langnese,,pz,,0,6,,2.5,0,,
+BAR-HARIBO,Haribo,Langnese,,pz,,0,6,,3,0,,
+BAR-NOGGER,Nogger,Langnese,,pz,,0,6,,3.5,0,,
+BAR-CORNETTO-NUSS,Cornetto nuss,Langnese,,pz,,0,6,,3.5,0,,
+BAR-CORNETTO-ZITRONE,Cornetto zitrone,Langnese,,pz,,0,6,,3.5,0,,
+BAR-CORNETTO-CARAMEL,Cornetto caramel,Langnese,,pz,,0,6,,3.5,0,,
+BAR-MAGNUM-CLASSIC,Magnum classic,Langnese,,pz,,0,6,,4,0,,
+BAR-MAGNUM-MANDEL,Magnum mandel,Langnese,,pz,,0,6,,4,0,,
+BAR-MAGNUM-CARAMEL,Magnum caramel,Langnese,,pz,,0,6,,4,0,,
+BAR-MAGNUM-SUNLOVER,Magnum sunlover,Langnese,,pz,,0,6,,4,0,,
+BAR-MAGNUM-EUPHORIA,Magnum euphoria,Langnese,,pz,,0,6,,4,0,,
+BAR-KING-CONE,King cone,Langnese,,pz,,0,6,,4.5,0,,
+FOOD-POLLO-SPIESS,Pollo spiess,Speisen,,pz,,100,50,,13.5,2.5,,
+FOOD-POLLO-PAILERT,Pollo pailert,Speisen,,pz,,0,2,,14.5,0,,
+FOOD-J-GER-SCHNITZEL,Jäger schnitzel,Speisen,,pz,,100,50,,17.5,3.5,,
+FOOD-UNGAR-SCHNITZEL,Ungar schnitzel,Speisen,,pz,,0,2,,17.5,0,,
+FOOD-BACKFISCH,Backfisch,Speisen,,pz,,100,50,,17.5,4.5,,
+FOOD-SCHOLLE,Scholle,Speisen,,pz,,0,2,,17.5,0,,
+FOOD-LACHS,Lachs,Speisen,,pz,,0,2,,17.5,0,,
+FOOD-NO-SALSA,no salsa,Speisen,,pz,,0,2,,0,0,,
+FOOD-GEM-SE,Gemüse,Speisen,,pz,,0,2,,0,0,,
+FOOD-MAJO,Majo,Speisen,,pz,,-1,2,,0,0,,
+FOOD-KETCHUP,Ketchup,Speisen,,pz,,0,2,,0,0,,
+FOOD-SENF,Senf,Speisen,,pz,,0,2,,0,0,,
+FOOD-INSIEME-1-PIATTO,Insieme 1 piatto,Speisen,,pz,,0,2,,0,0,,
+FOOD-SALSA-SEPARATA,salsa separata,Speisen,,pz,,0,2,,0,0,,
+FOOD-SALSA-DOPPIA,salsa doppia,Speisen,,pz,,0,2,,0,0,,
+FOOD-POMMES,Pommes +,Speisen,,pz,,-1,2,,5,0,,
+FOOD-KRINGEL,Kringel +,Speisen,,pz,,0,2,,6,0,,
+FOOD-MAJO,Majo +,Speisen,,pz,,0,2,,0.5,0,,
+FOOD-KETCHUP,Ketchup +,Speisen,,pz,,0,2,,0.5,0,,
+FOOD-SENF,Senf +,Speisen,,pz,,0,2,,0.5,0,,
+FOOD-REMOULA,Remoula +,Speisen,,pz,,0,2,,0.5,0,,
+FOOD-SALAT,Salat +,Speisen,,pz,,0,2,,5,0,,
+FOOD-GEM-SE,Gemüse +,Speisen,,pz,,0,2,,5,0,,
+FOOD-POMMES,Pommes,Snacks,,pz,,0,4,,5,0,,
+FOOD-KRINGEL,Kringel,Snacks,,pz,,0,4,,6,0,,
+FOOD-CROSSIES,Crossies,Snacks,,pz,,0,4,,6,0,,
+FOOD-FRIKADELE,Frikadele,Snacks,,pz,,0,4,,6,0,,
+FOOD-FISCH-FRIKADELE,Fisch Frikadele,Snacks,,pz,,100,50,,7.5,0,,
+FOOD-MAJO,Majo,Snacks,,pz,,0,4,,0.5,0,,
+FOOD-KETCHUP,Ketchup,Snacks,,pz,,0,4,,0.5,0,,
+FOOD-SENF,Senf,Snacks,,pz,,0,4,,0.5,0,,
+FOOD-INSIEME-1-PIATTO,Insieme 1 piatto,Snacks,,pz,,0,4,,0,0,,
+FOOD-MAJO,Majo +,Snacks,,pz,,0,4,,0.5,0,,
+FOOD-KETCHUP,Ketchup +,Snacks,,pz,,0,4,,0.5,0,,
+FOOD-SENF,Senf +,Snacks,,pz,,0,4,,0.5,0,,
+FOOD-REMOULA,Remoula +,Snacks,,pz,,0,4,,0.5,0,,
+FOOD-MAJO-KETCHUP,Majo + Ketchup,Snacks,,pz,,0,4,,1,0,,
+FOOD-KARTOFFEL-CREME,Kartoffel Creme,Backkartoffel,,pz,,100,50,,7.5,3,,
+FOOD-KARTOFFEL-MATJES,Kartoffel matjes,Backkartoffel,,pz,,0,3,,12.5,0,,
+FOOD-KARTOFFEL-SHRIMPS,Kartoffel shrimps,Backkartoffel,,pz,,0,3,,12.5,0,,
+FOOD-KARTOFFEL-SALMONE,Kartoffel salmone,Backkartoffel,,pz,,0,3,,12.5,0,,
+FOOD-KARTOFFEL-SPIEDINO,Kartoffel spiedino,Backkartoffel,,pz,,100,50,,12.5,5.5,,
+FOOD-BR-TCHEN-MATJES,Brötchen Matjes,Fischbrötchen,,pz,,0,4,,6.5,0,,
+FOOD-BR-TCHEN-BRATHERIN,Brötchen Bratherin,Fischbrötchen,,pz,,0,4,,6.5,0,,
+FOOD-BR-TCHEN-BISMARK,Brötchen Bismark,Fischbrötchen,,pz,,0,4,,6.5,0,,
+FOOD-BR-TCHEN-SHRIMPS,Brötchen Shrimps,Fischbrötchen,,pz,,0,4,,7.5,0,,
+FOOD-BR-TCHEN-LACHS,Brötchen Lachs,Fischbrötchen,,pz,,0,4,,7.5,0,,
+FOOD-NO-ZWIEBELN,no zwiebeln,Fischbrötchen,,pz,,0,4,,0,0,,
+FOOD-NO-EISBERG,no eisberg,Fischbrötchen,,pz,,0,4,,0,0,,
+FOOD-ZWIEBELN,zwiebeln,Fischbrötchen,,pz,,0,4,,0,0,,
+FOOD-FISCH-FRIKADELE,Fisch Frikadele,Fischbrötchen,,pz,,0,4,,7.5,0,,
+FOOD-WENIG-ZWIEBELN,wenig zwiebeln,Fischbrötchen,,pz,,0,4,,0,0,,
+BAR-EIS,Eis,Eis,,pz,,0,6,,5,0,,
+BAR-EIS-SCHOKO,Eis Schoko,Eis,,pz,,0,6,,7,0,,
+BAR-EIS-AMARENA,Eis Amarena,Eis,,pz,,0,6,,7,0,,
+BAR-EIS-VOV,Eis Vov,Eis,,pz,,0,6,,7,0,,
+BAR-SAHNE,Sahne,Eis,,pz,,0,6,,1,0,,
+FOOD-PIZZA,PIZZA,PIZZA,,pz,,0,3,,11,0,,
+FOOD-SALAMI,Salami,PIZZA,,pz,,0,3,,1,0,,
+FOOD-PROSCIUTTO,Prosciutto,PIZZA,,pz,,0,3,,1,0,,
+FOOD-CHAMPIONS,Champions,PIZZA,,pz,,0,3,,1,0,,
+FOOD-PAPRIKA,Paprika,PIZZA,,pz,,0,3,,1,0,,
+FOOD-TONNO,Tonno,PIZZA,,pz,,0,3,,1,0,,
+FOOD-BEN-COTTA,ben cotta,PIZZA,,pz,,0,3,,0,0,,
+FOOD-TAGLIATA,tagliata,PIZZA,,pz,,0,3,,0,0,,
+FOOD-PIZZA-MINI,Pizza mini,Pizza mini,,pz,,0,3,,8,0,,
+FOOD-SALAMI,Salami,Pizza mini,,pz,,0,3,,1,0,,
+FOOD-PROSCIUTTO,Prosciutto,Pizza mini,,pz,,0,3,,1,0,,
+FOOD-CHAMPIONS,Champions,Pizza mini,,pz,,0,3,,1,0,,
+FOOD-PAPRIKA,Paprika,Pizza mini,,pz,,0,3,,1,0,,
+FOOD-TONNO,Tonno,Pizza mini,,pz,,0,3,,1,0,,
+FOOD-BEN-COTTA,ben cotta,Pizza mini,,pz,,0,3,,0,0,,
+FOOD-TAGLIATA,tagliata,Pizza mini,,pz,,0,3,,0,0,,
+FOOD-CROISSANT,Croissant,Backwaren,,pz,,0,8,,3.5,0,,
+FOOD-BREZEL,Brezel,Backwaren,,pz,,0,8,,3.5,0,,
+FOOD-K-SESTANGE,Käsestange,Backwaren,,pz,,0,8,,3.5,0,,
+BAR-SELTERS-STILL-X20,selters still x20,Bevande / Bar,Bar / Bevande,fl,20 st / KS,0.0,12.0,48,0,0.0,True,True
+BAR-SELTERS-MEDIUM-X20,selters medium x20,Bevande / Bar,Bar / Bevande,fl,20 st / KS,0.0,12.0,48,0,0.0,True,True
+BAR-PEPSI-COLA-X24,pepsi cola x24,Bevande / Bar,Bar / Bevande,fl,24 st / KS,0.0,12.0,48,0,0.0,True,True
+BAR-PEPSI-ZERO-X24,pepsi zero x24,Bevande / Bar,Bar / Bevande,fl,24 st / KS,0.0,12.0,48,0,0.0,True,True
+BAR-SCHWIP-SCHWAP-ORANGE,Schwip Schwap orange,Bevande / Bar,Bar / Bevande,fl,24 st / KS,0.0,12.0,48,0,0.0,True,True
+BAR-SEVEN-UP-X24,seven up x24,Bevande / Bar,Bar / Bevande,fl,24 st / KS,0.0,12.0,48,0,0.0,True,True
+BAR-APFELSCHORLE-X24,apfelschorle x24,Bevande / Bar,Bar / Bevande,fl,24 st / KS,0.0,12.0,48,0,0.0,True,True
+BAR-TEA-ZITRONE-X24,tea zitrone x24,Bevande / Bar,Bar / Bevande,fl,24 st / KS,0.0,12.0,48,0,0.0,True,True
+BAR-BIONADE-X24,bionade x24,Bevande / Bar,Bar / Bevande,fl,24 st / KS,0.0,12.0,48,0,0.0,True,True
+BAR-PROVIANT-X24,proviant x24,Bevande / Bar,Bar / Bevande,fl,24 st / KS,0.0,12.0,48,0,0.0,True,True
+BAR-JEVER-X24,jever x24,Bevande / Bar,Bar / Bevande,fl,24 st / KS,0.0,12.0,48,0,0.0,True,True
+BAR-JEVER-AF-X24,jever af x24,Bevande / Bar,Bar / Bevande,fl,24 st / KS,0.0,12.0,48,0,0.0,True,True
+BAR-JEVER-ZITRONE-X24,jever zitrone x24,Bevande / Bar,Bar / Bevande,fl,24 st / KS,0.0,12.0,48,0,0.0,True,True
+BAR-RADEBERGER-X24,radeberger x24,Bevande / Bar,Bar / Bevande,fl,24 st / KS,0.0,12.0,48,0,0.0,True,True
+BAR-KROMBACHER-RADLER-X24,krombacher Radler x24,Bevande / Bar,Bar / Bevande,fl,24 st / KS,0.0,12.0,48,0,0.0,True,True
+BAR-BUEBLE-X20,büble x20,Bevande / Bar,Bar / Bevande,fl,20 st / KS,0.0,12.0,48,0,0.0,True,True
+BAR-BUEBLE-AF-X20,büble af x20,Bevande / Bar,Bar / Bevande,fl,20 st / KS,0.0,12.0,48,0,0.0,True,True
+BAR-PROSECCO-X24,prosecco x24,Bevande / Bar,Bar / Bevande,fl,24 st / KS,0.0,12.0,48,0,0.0,True,True
+BAR-SPRITZ-X24,spritz x24,Bevande / Bar,Bar / Bevande,fl,24 st / KS,0.0,12.0,48,0,0.0,True,True
+BAR-HUGO-X24,hugo x24,Bevande / Bar,Bar / Bevande,fl,24 st / KS,0.0,12.0,48,0,0.0,True,True
+BAR-VINO-BIANCO-X12,vino bianco x12,Bevande / Bar,Bar / Bevande,fl,12 st / KS,0.0,12.0,48,0,0.0,True,True
+BAR-VINO-ROSSO-X12,vino rosso x12,Bevande / Bar,Bar / Bevande,fl,12 st / KS,0.0,12.0,48,0,0.0,True,True
+CUC-MOZZARELLA,mozzarella,Cucina,Cucina / Frigo / Surgelati,kg,1 kg / KT,0.0,2.0,10,0,0.0,True,True
+CUC-COTTO,cotto,Cucina,Cucina / Frigo / Surgelati,kg,1 kg / KT,0.0,1.0,4,0,0.0,True,True
+CUC-SALAME,salame,Cucina,Cucina / Frigo / Surgelati,kg,1 kg / KT,0.0,1.0,4,0,0.0,True,True
+CUC-PAPRIKA,paprika,Cucina,Cucina / Frigo / Surgelati,kg,1 kg / KT,0.0,1.0,4,0,0.0,True,True
+CUC-FUNGHI,funghi,Cucina,Cucina / Frigo / Surgelati,kg,1 kg / KT,0.0,1.0,4,0,0.0,True,True
+CUC-TONNO,tonno,Cucina,Cucina / Frigo / Surgelati,kg,1 kg / KT,0.0,1.0,4,0,0.0,True,True
+CUC-CROISSANT,croissant,Cucina,Cucina / Frigo / Surgelati,pz,1 st / KT,0.0,10.0,40,0,0.0,True,True
+CUC-BREZEL,brezel,Cucina,Cucina / Frigo / Surgelati,pz,1 st / KT,0.0,10.0,40,0,0.0,True,True
+CUC-KAESESTANGE,käsestange,Cucina,Cucina / Frigo / Surgelati,pz,1 st / KT,0.0,10.0,40,0,0.0,True,True
+CUC-PINSA-KLEIN-50-X-130-GR,pinsa klein 50 x 130 gr,Cucina,Cucina / Frigo / Surgelati,pz,50 st / CT,0.0,20.0,100,0,0.0,True,True
+CUC-PINSA-GROSS-35-X-230-GR,pinsa groß 35 x 230 gr,Cucina,Cucina / Frigo / Surgelati,pz,35 st / CT,0.0,20.0,100,0,0.0,True,True
+CUC-PANINI-PESCE-80,panini pesce 80,Cucina,Cucina / Frigo / Surgelati,pz,80 st / CT,0.0,20.0,160,0,0.0,True,True
+CUC-GELATO-VANIGLIA-6-X-1-KG,gelato vaniglia 6 x 1 kg,Cucina,Cucina / Frigo / Surgelati,pz,6 st / CT,0.0,2.0,12,0,0.0,True,True
+CUC-SCHOLLE-6-KG,scholle 6 kg,Cucina,Cucina / Frigo / Surgelati,pz,1 st / KT,0.0,4.0,20,0,0.0,True,True
+CUC-SALMONE-FILETTO-200-GR,salmone filetto 200 gr,Cucina,Cucina / Frigo / Surgelati,pz,1 st / KT,0.0,5.0,30,0,0.0,True,True
+CUC-FISCHFRIKADELLE-80-X-75-GR,fischfrikadelle 80 x 75 gr,Cucina,Cucina / Frigo / Surgelati,pz,80 st / KT,0.0,20.0,160,0,0.0,True,True
+CUC-BACKFISCH-32-X-190-GR,backfisch 32 x 190 gr,Cucina,Cucina / Frigo / Surgelati,pz,32 st / KT,0.0,20.0,96,0,0.0,True,True
+CUC-SALMONE-X-PANINI-1KG,salmone x panini 1kg,Cucina,Cucina / Frigo / Surgelati,kg,1 kg / KT,0.0,1.0,4,0,0.0,True,True
+CUC-SHRIMPS-2-5-KG,"shrimps 2,5 kg",Cucina,Cucina / Frigo / Surgelati,kg,2.5 kg / KT,0.0,2.5,7.5,0,0.0,True,True
+CUC-SCHNITZEL-28-X-200-GR,schnitzel 28 x 200 gr,Cucina,Cucina / Frigo / Surgelati,pz,28 st / KT,0.0,20.0,84,0,0.0,True,True
+CUC-SPIEDINI-POLLO-125-GR-48-ST,spiedini pollo 125 gr 48 st,Cucina,Cucina / Frigo / Surgelati,pz,48 st / KT,0.0,20.0,96,0,0.0,True,True
+CUC-POLLO-IMPANATO-160-GR-3-KG,pollo impanato 160 gr 3 kg,Cucina,Cucina / Frigo / Surgelati,pz,1 st / KT,0.0,10.0,60,0,0.0,True,True
+CUC-NUGGETS-CHICKEN-3-KG,nuggets chicken 3 kg,Cucina,Cucina / Frigo / Surgelati,kg,3 kg / KT,0.0,3.0,12,0,0.0,True,True
+CUC-FRIKADELLE-30-X-125-GR,frikadelle 30 x 125 gr,Cucina,Cucina / Frigo / Surgelati,pz,30 st / KT,0.0,20.0,90,0,0.0,True,True
+CUC-POMMES-2-5-KG,"pommes 2,5 kg",Cucina,Cucina / Frigo / Surgelati,kg,2.5 kg / KT,0.0,10.0,30,0,0.0,True,True
+CUC-TWISTERS-2-5-KG,"twisters 2,5 kg",Cucina,Cucina / Frigo / Surgelati,kg,2.5 kg / KT,0.0,5.0,15,0,0.0,True,True
+CUC-VERDURE-1-25-KG,"verdure 1,25 kg",Cucina,Cucina / Frigo / Surgelati,kg,1.25 kg / KT,0.0,2.5,10,0,0.0,True,True
+CUC-EISBERG,eisberg,Cucina,Cucina / Frigo / Surgelati,pz,1 st / CF,0.0,2.0,10,0,0.0,True,True
+CUC-CIPOLLE-ROSSE-10-KG,cipolle rosse 10 kg,Cucina,Cucina / Frigo / Surgelati,kg,10 kg / SACCO,0.0,5.0,20,0,0.0,True,True
+CUC-BACKKARTOFFELN-12-X-2,backkartoffeln 12 x 2,Cucina,Cucina / Frigo / Surgelati,pz,24 st / CT,0.0,20.0,72,0,0.0,True,True
+CUC-KARTOFFELCREME,kartoffelcreme,Cucina,Cucina / Frigo / Surgelati,kg,1 kg / SECCHIO,0.0,3.0,12,0,0.0,True,True
+CUC-SALSA-FUNGHI-5-KG,salsa funghi 5 kg,Cucina,Cucina / Frigo / Surgelati,kg,5 kg / SECCHIO,0.0,5.0,15,0,0.0,True,True
+CUC-SALSA-PAPRIKA-5-KG,salsa paprika 5 kg,Cucina,Cucina / Frigo / Surgelati,kg,5 kg / SECCHIO,0.0,5.0,15,0,0.0,True,True
+CUC-SALSA-MIELE-SENAPE-3-KG,salsa miele senape 3 kg,Cucina,Cucina / Frigo / Surgelati,kg,3 kg / SECCHIO,0.0,3.0,9,0,0.0,True,True
+CUC-REMOULADE-TUBO-800-ML,remoulade tubo 800 ml,Cucina,Cucina / Frigo / Surgelati,pz,1 st / PZ,0.0,1.0,5,0,0.0,True,True
+CUC-PANNA-SPRAY-700-GR,panna spray 700 gr,Cucina,Cucina / Frigo / Surgelati,pz,1 st / PZ,0.0,2.0,8,0,0.0,True,True
+CUC-INSALATA-PATATE-5-KG,insalata patate 5 kg,Cucina,Cucina / Frigo / Surgelati,kg,5 kg / SECCHIO,0.0,5.0,15,0,0.0,True,True
+CUC-LATTE-10-LT,latte 10 lt,Cucina,Cucina / Frigo / Surgelati,pz,1 st / PZ,0.0,2.0,10,0,0.0,True,True
+DEP-OLIO-FRIGGITRICI-1LT,olio friggitrici 1lt,Deposito / Buffet,Deposito / Buffet,lt,1 lt / PZ,0.0,5.0,20,0,0.0,False,True
+DEP-ACETO-10-LT,aceto 10 lt,Deposito / Buffet,Deposito / Buffet,lt,10 lt / PZ,0.0,10.0,30,0,0.0,False,True
+DEP-SALE-KG,sale kg,Deposito / Buffet,Deposito / Buffet,kg,1 kg / SACCO,0.0,5.0,20,0,0.0,False,True
+DEP-PEPE-KG,pepe kg,Deposito / Buffet,Deposito / Buffet,kg,1 kg / SACCO,0.0,1.0,5,0,0.0,False,True
+DEP-CHILI-470-GR,chili 470 gr,Deposito / Buffet,Deposito / Buffet,pz,1 st / PZ,0.0,2.0,10,0,0.0,False,True
+BUFF-SALE-BUSTINE-BUFFET,sale bustine buffet,Deposito / Buffet,Deposito / Buffet,st,1000 st / KT,0.0,300.0,2000,0,0.0,False,True
+BUFF-PEPE-BUSTINE-BUFFET,pepe bustine buffet,Deposito / Buffet,Deposito / Buffet,st,1000 st / KT,0.0,300.0,2000,0,0.0,False,True
+BUFF-ZACCARINA-BUFFET,zaccarina buffet,Deposito / Buffet,Deposito / Buffet,st,1000 st / KT,0.0,300.0,2000,0,0.0,False,True
+DEP-ANANAS-850-ML,ananas 850 ml,Deposito / Buffet,Deposito / Buffet,pz,1 st / PZ,0.0,2.0,10,0,0.0,False,True
+DEP-TONNO-1-KG,tonno 1 kg,Deposito / Buffet,Deposito / Buffet,kg,1 kg / PZ,0.0,2.0,8,0,0.0,False,True
+DEP-PAPRIKA-4250-ML,paprika 4250 ml,Deposito / Buffet,Deposito / Buffet,pz,1 st / PZ,0.0,2.0,8,0,0.0,False,True
+DEP-POLPA-POMODORO-KG,polpa pomodoro kg,Deposito / Buffet,Deposito / Buffet,kg,1 kg / PZ,0.0,5.0,20,0,0.0,False,True
+DEP-FUNGHI-KG,funghi kg,Deposito / Buffet,Deposito / Buffet,kg,1 kg / PZ,0.0,2.0,8,0,0.0,False,True
+DEP-AMARENE-CILIEGIE-KG,amarene ciliegie kg,Deposito / Buffet,Deposito / Buffet,kg,1 kg / PZ,0.0,1.0,5,0,0.0,False,True
+DEP-VOV-X-GELATO,vov x gelato,Deposito / Buffet,Deposito / Buffet,bt,1 bt / BT,0.0,1.0,5,0,0.0,False,True
+DEP-SALSA-CIOCCOLATO-X-GELATO,salsa cioccolato x gelato,Deposito / Buffet,Deposito / Buffet,bt,1 bt / BT,0.0,1.0,5,0,0.0,False,True
+BUFF-WAFFEL-X-GELATO-200-PZ,waffel x gelato 200 pz,Deposito / Buffet,Deposito / Buffet,st,200 st / CF,0.0,50.0,400,0,0.0,False,True
+BUFF-LATTINI-KAFFEESAHNE-240-ST,lattini Kaffeesahne 240 st,Deposito / Buffet,Deposito / Buffet,st,240 st / KT,0.0,80.0,480,0,0.0,True,True
+BUFF-ZUCCHERO-STICKS-1000-ST,zucchero sticks 1000 st,Deposito / Buffet,Deposito / Buffet,st,1000 st / KT,0.0,300.0,3000,0,0.0,False,True
+BUFF-MAIONESE-20-ML-BUSTINE,maionese 20 ml bustine,Deposito / Buffet,Deposito / Buffet,st,100 st / KT,0.0,100.0,500,0,0.0,False,True
+BUFF-KETCHUP-20-ML-BUSTINE,ketchup 20 ml bustine,Deposito / Buffet,Deposito / Buffet,st,100 st / KT,0.0,100.0,500,0,0.0,False,True
+BUFF-REMOULADE-20-ML-BUSTINE,remoulade 20 ml bustine,Deposito / Buffet,Deposito / Buffet,st,100 st / KT,0.0,100.0,500,0,0.0,False,True
+BUFF-SENF-10-ML-BUSTINE,senf 10 ml bustine,Deposito / Buffet,Deposito / Buffet,st,100 st / KT,0.0,100.0,500,0,0.0,False,True
+DEP-MELITTA-PILLOLE-150-ST,melitta pillole 150 st,Deposito / Buffet,Deposito / Buffet,st,150 st / CF,0.0,100.0,450,0,0.0,False,True
+DEP-MELITTA-POLVERE,melitta polvere,Deposito / Buffet,Deposito / Buffet,st,1 st / PZ,0.0,10.0,50,0,0.0,False,True
+DEP-BUSTE-INCASSI-20-CF,buste incassi 20/cf,Deposito / Buffet,Deposito / Buffet,st,20 st / CF,0.0,20.0,100,0,0.0,False,True
+DEP-SNACKBAR-BLOECKE,snackbar blöcke,Deposito / Buffet,Deposito / Buffet,st,1 st / PZ,0.0,5.0,20,0,0.0,False,True
+DEP-BESTELL-BLOECKE,bestell blöcke,Deposito / Buffet,Deposito / Buffet,st,1 st / PZ,0.0,5.0,20,0,0.0,False,True
+DEP-TAGESKASSE-BLOECKE,tageskasse blöcke,Deposito / Buffet,Deposito / Buffet,st,1 st / PZ,0.0,5.0,20,0,0.0,False,True
+TOGO-COFFEE-TO-GO-300-ML,coffee to go 300 ml,To-Go / Scatolato,Take-away / Scatolato,st,1000 st / KT,0.0,200.0,2000,0,0.0,False,True
+TOGO-COFFEE-TO-GO-400-ML,coffee to go 400 ml,To-Go / Scatolato,Take-away / Scatolato,st,1000 st / KT,0.0,200.0,2000,0,0.0,False,True
+TOGO-ESPRESSO-TO-GO-100-ML,espresso to go 100 ml,To-Go / Scatolato,Take-away / Scatolato,st,1000 st / KT,0.0,200.0,2000,0,0.0,False,True
+TOGO-COPERCHI-TO-GO,coperchi to go,To-Go / Scatolato,Take-away / Scatolato,st,1000 st / KT,0.0,200.0,2000,0,0.0,False,True
+TOGO-GIRA-CAFFE-LEGNO,gira caffe legno,To-Go / Scatolato,Take-away / Scatolato,st,1000 st / KT,0.0,200.0,2000,0,0.0,False,True
+TOGO-SLUSH-BECHER-0-2-LT,"slush becher 0,2 lt",To-Go / Scatolato,Take-away / Scatolato,st,1 st / PZ,0.0,100.0,500,0,0.0,False,True
+TOGO-SLUSH-PAPIER-TRINKHALME-125-ST,slush papier trinkhalme 125 st,To-Go / Scatolato,Take-away / Scatolato,st,125 st / CF,0.0,100.0,500,0,0.0,False,True
+TOGO-BICCHIERI-WEIZEN-0-5-LT,"bicchieri weizen 0,5 lt",To-Go / Scatolato,Take-away / Scatolato,st,1 st / PZ,0.0,50.0,200,0,0.0,False,True
+TOGO-BICCHIERI-TRASPARENTI-0-2-LT,"bicchieri trasparenti 0,2 lt",To-Go / Scatolato,Take-away / Scatolato,st,1 st / PZ,0.0,50.0,200,0,0.0,False,True
+TOGO-PORTA-BICCHIERI-CARTONE-TO-GO-DA-4,porta bicchieri cartone to go da 4,To-Go / Scatolato,Take-away / Scatolato,st,1 st / PZ,0.0,20.0,100,0,0.0,False,True
+TOGO-POMMES-FORCHETTE-LEGNO-PICCOLE,pommes forchette legno piccole,To-Go / Scatolato,Take-away / Scatolato,st,500 st / KT,0.0,100.0,1000,0,0.0,False,True
+TOGO-POMMES-FORCHETTE-LEGNO-GRANDI,pommes forchette legno grandi,To-Go / Scatolato,Take-away / Scatolato,st,1000 st / KT,0.0,100.0,1000,0,0.0,False,True
+TOGO-POMMES-SINGLE,pommes single,To-Go / Scatolato,Take-away / Scatolato,st,600 st / KT,0.0,100.0,1200,0,0.0,False,True
+TOGO-POMMES-WURST-DOUBLE,pommes wurst double,To-Go / Scatolato,Take-away / Scatolato,st,800 st / KT,0.0,100.0,1600,0,0.0,False,True
+TOGO-SERVIETTEN-VERDI,servietten verdi,To-Go / Scatolato,Take-away / Scatolato,st,200 st / CF,0.0,200.0,1000,0,0.0,False,True
+TOGO-PANINI-SINGLE,panini single,To-Go / Scatolato,Take-away / Scatolato,st,1000 st / KT,0.0,200.0,2000,0,0.0,False,True
+TOGO-PANINI-TO-GO-BON-APPETIT,panini to go bon appetit,To-Go / Scatolato,Take-away / Scatolato,st,2000 st / KT,0.0,200.0,4000,0,0.0,False,True
+TOGO-BUSTE-TO-GO-PICCOLE,buste to go piccole,To-Go / Scatolato,Take-away / Scatolato,st,250 st / KT,0.0,50.0,500,0,0.0,False,True
+TOGO-BUSTE-TO-GO-GRANDI,buste to go grandi,To-Go / Scatolato,Take-away / Scatolato,st,250 st / KT,0.0,50.0,500,0,0.0,False,True
+TOGO-GUANTI-L,guanti L,To-Go / Scatolato,Take-away / Scatolato,cf,100 cf / CF,0.0,2.0,10,0,0.0,False,True
+TOGO-GUANTI-L-NUOVI,guanti L nuovi,To-Go / Scatolato,Take-away / Scatolato,cf,100 cf / CF,0.0,2.0,10,0,0.0,False,True
+TOGO-SCOTTEX-4-CF,scottex 4/cf,To-Go / Scatolato,Take-away / Scatolato,cf,4 cf / CF,0.0,2.0,10,0,0.0,False,True
+TOGO-ACQUA-DISTILLATA-5-LT,acqua distillata 5 lt,To-Go / Scatolato,Take-away / Scatolato,st,1 st / PZ,0.0,1.0,5,0,0.0,False,True
+TOGO-CARTONE-PIZZA,cartone pizza,To-Go / Scatolato,Take-away / Scatolato,st,1 st / PZ,0.0,50.0,300,0,0.0,False,True
+TOGO-CARTONE-POMMES-SINGOLO,cartone pommes singolo,To-Go / Scatolato,Take-away / Scatolato,st,1 st / PZ,0.0,50.0,300,0,0.0,False,True
+TOGO-CARTONE-CIBO,cartone cibo,To-Go / Scatolato,Take-away / Scatolato,st,1 st / PZ,0.0,50.0,300,0,0.0,False,True
+IGI-TOVAGLIOLI-X-WC-CF-200-PZ,tovaglioli x WC cf/200 pz,Igiene / Pulizia,Servizi / Igiene,cf,200 cf / CF,0.0,10.0,40,0,0.0,False,True
+IGI-ROTOLI-CARTA-WC,rotoli carta WC,Igiene / Pulizia,Servizi / Igiene,pz,1 st / PZ,0.0,20.0,80,0,0.0,False,True
+IGI-CARTA-CUCINA-ROTOLI,carta cucina rotoli,Igiene / Pulizia,Servizi / Igiene,pz,1 st / PZ,0.0,10.0,40,0,0.0,False,True
+IGI-CARTA-TRASPARENTE-ROTOLI,carta trasparente rotoli,Igiene / Pulizia,Servizi / Igiene,pz,1 st / PZ,0.0,2.0,8,0,0.0,False,True
+IGI-ALLUMINIO-ROTOLI,alluminio rotoli,Igiene / Pulizia,Servizi / Igiene,pz,1 st / PZ,0.0,2.0,8,0,0.0,False,True
+IGI-BUSTE-SPAZZATURA-120-LT,buste spazzatura 120 lt,Igiene / Pulizia,Servizi / Igiene,cf,1 cf / CF,0.0,5.0,15,0,0.0,False,True
+IGI-DETERSIVO-POLVERE-LAVATRICE,detersivo polvere lavatrice,Igiene / Pulizia,Servizi / Igiene,kg,1 kg / PZ,0.0,2.0,10,0,0.0,False,True
+IGI-DETERSIVO-LAVASTOVIGLIE-12-KG,detersivo lavastoviglie 12 kg,Igiene / Pulizia,Servizi / Igiene,pz,1 st / PZ,0.0,1.0,4,0,0.0,False,True
+IGI-BRILLANTANTE-LAVASTOVIGLIE-10-LT,brillantante lavastoviglie 10 lt,Igiene / Pulizia,Servizi / Igiene,pz,1 st / PZ,0.0,1.0,4,0,0.0,False,True
+IGI-DETERSIVO-LAVABICCHIERI-6-LT,detersivo lavabicchieri 6 lt,Igiene / Pulizia,Servizi / Igiene,pz,1 st / PZ,0.0,1.0,4,0,0.0,False,True
+IGI-BRILLANTANTE-LAVABICCHIERI,brillantante lavabicchieri,Igiene / Pulizia,Servizi / Igiene,pz,1 st / PZ,0.0,1.0,4,0,0.0,False,True
+IGI-DETERSIVO-VETRI-10-LT,detersivo vetri 10 lt,Igiene / Pulizia,Servizi / Igiene,pz,1 st / PZ,0.0,1.0,3,0,0.0,False,True
+IGI-DETERSIVO-VETRI-750-ML,detersivo vetri 750 ml,Igiene / Pulizia,Servizi / Igiene,pz,1 st / PZ,0.0,2.0,8,0,0.0,False,True
+IGI-SAPONE-MANI-WC-5-LT,sapone mani WC 5 lt,Igiene / Pulizia,Servizi / Igiene,pz,1 st / PZ,0.0,1.0,4,0,0.0,False,True
+IGI-PRODOTTO-FORNO-1-LT,prodotto forno 1 lt,Igiene / Pulizia,Servizi / Igiene,pz,1 st / PZ,0.0,1.0,4,0,0.0,False,True
+IGI-PRODOTTO-FORNO-5-LT,prodotto forno 5 lt,Igiene / Pulizia,Servizi / Igiene,pz,1 st / PZ,0.0,1.0,4,0,0.0,False,True
+IGI-SGRASSATORE-750-ML,sgrassatore 750 ml,Igiene / Pulizia,Servizi / Igiene,pz,1 st / PZ,0.0,2.0,8,0,0.0,False,True
+IGI-SGRASSATORE-10-LT,sgrassatore 10 lt,Igiene / Pulizia,Servizi / Igiene,pz,1 st / PZ,0.0,1.0,4,0,0.0,False,True
+IGI-SAPONE-PIATTI-1-LT,sapone piatti 1 lt,Igiene / Pulizia,Servizi / Igiene,pz,1 st / PZ,0.0,2.0,8,0,0.0,False,True
+IGI-PRODOTTO-WC-BLU-750-ML,prodotto WC blu 750 ml,Igiene / Pulizia,Servizi / Igiene,pz,1 st / PZ,0.0,2.0,8,0,0.0,False,True
+IGI-PRODOTTO-SANITARI-750-ML,prodotto sanitari 750 ml,Igiene / Pulizia,Servizi / Igiene,pz,1 st / PZ,0.0,2.0,8,0,0.0,False,True
+IGI-PRODOTTO-SANITARI-10-LT,prodotto sanitari 10 lt,Igiene / Pulizia,Servizi / Igiene,pz,1 st / PZ,0.0,1.0,4,0,0.0,False,True
+IGI-PRODOTTO-UNIVERSALE-1-LT,prodotto universale 1 lt,Igiene / Pulizia,Servizi / Igiene,pz,1 st / PZ,0.0,2.0,8,0,0.0,False,True
+IGI-SALE-GROSSO-2-KG,sale grosso 2 kg,Igiene / Pulizia,Servizi / Igiene,kg,2 kg / PZ,0.0,4.0,12,0,0.0,False,True
+IGI-DISINFEZIONE-RAPIDA-750-ML,disinfezione rapida 750 ml,Igiene / Pulizia,Servizi / Igiene,pz,1 st / PZ,0.0,2.0,8,0,0.0,False,True
+IGI-DISINFEZIONE-MANI-1-LT,disinfezione mani 1 lt,Igiene / Pulizia,Servizi / Igiene,pz,1 st / PZ,0.0,2.0,8,0,0.0,False,True
+IGI-SAPONE-MANI-500-ML,sapone mani 500 ml,Igiene / Pulizia,Servizi / Igiene,pz,1 st / PZ,0.0,2.0,8,0,0.0,False,True
+IGI-CONCENTRYL-1-LT,concentryl 1 lt,Igiene / Pulizia,Servizi / Igiene,pz,1 st / PZ,0.0,2.0,8,0,0.0,False,True
+IGI-FETTLOESER-SGRASSATORE-1-LT,fettlöser / sgrassatore 1 lt,Igiene / Pulizia,Servizi / Igiene,pz,1 st / PZ,0.0,2.0,8,0,0.0,False,True
+GEL-CORNETTO-NOCCIOLA-24-ST,cornetto nocciola 24 st,Gelati,Gelati,pz,24 st / KT,0.0,10.0,50,0,0.0,True,True
+GEL-CORNETTO-LIMONE-24-ST,cornetto limone 24 st,Gelati,Gelati,pz,24 st / KT,0.0,10.0,50,0,0.0,True,True
+GEL-CORNETTO-FRAGOLE-24-PZ,cornetto fragole 24 pz,Gelati,Gelati,pz,24 st / KT,0.0,10.0,50,0,0.0,True,True
+GEL-CORNETTO-KING-16-ST,cornetto king 16 st,Gelati,Gelati,pz,16 st / KT,0.0,10.0,50,0,0.0,True,True
+GEL-NOGGER-35-ST,nogger 35 st,Gelati,Gelati,pz,35 st / KT,0.0,10.0,50,0,0.0,True,True
+GEL-FLUTSCHFINGER-35-PZ,flutschfinger 35 pz,Gelati,Gelati,pz,35 st / KT,0.0,10.0,50,0,0.0,True,True
+GEL-CALIPPO-COLA-24-PZ,calippo cola 24 pz,Gelati,Gelati,pz,24 st / KT,0.0,10.0,50,0,0.0,True,True
+GEL-CALIPPO-LIMETTE-24-PZ,calippo limette 24 pz,Gelati,Gelati,pz,24 st / KT,0.0,10.0,50,0,0.0,True,True
+GEL-CAPRI-50-PZ,capri 50 pz,Gelati,Gelati,pz,50 st / KT,0.0,10.0,50,0,0.0,True,True
+GEL-HARIBO-30-PZ,haribo 30 pz,Gelati,Gelati,pz,30 st / KT,0.0,10.0,50,0,0.0,True,True
+GEL-MAGNUM-CLASSIC-20-PZ,magnum classic 20 pz,Gelati,Gelati,pz,20 st / KT,0.0,10.0,50,0,0.0,True,True
+GEL-MAGNUM-MANDORLA-20-PZ,magnum mandorla 20 pz,Gelati,Gelati,pz,20 st / KT,0.0,10.0,50,0,0.0,True,True
+GEL-MAGNUM-CARAMEL-20-PZ,magnum caramel 20 pz,Gelati,Gelati,pz,20 st / KT,0.0,10.0,50,0,0.0,True,True
+GEL-MAGNUM-PESCA-20-PZ,magnum pesca 20 pz,Gelati,Gelati,pz,20 st / KT,0.0,10.0,50,0,0.0,True,True
+GEL-SOLERO-EXOTIC,solero exotic,Gelati,Gelati,pz,1 st / KT,0.0,10.0,50,0,0.0,True,True
+MW-TAKE-AWAY-SCATOLATO-KAFFEESAHNE-10-PORZIONI,Kaffeesahne 10% porzioni,Mapping automatico To-Go,Take-away / Scatolato,st,240 st / KT,0.0,240.0,960,0,0.0,True,True
+MW-TAKE-AWAY-SCATOLATO-ZUCCHERO-BUSTINE,Zucchero bustine,Mapping automatico To-Go,Take-away / Scatolato,st,2000 st / KT,0.0,500.0,4000,0,0.0,False,True
+MW-TAKE-AWAY-SCATOLATO-PORTABICCHIERI-CARTONE-DA-4,Portabicchieri cartone da 4,Mapping automatico To-Go,Take-away / Scatolato,st,,0.0,20.0,200,0,0.0,False,True
+BIB-SELTERS-STILL-X20,selters still x20,Bibite,Bibite ristorante / Deposito bibite,bt,,0.0,0.0,0,0,0.0,True,True
+BIB-SELTERS-MEDIUM-X20,selters medium x20,Bibite,Bibite ristorante / Deposito bibite,bt,,0.0,0.0,0,0,0.0,True,True
+BIB-PEPSI-COLA-X24,pepsi cola x24,Bibite,Bibite ristorante / Deposito bibite,bt,,0.0,0.0,0,0,0.0,True,True
+BIB-PEPSI-ZERO-X24,pepsi zero x24,Bibite,Bibite ristorante / Deposito bibite,bt,,0.0,0.0,0,0,0.0,True,True
+BIB-SCHWIP-SCHWAP-ORANGE,Schwip Schwap orange,Bibite,Bibite ristorante / Deposito bibite,bt,,0.0,0.0,0,0,0.0,True,True
+BIB-SEVEN-UP-X24,seven up x24,Bibite,Bibite ristorante / Deposito bibite,bt,,0.0,0.0,0,0,0.0,True,True
+BIB-APFELSCHORLE-X24,apfelschorle x24,Bibite,Bibite ristorante / Deposito bibite,bt,,0.0,0.0,0,0,0.0,True,True
+BIB-TEA-ZITRONE-X24,tea zitrone x24,Bibite,Bibite ristorante / Deposito bibite,bt,,0.0,0.0,0,0,0.0,True,True
+BIB-BIONADE-X24,bionade x24,Bibite,Bibite ristorante / Deposito bibite,bt,,0.0,0.0,0,0,0.0,True,True
+BIB-PROVIANT-X24,proviant x24,Bibite,Bibite ristorante / Deposito bibite,bt,,0.0,0.0,0,0,0.0,True,True
+BIB-WEINSCHORLE-X24,weinschorle x24,Bibite,Bibite ristorante / Deposito bibite,bt,,0.0,0.0,0,0,0.0,True,True
+BIR-JEVER-X24,jever x24,Birra,Bibite ristorante / Deposito bibite,bt,,0.0,0.0,0,0,0.0,True,True
+BIR-JEVER-AF-X24,jever af x24,Birra,Bibite ristorante / Deposito bibite,bt,,0.0,0.0,0,0,0.0,True,True
+BIR-JEVER-ZITRONE-X24,jever zitrone x24,Birra,Bibite ristorante / Deposito bibite,bt,,0.0,0.0,0,0,0.0,True,True
+BIR-RADEBERGER-X24,radeberger x24,Birra,Bibite ristorante / Deposito bibite,bt,,0.0,0.0,0,0,0.0,True,True
+BIR-KROMBACHER-RADLER-X24,krombacher Radler x24,Birra,Bibite ristorante / Deposito bibite,bt,,0.0,0.0,0,0,0.0,True,True
+BIR-BUEBLE-X20,büble x20,Birra,Bibite ristorante / Deposito bibite,bt,,0.0,0.0,0,0,0.0,True,True
+BIR-BUEBLE-AF-X20,büble af x20,Birra,Bibite ristorante / Deposito bibite,bt,,0.0,0.0,0,0,0.0,True,True
+VIN-PROSECCO-X24,prosecco x24,Vino / Sekt,Bibite ristorante / Deposito bibite,bt,,0.0,0.0,0,0,0.0,True,True
+VIN-SPRITZ-X24,spritz x24,Vino / Sekt,Bibite ristorante / Deposito bibite,bt,,0.0,0.0,0,0,0.0,True,True
+VIN-HUGO-X24,hugo x24,Vino / Sekt,Bibite ristorante / Deposito bibite,bt,,0.0,0.0,0,0,0.0,True,True
+VIN-VINO-BIANCO-X12,vino bianco x12,Vino / Sekt,Bibite ristorante / Deposito bibite,bt,,0.0,0.0,0,0,0.0,True,True
+VIN-VINO-ROSSO-X12,vino rosso x12,Vino / Sekt,Bibite ristorante / Deposito bibite,bt,,0.0,0.0,0,0,0.0,True,True
+DEP-PERSONALWASSER-STILL-1-5-6,"personalwasser still 1,5 / 6",Deposito bibite,Deposito bibite,fl,,0.0,0.0,0,0,0.0,True,True
+DEP-PERSONALWASSER-MEDIUM-1-5-6,"personalwasser medium 1,5 / 6",Deposito bibite,Deposito bibite,fl,,0.0,0.0,0,0,0.0,True,True
+CAN-MELITTA-PILLOLA-150-CF,melitta / pillola 150 / cf,Cancelleria,Cancelleria,st,,0.0,0.0,0,0,0.0,False,True
+CAN-MELITTA-POLVERE-BUSTE-PZ,melitta / polvere buste pz,Cancelleria,Cancelleria,st,,0.0,0.0,0,0,0.0,False,True
+CAN-BUSTE-INCASSI-PZ,buste incassi pz,Cancelleria,Cancelleria,st,,0.0,0.0,0,0,0.0,False,True
+CAN-SNACKBAR-BLOECKE-PZ,snackbar blöcke pz,Cancelleria,Cancelleria,st,,0.0,0.0,0,0,0.0,False,True
+CAN-BESTELL-BLOECKE,bestell blöcke,Cancelleria,Cancelleria,st,,0.0,0.0,0,0,0.0,False,True
+CAN-TAGESKASSE-BLOECKE,tageskasse blöcke,Cancelleria,Cancelleria,st,,0.0,0.0,0,0,0.0,False,True
+SPE-POMMES-TK-10-KG-KT,pommes tk 10 kg / kt,Speisen,Ristorante / Deposito surgelati,kg,,0.0,0.0,0,0,0.0,True,True
+SPE-BRATWURST-FRISCH-100-KS,bratwurst frisch 100 / ks,Speisen,Ristorante / Deposito surgelati,st,,0.0,0.0,0,0,0.0,True,True
+SPE-BRATWURST-TK-100-KS,bratwurst tk 100 / ks,Speisen,Ristorante / Deposito surgelati,st,,0.0,0.0,0,0,0.0,True,True
+SPE-FRIKADELLE-TK-30-KT,frikadelle tk 30 / kt,Speisen,Ristorante / Deposito surgelati,st,,0.0,0.0,0,0,0.0,True,True
+BRO-MUSCHELBROETCHEN-TK-80-KT,muschelbrötchen tk 80 / kt,Brot TK,Ristorante / Deposito surgelati,st,,0.0,0.0,0,0,0.0,True,True
+BRO-KAISERBROETCHEN-TK-MINI-150-KT,kaiserbrötchen tk mini 150 / kt,Brot TK,Ristorante / Deposito surgelati,st,,0.0,0.0,0,0,0.0,True,True
+DIP-CURRYKETCHUP-10-KG-BOMBAY,curryketchup 10 kg bombay,Dips,Deposito salse,st,,0.0,0.0,0,0,0.0,True,True
+SAL-MAJONAEISE-TO-GO-100-KT,majonäise to go 100 / kt,Salse bustine,Deposito salse,kt,,0.0,0.0,0,0,0.0,True,True
+SAL-KETCHUP-TO-GO-100-KT,ketchup to go 100 / kt,Salse bustine,Deposito salse,kt,,0.0,0.0,0,0,0.0,True,True
+SAL-REMOULADE-TO-GO-100-KT,remoulade to go 100 / kt,Salse bustine,Deposito salse,kt,,0.0,0.0,0,0,0.0,True,True
+SAL-SENF-TO-GO-100-KT,senf to go 100 / kt,Salse bustine,Deposito salse,kt,,0.0,0.0,0,0,0.0,True,True
+PES-MATJES,matjes,Pesce,Prodotti surgelati pesce / Cella surgelati (riserva),st,,0.0,0.0,0,0,0.0,True,True
+PES-BISMARCK,bismarck,Pesce,Prodotti surgelati pesce / Cella surgelati (riserva),st,,0.0,0.0,0,0,0.0,True,True
+PES-BRATHERING,brathering,Pesce,Prodotti surgelati pesce / Cella surgelati (riserva),st,,0.0,0.0,0,0,0.0,True,True
+PES-LACHS-PULLED-1-KG-TK,lachs pulled 1 kg tk,Pesce,Prodotti surgelati pesce / Cella surgelati (riserva),kg,,0.0,0.0,0,0,0.0,True,True
+PES-SHRIMPS-EISMEER-2-5-KG-TK,"shrimps eismeer 2,5 kg tk",Pesce,Prodotti surgelati pesce / Cella surgelati (riserva),kg,,0.0,0.0,0,0,0.0,True,True
+SPE-CURRYPULVER,currypulver,Spezie,Deposito salse,kg,,0.0,0.0,0,0,0.0,False,True
+SPE-SALZGEWUERZ-POMMES,salzgewürz pommes,Spezie,Deposito salse,kg,,0.0,0.0,0,0,0.0,False,True
+OLI-FRITTIEROEL-10-LT,frittieröl 10 lt,Olio / Deposito,Ristorante / Deposito salse,st,,0.0,0.0,0,0,0.0,False,True
+OLI-FRITTIEROEL-15-LT,frittieröl 15 lt,Olio / Deposito,Ristorante / Deposito salse,st,,0.0,0.0,0,0,0.0,False,True
+CEL-EISBERG,eisberg,Cella frigo,Ristorante / Cella frigo (riserva),st,,0.0,0.0,0,0,0.0,True,True
+CEL-ZWIEBELN,zwiebeln,Cella frigo,Ristorante / Cella frigo (riserva),kg,,0.0,0.0,0,0,0.0,True,True
+LIN-ESPRESSO-1-KG,espresso 1 kg,Linea bar caffè,Linea bar caffè,kg,,0.0,0.0,0,0,0.0,True,True
+LIN-CAFFE-CREMA-1-KG,caffe crema 1 kg,Linea bar caffè,Linea bar caffè,kg,,0.0,0.0,0,0,0.0,True,True
+LIN-CIOCCOLATA-1-KG,cioccolata 1 kg,Linea bar caffè,Linea bar caffè,kg,,0.0,0.0,0,0,0.0,True,True
+LIN-ZUCCHERO-STICK-PZ-1-000-KT,zucchero stick pz 1.000 / kt,Linea bar caffè,Linea bar caffè,kt,,0.0,0.0,0,0,0.0,False,True
+LIN-LATTE-10-LT,latte 10 lt,Linea bar caffè,Linea bar caffè,kt,,0.0,0.0,0,0,0.0,True,True
+LIN-LATTINI-PZ-240-KT,lattini pz 240 / kt,Linea bar caffè,Linea bar caffè,kt,,0.0,0.0,0,0,0.0,True,True
+SLU-SLUSH-BLU-5-LT,slush blu 5 lt,Slush,Linea bar caffè,st,,0.0,0.0,0,0,0.0,True,True
+SLU-SLUSH-ROT-5-LT,slush rot 5 lt,Slush,Linea bar caffè,st,,0.0,0.0,0,0,0.0,True,True
+DOL-CROISSANT-25-ST,croissant 25 st,Dolci salati / Torte surgelate,Dolci salati / Torte surgelate / Cella surgelati (riserva),st,,0.0,0.0,0,0,0.0,True,True
+DOL-BREZEL-35-ST,brezel 35 st,Dolci salati / Torte surgelate,Dolci salati / Torte surgelate / Cella surgelati (riserva),st,,0.0,0.0,0,0,0.0,True,True
+DOL-KAESESTANGE-30-ST,käsestange 30 st,Dolci salati / Torte surgelate,Dolci salati / Torte surgelate / Cella surgelati (riserva),st,,0.0,0.0,0,0,0.0,True,True
+DOL-MUFFIN-16-ST,muffin 16 st,Dolci salati / Torte surgelate,Dolci salati / Torte surgelate / Cella surgelati (riserva),st,,0.0,0.0,0,0,0.0,True,True
+GEL-CORNETTO-NUSS-24-ST,cornetto nuss 24 st,Gelati,Gelati ristorante / Deposito gelati,st,,0.0,0.0,0,0,0.0,True,True
+GEL-CORNETTO-ZITRONE-24-ST,cornetto zitrone 24 st,Gelati,Gelati ristorante / Deposito gelati,st,,0.0,0.0,0,0,0.0,True,True
+GEL-CORNETTO-ERDBEER-24-ST,cornetto erdbeer 24 st,Gelati,Gelati ristorante / Deposito gelati,st,,0.0,0.0,0,0,0.0,True,True
+GEL-FLUTSCHFINGER-35-ST,flutschfinger 35 st,Gelati,Gelati ristorante / Deposito gelati,st,,0.0,0.0,0,0,0.0,True,True
+GEL-CALIPPO-COLA-24-ST,calippo cola 24 st,Gelati,Gelati ristorante / Deposito gelati,st,,0.0,0.0,0,0,0.0,True,True
+GEL-CALIPPO-LIMETTE-24-ST,calippo limette 24 st,Gelati,Gelati ristorante / Deposito gelati,st,,0.0,0.0,0,0,0.0,True,True
+GEL-CAPRI-50-ST,capri 50 st,Gelati,Gelati ristorante / Deposito gelati,st,,0.0,0.0,0,0,0.0,True,True
+GEL-HARIBO-30-ST,haribo 30 st,Gelati,Gelati ristorante / Deposito gelati,st,,0.0,0.0,0,0,0.0,True,True
+GEL-MAGNUM-CLASSIC-20-ST,magnum classic 20 st,Gelati,Gelati ristorante / Deposito gelati,st,,0.0,0.0,0,0,0.0,True,True
+GEL-MAGNUM-MANDEL-20-ST,magnum mandel 20 st,Gelati,Gelati ristorante / Deposito gelati,st,,0.0,0.0,0,0,0.0,True,True
+GEL-MAGNUM-CARAMEL-20-ST,magnum caramel 20 st,Gelati,Gelati ristorante / Deposito gelati,st,,0.0,0.0,0,0,0.0,True,True
+GEL-MAGNUM-PINK-20-ST,magnum pink 20 st,Gelati,Gelati ristorante / Deposito gelati,st,,0.0,0.0,0,0,0.0,True,True
+TO--COFFEE-TO-GO-300-ML-1-000-KT,coffee to go 300 ml 1.000 / kt,To-Go / Scatolato,Deposito to-go,st,,0.0,0.0,0,0,0.0,False,True
+TO--COFFEE-TO-GO-400-ML-1-000-KT,coffee to go 400 ml 1.000 / kt,To-Go / Scatolato,Deposito to-go,st,,0.0,0.0,0,0,0.0,False,True
+TO--COPERCHI-TO-GO-1-000-KT,coperchi to go 1.000 / kt,To-Go / Scatolato,Deposito to-go,st,,0.0,0.0,0,0,0.0,False,True
+TO--GIRA-CAFFE-LEGNO-1-000-KT,gira caffe legno 1.000 / kt,To-Go / Scatolato,Deposito to-go,st,,0.0,0.0,0,0,0.0,False,True
+TO--SLUSH-BICCHIERI-0-2-LT,"slush bicchieri 0,2 lt",To-Go / Scatolato,Deposito to-go,st,,0.0,0.0,0,0,0.0,False,True
+TO--CANNUCCE-125-STCK-CF,cannucce 125 stck / cf,To-Go / Scatolato,Deposito to-go,st,,0.0,0.0,0,0,0.0,False,True
+TO--POMMES-FORCHETTE-LEGNO-GR-500-KT,pommes forchette legno gr. 500 / kt,To-Go / Scatolato,Deposito to-go,st,,0.0,0.0,0,0,0.0,False,True
+TO--POMMES-FORCHETTE-LEGNO-KL-1000-KT,pommes forchette legno kl 1000 / kt,To-Go / Scatolato,Deposito to-go,st,,0.0,0.0,0,0,0.0,False,True
+TO--POMMES-SINGLE-600-KT,pommes / single 600 / kt,To-Go / Scatolato,Deposito to-go,st,,0.0,0.0,0,0,0.0,False,True
+TO--POMMES-WURST-DOUBLE-800-KT,pommes / wurst / double 800 / kt,To-Go / Scatolato,Deposito to-go,st,,0.0,0.0,0,0,0.0,False,True
+TO--SERVIETTEN-VERDI-200-ST,servietten verdi 200 / st,To-Go / Scatolato,Deposito to-go,st,,0.0,0.0,0,0,0.0,False,True
+TO--PANINI-SINGLE-1-000-KT,panini single 1.000 / kt,To-Go / Scatolato,Deposito to-go,st,,0.0,0.0,0,0,0.0,False,True
+TO--PANINI-TO-GO-BON-APPETIT-2-000-KT,panini to go bon appetit 2.000 / kt,To-Go / Scatolato,Deposito to-go,st,,0.0,0.0,0,0,0.0,False,True
+TO--BUSTE-TO-GO-PICCOLE-250-KT,buste to go piccole 250 / kt,To-Go / Scatolato,Deposito to-go,st,,0.0,0.0,0,0,0.0,False,True
+TO--BUSTE-TO-GO-GRANDI-250-KT,buste to go grandi 250 / kt,To-Go / Scatolato,Deposito to-go,st,,0.0,0.0,0,0,0.0,False,True
+TO--GUANTI-L-100-CF-CARTONI,guanti L 100 / cf cartoni,To-Go / Scatolato,Deposito to-go,st,,0.0,0.0,0,0,0.0,False,True
+TO--GUANTI-L-100-CF-BUSTE,guanti L 100 / cf buste,To-Go / Scatolato,Deposito to-go,st,,0.0,0.0,0,0,0.0,False,True
+SUR-FORMAGGIO,formaggio,Surgelati / Torte,Dolci salati / Torte surgelate / Cella surgelati (riserva),pz,,0.0,0.0,0,0,0.0,True,True
+SUR-MELE,mele,Surgelati / Torte,Dolci salati / Torte surgelate / Cella surgelati (riserva),pz,,0.0,0.0,0,0,0.0,True,True
+SUR-FRAGOLE,fragole,Surgelati / Torte,Dolci salati / Torte surgelate / Cella surgelati (riserva),pz,,0.0,0.0,0,0,0.0,True,True
+SUR-CILIEGIE,ciliegie,Surgelati / Torte,Dolci salati / Torte surgelate / Cella surgelati (riserva),pz,,0.0,0.0,0,0,0.0,True,True
+SUR-PRUGNE,prugne,Surgelati / Torte,Dolci salati / Torte surgelate / Cella surgelati (riserva),pz,,0.0,0.0,0,0,0.0,True,True
+SUR-PESCHE,pesche,Surgelati / Torte,Dolci salati / Torte surgelate / Cella surgelati (riserva),pz,,0.0,0.0,0,0,0.0,True,True
+SUR-MIRTILLI,mirtilli,Surgelati / Torte,Dolci salati / Torte surgelate / Cella surgelati (riserva),pz,,0.0,0.0,0,0,0.0,True,True
+SUR-PERA,pera,Surgelati / Torte,Dolci salati / Torte surgelate / Cella surgelati (riserva),pz,,0.0,0.0,0,0,0.0,True,True
+SUR-CIOCCOLATA,cioccolata,Surgelati / Torte,Dolci salati / Torte surgelate / Cella surgelati (riserva),pz,,0.0,0.0,0,0,0.0,True,True
+RIS-CROISSANT,croissant,Ristorante / Cucina,Ristorante / Cella frigo (riserva),pz,,0.0,0.0,0,0,0.0,True,True
+RIS-BREZEL,brezel,Ristorante / Cucina,Ristorante / Cella frigo (riserva),pz,,0.0,0.0,0,0,0.0,True,True
+RIS-KAESESTANGE,käsestange,Ristorante / Cucina,Ristorante / Cella frigo (riserva),pz,,0.0,0.0,0,0,0.0,True,True
+RIS-MOZZARELLA,mozzarella,Ristorante / Cucina,Ristorante / Cella frigo (riserva),kg,,0.0,0.0,0,0,0.0,True,True
+RIS-COTTO,cotto,Ristorante / Cucina,Ristorante / Cella frigo (riserva),kg,,0.0,0.0,0,0,0.0,True,True
+RIS-SALAME,salame,Ristorante / Cucina,Ristorante / Cella frigo (riserva),kg,,0.0,0.0,0,0,0.0,True,True
+RIS-PAPRIKA,paprika,Ristorante / Cucina,Ristorante / Cella frigo (riserva),kg,,0.0,0.0,0,0,0.0,True,True
+RIS-FUNGHI,funghi,Ristorante / Cucina,Ristorante / Cella frigo (riserva),kg,,0.0,0.0,0,0,0.0,True,True
+RIS-TONNO,tonno,Ristorante / Cucina,Ristorante / Cella frigo (riserva),kg,,0.0,0.0,0,0,0.0,True,True
+RIS-PINSA-KLEIN-50-X-130-GR-CT,pinsa klein 50 x 130 gr / ct,Ristorante / Cucina,Ristorante / Cella frigo (riserva),pz,,0.0,0.0,0,0,0.0,True,True
+RIS-PINSA-GROSS-35-X-230-GR-CT,pinsa groß 35 x 230 gr / ct,Ristorante / Cucina,Ristorante / Cella frigo (riserva),pz,,0.0,0.0,0,0,0.0,True,True
+RIS-PANINI-PESCE-80-CT,panini pesce 80 / ct,Ristorante / Cucina,Ristorante / Cella frigo (riserva),pz,,0.0,0.0,0,0,0.0,True,True
+RIS-GELATO-VANIGLIA-6-X-1-KG-CT,gelato vaniglia 6 x 1 kg/ct,Ristorante / Cucina,Ristorante / Cella frigo (riserva),pz,,0.0,0.0,0,0,0.0,True,True
+RIS-SCHOLLE-6-KG-KT,scholle 6 kg / kt,Ristorante / Cucina,Prodotti surgelati pesce / Cella surgelati (riserva),pz,,0.0,0.0,0,0,0.0,True,True
+RIS-SALMONE-FILETTO-200-GR,salmone filetto 200 gr,Ristorante / Cucina,Prodotti surgelati pesce / Cella surgelati (riserva),pz,,0.0,0.0,0,0,0.0,True,True
+RIS-FISCHFRIKADELLE-80-X-75-GR-KT,fischfrikadelle 80 x 75 gr / kt,Ristorante / Cucina,Prodotti surgelati pesce / Cella surgelati (riserva),pz,,0.0,0.0,0,0,0.0,True,True
+RIS-BACKFISCH-32-X-190-GR-KT,backfisch 32 x 190 gr / kt,Ristorante / Cucina,Prodotti surgelati pesce / Cella surgelati (riserva),pz,,0.0,0.0,0,0,0.0,True,True
+RIS-SALMONE-X-PANINI-TK-1KG,salmone x panini tk 1kg,Ristorante / Cucina,Prodotti surgelati pesce / Cella surgelati (riserva),kg,,0.0,0.0,0,0,0.0,True,True
+RIS-SHRIMPS-2-5-KG,"shrimps 2,5 kg",Ristorante / Cucina,Prodotti surgelati pesce / Cella surgelati (riserva),kg,,0.0,0.0,0,0,0.0,True,True
+RIS-SCHNITZEL-28-X-200-GR-5-6-KG-KT,"schnitzel 28 x 200 gr 5,6 kg / kt",Ristorante / Cucina,Prodotti surgelati carne / Cella surgelati (riserva),pz,,0.0,0.0,0,0,0.0,True,True
+RIS-SPIEDINI-POLLO-125-GR-48-ST-KT,spiedini pollo 125 gr 48 st / kt,Ristorante / Cucina,Prodotti surgelati carne / Cella surgelati (riserva),pz,,0.0,0.0,0,0,0.0,True,True
+RIS-POLLO-IMPANATO-160-GR-3-KG-KT,pollo impanato 160 gr 3 kg / kt,Ristorante / Cucina,Prodotti surgelati carne / Cella surgelati (riserva),pz,,0.0,0.0,0,0,0.0,True,True
+RIS-NUGGETS-CHICKEN-3-KG-KT,nuggets chicken 3 kg / kt,Ristorante / Cucina,Prodotti surgelati carne / Cella surgelati (riserva),kg,,0.0,0.0,0,0,0.0,True,True
+RIS-FRIKADELLE-30-X-125-GR-KT,frikadelle 30 x 125 gr / kt,Ristorante / Cucina,Prodotti surgelati carne / Cella surgelati (riserva),pz,,0.0,0.0,0,0,0.0,True,True
+RIS-POMMES-2-5-KG-10-KG-CT,"pommes 2,5 kg 10 kg/ct",Ristorante / Cucina,Ristorante / Cella frigo (riserva),kg,,0.0,0.0,0,0,0.0,True,True
+RIS-TWISTERS-2-5-KG,"twisters 2,5 kg",Ristorante / Cucina,Ristorante / Cella frigo (riserva),kg,,0.0,0.0,0,0,0.0,True,True
+RIS-VERDURE-1-25-KG,"verdure 1,25 kg",Ristorante / Cucina,Ristorante / Cella frigo (riserva),kg,,0.0,0.0,0,0,0.0,True,True
+CEL-CIPOLLE-ROSSE-10-KG,cipolle rosse 10 kg,Cella frigo,Ristorante / Cella frigo (riserva),kg,,0.0,0.0,0,0,0.0,True,True
+CEL-BACKKARTOFFELN-12-X-2-CT-24-PZ,backkartoffeln 12 x 2 ct 24 pz,Cella frigo,Ristorante / Cella frigo (riserva),pz,,0.0,0.0,0,0,0.0,True,True
+CEL-KARTOFFELCREME-KG,kartoffelcreme kg,Cella frigo,Ristorante / Cella frigo (riserva),kg,,0.0,0.0,0,0,0.0,True,True
+CEL-SALSA-FUNGHI-5-KG-SECCHIO,salsa funghi 5 kg secchio,Cella frigo,Ristorante / Cella frigo (riserva),kg,,0.0,0.0,0,0,0.0,True,True
+CEL-SALSA-PAPRIKA-5-KG-SECCHIO,salsa paprika 5 kg secchio,Cella frigo,Ristorante / Cella frigo (riserva),kg,,0.0,0.0,0,0,0.0,True,True
+CEL-SALSA-MIELE-7-SENAPE-3-KG-SECCHIO,salsa miele 7 senape 3 kg secchio,Cella frigo,Ristorante / Cella frigo (riserva),kg,,0.0,0.0,0,0,0.0,True,True
+CEL-REMOULADE-TUBO-800-ML,remoulade tubo 800 ml,Cella frigo,Ristorante / Cella frigo (riserva),pz,,0.0,0.0,0,0,0.0,True,True
+CEL-PANNA-SPRAY-700-GR,panna spray 700 gr,Cella frigo,Ristorante / Cella frigo (riserva),pz,,0.0,0.0,0,0,0.0,True,True
+CEL-INSALATA-PATATE-5-KG-SECCHIO,insalata patate 5 kg secchio,Cella frigo,Ristorante / Cella frigo (riserva),kg,,0.0,0.0,0,0,0.0,True,True
+CEL-LATTE-10-LT,latte 10 lt,Cella frigo,Ristorante / Cella frigo (riserva),pz,,0.0,0.0,0,0,0.0,True,True
+DEP-OLIO-FRIGGITRICI-LT,olio friggitrici lt,Deposito,Deposito salse,pz,,0.0,0.0,0,0,0.0,False,True
+DEP-SALE-PZ-1-GR-BUFFET,sale pz 1 gr buffet,Deposito,Deposito salse,pz,,0.0,0.0,0,0,0.0,False,True
+DEP-PEPE-PZ-2-GR-BUFFET,pepe pz 2 gr buffet,Deposito,Deposito salse,pz,,0.0,0.0,0,0,0.0,False,True
+DEP-ZACCARINA-BUFFET,zaccarina buffet,Deposito,Deposito salse,pz,,0.0,0.0,0,0,0.0,False,True
+DEP-PAPRICA-4250-ML,paprica 4250 ml,Deposito,Deposito salse,pz,,0.0,0.0,0,0,0.0,True,True
+DEP-WAFFEL-X-GELATO-200-PZ,waffel x gelato 200 pz,Deposito,Deposito salse,pz,,0.0,0.0,0,0,0.0,False,True
+DEP-PIZZA-CARTONI-TO-GO,pizza cartoni to go,Deposito,Deposito to-go,pz,,0.0,0.0,0,0,0.0,False,True
+DEP-CONTENITORI-STYROPOR-TO-GO,contenitori styropor to go,Deposito,Deposito to-go,pz,,0.0,0.0,0,0,0.0,False,True
+DEP-TOVAGLIOLI-BIANCHI-X-BUFFET,tovaglioli bianchi x buffet,Deposito,Deposito salse,cf,,0.0,0.0,0,0,0.0,False,True
+DEP-ROLLI-X-STAMPANTI-CASSA,rolli x stampanti cassa,Deposito,Deposito salse,pz,,0.0,0.0,0,0,0.0,False,True
+DEP-TOVAGLIOLI-BLU-X-BUFFET,tovaglioli blu x buffet,Deposito,Deposito salse,cf,,0.0,0.0,0,0,0.0,False,True
+DEP-ESPRESSO-1-KG,espresso 1 kg,Deposito,Linea bar caffè,kg,,0.0,0.0,0,0,0.0,True,True
+DEP-CAFE-CREMA-1-KG,cafe crema 1 kg,Deposito,Linea bar caffè,kg,,0.0,0.0,0,0,0.0,True,True
+DEP-SCHOKO-1-KG,schoko 1 kg,Deposito,Linea bar caffè,kg,,0.0,0.0,0,0,0.0,True,True
+DEP-LATTINI-240-ST,lattini 240 st,Deposito,Linea bar caffè,kt,,0.0,0.0,0,0,0.0,True,True
+DEP-ZUCCHERO-STICKS-1-000-ST,zucchero sticks 1.000 st,Deposito,Linea bar caffè,kt,,0.0,0.0,0,0,0.0,False,True
+DEP-MAJONAEISE-20-ML-100-150-ST-KT,majonäise 20 ml 100 / 150 st / kt,Deposito,Deposito salse,kt,,0.0,0.0,0,0,0.0,True,True
+DEP-KETCHUP-20-ML-100-150-ST-KT,ketchup 20 ml 100 / 150 st / kt,Deposito,Deposito salse,kt,,0.0,0.0,0,0,0.0,True,True
+DEP-REMOULADE-20-ML-100-150-ST-KT,remoulade 20 ml 100 / 150 st / kt,Deposito,Deposito salse,kt,,0.0,0.0,0,0,0.0,True,True
+DEP-SENF-10-ML-100-150-ST-KT,senf 10 ml 100 / 150 st / kt,Deposito,Deposito salse,kt,,0.0,0.0,0,0,0.0,True,True
+DEP-MELITTA-PILLOLE-150-ST-CF,melitta pillole 150 st / cf,Deposito,Linea bar caffè,pz,,0.0,0.0,0,0,0.0,False,True
+DEP-MELITTA-POLVERE-PZ,melitta polvere pz,Deposito,Linea bar caffè,pz,,0.0,0.0,0,0,0.0,False,True
+IGI-ROLLI-CARTA-X-WC,rolli carta x wc,Igiene / Pulizia,Deposito igiene,pz,,0.0,0.0,0,0,0.0,False,True
+IGI-CARTA-X-CUCINA-ROLLI,carta x cucina rolli,Igiene / Pulizia,Deposito igiene,pz,,0.0,0.0,0,0,0.0,False,True
+IGI-CARTA-TRANSPARENTE-ROLLI,carta transparente rolli,Igiene / Pulizia,Deposito igiene,pz,,0.0,0.0,0,0,0.0,False,True
+IGI-ALUMINIO-ROLLI,aluminio rolli,Igiene / Pulizia,Deposito igiene,pz,,0.0,0.0,0,0,0.0,False,True
+IGI-BUSTE-X-SPAZZATURA-120-LT-ROLLI,buste x spazzatura 120 lt rolli,Igiene / Pulizia,Deposito igiene,pz,,0.0,0.0,0,0,0.0,False,True
+IGI-DETERSIVO-POLVERE-X-LAVATRICE,detersivo polvere x lavatrice,Igiene / Pulizia,Deposito igiene,pz,,0.0,0.0,0,0,0.0,False,True
+IGI-DETERSIVO-LAVASTOVIGLIE-12-KG-PRO-120,detersivo lavastoviglie 12 kg pro 120,Igiene / Pulizia,Deposito igiene,pz,,0.0,0.0,0,0,0.0,False,True
+IGI-BRILLANTANTE-LAVASTOVIGLIE-10-LT-PRO123,brillantante lavastoviglie 10 lt pro123,Igiene / Pulizia,Deposito igiene,pz,,0.0,0.0,0,0,0.0,False,True
+IGI-DETERSIVO-LAVABICCHIERI-6-LT-PRO-122,detersivo lavabicchieri 6 lt pro 122,Igiene / Pulizia,Deposito igiene,pz,,0.0,0.0,0,0,0.0,False,True
+IGI-DETERSIVO-X-VETRI-10-LT,detersivo x vetri 10 lt,Igiene / Pulizia,Deposito igiene,pz,,0.0,0.0,0,0,0.0,False,True
+IGI-DETERSIVO-X-VETRI-750-ML-BT,detersivo x vetri 750 ml bt,Igiene / Pulizia,Deposito igiene,pz,,0.0,0.0,0,0,0.0,False,True
+IGI-SAPONE-X-MANI-X-WC-5-LT-PRO-93,sapone x mani x wc 5 lt pro 93,Igiene / Pulizia,Deposito igiene,pz,,0.0,0.0,0,0,0.0,False,True
+IGI-PRODOTTO-X-FORNO-1-LT-PRO-132,prodotto x forno 1 lt pro 132,Igiene / Pulizia,Deposito igiene,pz,,0.0,0.0,0,0,0.0,False,True
+IGI-PRODOTTO-X-FORNO-5-LT-PRO-132,prodotto x forno 5 lt pro 132,Igiene / Pulizia,Deposito igiene,pz,,0.0,0.0,0,0,0.0,False,True
+IGI-SGRASSATORE-LERAPUR-750-ML-BT,sgrassatore lerapur 750 ml bt,Igiene / Pulizia,Deposito igiene,pz,,0.0,0.0,0,0,0.0,False,True
+IGI-SGRASSATORE-LERAPUR-10-LT,sgrassatore lerapur 10 lt,Igiene / Pulizia,Deposito igiene,pz,,0.0,0.0,0,0,0.0,False,True
+IGI-SAPONE-X-PIATTI-1-LT-LERAPUR,sapone x piatti 1 lt lerapur,Igiene / Pulizia,Deposito igiene,pz,,0.0,0.0,0,0,0.0,False,True
+IGI-PRODOTTO-SANITARI-750-ML-LERACID,prodotto sanitari 750 ml leracid,Igiene / Pulizia,Deposito igiene,pz,,0.0,0.0,0,0,0.0,False,True
+IGI-PRODOTTO-SANITARI-10-LT-LERACID,prodotto sanitari 10 lt leracid,Igiene / Pulizia,Deposito igiene,pz,,0.0,0.0,0,0,0.0,False,True
+IGI-PRODOTTO-UNIVERSALE-UNIPLAN-1-LT,prodotto universale uniplan 1 lt,Igiene / Pulizia,Deposito igiene,pz,,0.0,0.0,0,0,0.0,False,True
+IGI-DISINFEZIONE-RAPIDA-750-ML-PRO-139,disinfezione rapida 750 ml pro 139,Igiene / Pulizia,Deposito igiene,pz,,0.0,0.0,0,0,0.0,False,True
+IGI-SAPONE-X-MANI-500-ML,sapone x mani 500 ml,Igiene / Pulizia,Deposito igiene,pz,,0.0,0.0,0,0,0.0,False,True

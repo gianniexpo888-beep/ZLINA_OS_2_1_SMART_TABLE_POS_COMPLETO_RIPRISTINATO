@@ -1,0 +1,8 @@
+ZLINA PHOTO EDITION - GRIGLIA 6x3
+
+Modifiche reali applicate:
+- Griglia prodotti: 6 colonne x 3 righe = 18 pulsanti.
+- Dimensioni prodotto aumentate automaticamente nello spazio esistente.
+- Ricerca prodotti limitata a 18 risultati per pagina.
+- Snack rimossi: Frikadelle + Pommes, Fisch Frikadelle + Pommes, Chicken Wings 18, Chicken Box XXL.
+- Prezzi, categorie, comanda, KDC/ZHC/DRK e logica invariati.

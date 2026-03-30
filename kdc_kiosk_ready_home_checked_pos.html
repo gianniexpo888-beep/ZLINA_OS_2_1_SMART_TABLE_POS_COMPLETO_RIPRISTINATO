@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KDC Marina Official - Cucina</title>
+  <style>
+    :root{
+      --bg:#050819;
+      --glass:#0d1b2f;
+      --panel:#0b1224;
+      --text:#e5e7eb;
+      --muted:#94a3b8;
+      --border:rgba(148,163,184,.38);
+      --ring:rgba(56,189,248,.35);
+      --shadow:0 18px 45px rgba(15,23,42,.75);
+      --radius:16px;
+
+      --new:#CFFF04;
+      --prep:#FF8A00;
+      --ready:#39FF14;
+      --served:#00E5FF;
+
+      --success:#22c55e;
+      --danger:#ef4444;
+      --info:#38bdf8;
+      --warning:#f59e0b;
+    }
+
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--text);background:#020617;overflow:hidden}
+    body::before{
+      content:"";position:fixed;inset:0;z-index:-1;
+      background:
+        radial-gradient(circle at top, rgba(56,189,248,.18), transparent 58%),
+        radial-gradient(circle at 15% 80%, rgba(34,197,94,.18), transparent 55%),
+        radial-gradient(circle at 80% 90%, rgba(129,140,248,.16), transparent 55%);
+    }
+
+    .header{
+      position:sticky;top:0;z-index:30;display:flex;justify-content:space-between;align-items:center;gap:16px;
+      background:rgba(10,17,40,.95);backdrop-filter:blur(18px);border-bottom:1px solid var(--ring);
+      padding:12px 16px;box-shadow:0 8px 30px rgba(15,23,42,.9);
+    }
+    .brand-wrap{display:flex;align-items:center;gap:12px}
+    .brand{
+      font-weight:800;font-size:18px;letter-spacing:.06em;text-transform:uppercase;color:#e2e8f0;
+      padding:8px 16px;border-radius:999px;border:1px solid rgba(148,163,184,.6);
+      background:radial-gradient(circle at top left, rgba(56,189,248,.3), transparent 55%), rgba(15,23,42,.9);
+      box-shadow:0 0 0 1px rgba(15,23,42,.7),0 0 25px rgba(59,130,246,.5);
+    }
+    .subtitle{font-size:12px;color:var(--muted);margin-top:4px}
+    .net-badge{
+      padding:7px 11px;border-radius:999px;font-size:12px;font-weight:800;border:1px solid rgba(245,158,11,.45);
+      background:rgba(245,158,11,.15)
+    }
+    .net-badge.online{background:rgba(34,197,94,.15);border-color:rgba(34,197,94,.45)}
+    .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .btn{
+      border:none;border-radius:999px;padding:9px 14px;font-size:13px;font-weight:800;cursor:pointer;
+      color:#0b1224;background:linear-gradient(135deg,#22c55e,#16a34a);border:1px solid rgba(34,197,94,.9);
+      box-shadow:0 12px 25px rgba(22,163,74,.45)
+    }
+    .btn.alt{color:#fff;background:linear-gradient(135deg,#0ea5e9,#2563eb);border-color:rgba(37,99,235,.9)}
+    .btn.warn{color:#fff;background:linear-gradient(135deg,#f59e0b,#d97706);border-color:rgba(245,158,11,.9)}
+    .btn.danger{color:#fff;background:linear-gradient(135deg,#f97373,#ef4444);border-color:rgba(248,113,113,.9)}
+    .btn.ghost{color:var(--text);background:rgba(15,23,42,.9);border:1px solid var(--border);box-shadow:none}
+
+    .stats{
+      display:grid;grid-template-columns:repeat(5,1fr);gap:12px;padding:12px 16px;background:var(--glass);border-bottom:1px solid var(--border)
+    }
+    .stat{
+      text-align:center;padding:10px;background:var(--panel);border-radius:12px;border:1px solid var(--border)
+    }
+    .stat-value{font-size:24px;font-weight:900;margin-bottom:4px}
+    .s-new{color:var(--new)} .s-prep{color:var(--prep)} .s-ready{color:var(--ready)} .s-served{color:var(--served)} .s-urgent{color:#ff6b6b}
+    .stat-label{font-size:12px;color:var(--muted)}
+
+    .layout{
+      display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;padding:12px;height:calc(100vh - 142px)
+    }
+    .col{
+      display:flex;flex-direction:column;background:var(--glass);border-radius:var(--radius);border:1px solid var(--border);overflow:hidden
+    }
+    .col-header{
+      padding:12px 16px;background:var(--panel);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center
+    }
+    .col-title{font-size:16px;font-weight:800;display:flex;gap:8px;align-items:center}
+    .count{background:var(--success);color:#fff;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:800}
+    .col-body{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:12px}
+
+    .card{
+      background:radial-gradient(circle at top left, rgba(148,163,184,.18), transparent 55%), rgba(15,23,42,.92);
+      border-radius:var(--radius);border:1px solid var(--border);box-shadow:var(--shadow);padding:12px;
+      transition:all .25s ease
+    }
+    .card.new{border-left:4px solid var(--new);box-shadow:0 0 14px rgba(207,255,4,.18), var(--shadow)}
+    .card.preparing{border-left:4px solid var(--prep)}
+    .card.ready{border-left:4px solid var(--ready);box-shadow:0 0 14px rgba(57,255,20,.18), var(--shadow)}
+    .card.urgent{border:2px solid var(--danger);box-shadow:0 0 10px rgba(239,68,68,.45)}
+    .card-header{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:10px}
+    .card-id{font-size:12px;color:var(--muted);margin-bottom:4px}
+    .card-title{font-size:18px;font-weight:900;margin-bottom:4px}
+    .card-time{font-size:12px;color:var(--muted)}
+    .actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+    .mini{
+      background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:6px 10px;cursor:pointer;
+      font-size:11px;color:var(--text);font-weight:700
+    }
+    .mini:hover{background:rgba(34,197,94,.08)}
+    .note{
+      margin:10px 0 12px;padding:10px 14px;border-radius:12px;border:2px solid rgba(239,68,68,.6);
+      background:rgba(239,68,68,.12);color:#fee2e2;font-size:14px;font-weight:900;letter-spacing:.6px;text-transform:uppercase;
+      animation:glow 1.2s infinite alternate
+    }
+    @keyframes glow{
+      0%{box-shadow:0 0 6px rgba(239,68,68,.4),0 0 12px rgba(239,68,68,.3)}
+      100%{box-shadow:0 0 14px rgba(255,0,0,.95),0 0 30px rgba(255,0,0,.85)}
+    }
+    .item{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid rgba(148,163,184,.2);font-size:14px}
+    .item:last-child{border-bottom:none}
+    .qty{font-weight:900;margin-right:6px}
+    .item-notes{font-size:12px;color:var(--muted);padding-left:20px;margin-top:2px}
+    .footer{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid var(--border)}
+    .timer{font-size:12px;color:var(--muted)}
+    .timer.overdue{color:var(--danger);font-weight:900}
+    .source{padding:2px 8px;border-radius:999px;font-size:10px;font-weight:900;text-transform:uppercase;background:#3b82f6;color:#fff}
+    .source.takeaway{background:#8b5cf6}
+    .source.bar{background:#ec4899}
+
+    .empty{padding:20px;text-align:center;color:var(--muted);border:1px dashed var(--border);border-radius:12px}
+
+    .toast-wrap{position:fixed;top:90px;right:20px;z-index:1000;display:flex;flex-direction:column;gap:8px}
+    .toast{
+      max-width:360px;background:var(--glass);border:1px solid var(--border);border-left:4px solid var(--info);
+      border-radius:var(--radius);padding:12px;box-shadow:var(--shadow)
+    }
+    .toast.success{border-left-color:var(--success)}
+    .toast.error{border-left-color:var(--danger)}
+
+    .modal-overlay{
+      position:fixed;inset:0;background:rgba(5,8,25,.95);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;
+      z-index:10000;padding:20px
+    }
+    .modal{
+      background:var(--glass);border-radius:var(--radius);border:1px solid var(--border);box-shadow:var(--shadow);
+      max-width:700px;width:100%;max-height:90vh;overflow-y:auto
+    }
+    .modal-header,.modal-footer{padding:16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:10px}
+    .modal-footer{border-bottom:none;border-top:1px solid var(--border);justify-content:flex-end;flex-wrap:wrap}
+    .modal-body{padding:16px}
+    .modal-lines{display:grid;gap:8px;margin-top:12px}
+    .modal-line{display:flex;justify-content:space-between;gap:12px;padding:10px 12px;border-radius:12px;background:rgba(15,23,42,.65)}
+
+    @media (max-width:1200px){ .layout{grid-template-columns:1fr 1fr} }
+    @media (max-width:768px){
+      .header{flex-direction:column;align-items:stretch}
+      .stats{grid-template-columns:1fr 1fr}
+      .layout{grid-template-columns:1fr;height:calc(100vh - 245px)}
+    }
+  </style>
+
+
+
+
+
+<style id="monitor-stable-home-style">
+#btnBackPOS{
+  position:fixed;
+  top:10px;
+  left:50%;
+  transform:translateX(-50%);
+  width:58px;
+  height:58px;
+  border-radius:16px;
+  background:linear-gradient(145deg,#7dff3a,#39ff14);
+  color:#002600;
+  font-weight:900;
+  font-size:28px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 0 18px rgba(57,255,20,.45),0 10px 24px rgba(0,0,0,.25);
+  z-index:99999;
+  cursor:pointer;
+  user-select:none;
+  border:1px solid rgba(57,255,20,.65);
+}
+#btnBackPOS:hover{filter:brightness(1.04)}
+#btnBackPOS:active{transform:translateX(-50%) scale(.98)}
+</style>
+<script id="monitor-stable-home-script">
+(function(){
+  if (window.__MONITOR_STABILIZED__) return;
+  window.__MONITOR_STABILIZED__ = true;
+
+  function goToPOSHome(){
+    try{
+      if (window.opener && !window.opener.closed){
+        window.opener.focus();
+        window.close();
+        return;
+      }
+    }catch(e){}
+    window.location.href = 'home_launcher_pos.html';
+  }
+
+  document.addEventListener('DOMContentLoaded', function(){
+    if (!document.getElementById('btnBackPOS')){
+      const btn = document.createElement('div');
+      btn.id = 'btnBackPOS';
+      btn.title = 'Torna alla home POS';
+      btn.textContent = '↺';
+      btn.onclick = goToPOSHome;
+      document.body.appendChild(btn);
+    }
+  });
+
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape'){
+      e.preventDefault();
+      e.stopPropagation();
+      goToPOSHome();
+    }
+  }, true);
+})();
+</script>
+
+</head>
+<body>
+  <div class="toast-wrap" id="toasts"></div>
+
+  <header class="header">
+    <div class="brand-wrap">
+      <div>
+        <div class="brand">KDC Marina Official</div>
+        <div class="subtitle">Portale cucina standalone tra cassa e cucina • versione A solo cucina</div>
+      </div>
+      <div class="net-badge" id="netBadge">OFFLINE</div>
+    </div>
+    <div class="toolbar">
+      <button class="btn alt" id="btnServer">🌐 Server</button>
+      <button class="btn" id="btnRefresh">🔄 Aggiorna</button>
+      <button class="btn ghost" id="btnSound">🔇 Suono OFF</button>
+      <button class="btn warn" id="btnAcceptAll">Accetta tutti</button>
+      <button class="btn danger" id="btnClearReady">Pulisci pronti</button>
+      </div>
+  </header>
+
+  <section class="stats">
+    <div class="stat"><div class="stat-value s-new" id="statNew">0</div><div class="stat-label">Nuovi</div></div>
+    <div class="stat"><div class="stat-value s-prep" id="statPreparing">0</div><div class="stat-label">In preparazione</div></div>
+    <div class="stat"><div class="stat-value s-ready" id="statReady">0</div><div class="stat-label">Pronti</div></div>
+    <div class="stat"><div class="stat-value s-served" id="statServed">0</div><div class="stat-label">Serviti</div></div>
+    <div class="stat"><div class="stat-value s-urgent" id="statUrgent">0</div><div class="stat-label">Urgenti</div></div>
+  </section>
+
+  <main class="layout">
+    <section class="col">
+      <div class="col-header">
+        <div class="col-title">🆕 Nuovi <span class="count" id="countNew">0</span></div>
+      </div>
+      <div class="col-body" id="colNew"></div>
+    </section>
+
+    <section class="col">
+      <div class="col-header">
+        <div class="col-title">👨‍🍳 In preparazione <span class="count" id="countPreparing">0</span></div>
+      </div>
+      <div class="col-body" id="colPreparing"></div>
+    </section>
+
+    <section class="col">
+      <div class="col-header">
+        <div class="col-title">✅ Pronti <span class="count" id="countReady">0</span></div>
+      </div>
+      <div class="col-body" id="colReady"></div>
+    </section>
+  </main>
+
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <div class="modal-header">
+        <div id="modalTitle" style="font-size:20px;font-weight:900">Ordine</div>
+        <button class="btn ghost" id="modalClose">Chiudi</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer" id="modalFooter"></div>
+    </div>
+  </div>
+
+  
+  <script>
+    const CFG = {
+      keyServerUrl: 'kdc_server_url',
+      defaultServerUrl: 'http://192.168.1.50:3000',
+      fallbackLocalStorageKey: 'zlina_kds',
+      station: 'kitchen',
+      deviceName: 'KDC-MARINA-CUCINA-1'
+    };
+
+    const state = {
+      orders: [],
+      soundEnabled: false,
+      online: false,
+      timer: null,
+      socket: null
+    };
+
+    const $ = s => document.querySelector(s);
+
+    function serverUrl(){ return localStorage.getItem(CFG.keyServerUrl) || CFG.defaultServerUrl; }
+    function setServerUrl(v){ localStorage.setItem(CFG.keyServerUrl, v); }
+    function safeParse(v, fb){ try { return JSON.parse(v); } catch(e){ return fb; } }
+
+    function normalizeStatus(status){
+      const s = String(status || '').trim().toLowerCase();
+      if (['new', 'nuovo', 'nuova'].includes(s)) return 'new';
+      if (['preparing', 'in preparazione', 'preparazione'].includes(s)) return 'preparing';
+      if (['ready', 'pronto', 'pronta'].includes(s)) return 'ready';
+      if (['served', 'done', 'servito', 'servita', 'completato'].includes(s)) return 'served';
+      return 'new';
+    }
+
+    function normalizeOrder(order){
+      return {
+        ...order,
+        status: normalizeStatus(order?.status),
+        lines: Array.isArray(order?.lines) ? order.lines : [],
+        note: order?.note || order?.notes || '',
+        urgent: !!order?.urgent
+      };
+    }
+
+    function mergeIntoLocalStorageKitchen(updatedOrder){
+      const key = CFG.fallbackLocalStorageKey;
+      const all = safeParse(localStorage.getItem(key) || '[]', []);
+      const idx = all.findIndex(o => String(o.id) === String(updatedOrder.id));
+      const normalized = normalizeOrder(updatedOrder);
+      if (idx === -1) all.push(normalized);
+      else all[idx] = { ...all[idx], ...normalized };
+      localStorage.setItem(key, JSON.stringify(all));
+      try{ window.dispatchEvent(new Event('storage')); }catch(e){}
+    }
+
+    function removeFromLocalStorageKitchen(orderId){
+      const key = CFG.fallbackLocalStorageKey;
+      let all = safeParse(localStorage.getItem(key) || '[]', []);
+      all = all.filter(o => String(o.id) !== String(orderId));
+      localStorage.setItem(key, JSON.stringify(all));
+      try{ window.dispatchEvent(new Event('storage')); }catch(e){}
+    }
+
+    function showToast(msg, type='info', duration=2600){
+      const d = document.createElement('div');
+      d.className = 'toast ' + type;
+      d.textContent = msg;
+      $('#toasts').appendChild(d);
+      setTimeout(()=> d.remove(), duration);
+    }
+
+    function setNetBadge(online){
+      const el = $('#netBadge');
+      state.online = !!online;
+      el.textContent = online ? 'ONLINE' : 'OFFLINE';
+      el.classList.toggle('online', !!online);
+    }
+
+    function formatPrice(n){
+      return "€ " + Number(n || 0).toFixed(2).replace('.', ',');
+    }
+
+    function timeDiff(ts){
+      const now = Date.now();
+      const order = new Date(ts || now).getTime();
+      const mins = Math.max(0, Math.floor((now - order)/60000));
+      const hrs = Math.floor(mins/60);
+      return { mins, text: hrs > 0 ? `${hrs}h ${mins%60}m` : `${mins}m` };
+    }
+
+    function orderSource(order){
+      if(order.type === 'takeaway') return {cls:'takeaway', txt:'Takeaway'};
+      if(order.station === 'bar') return {cls:'bar', txt:'Bar'};
+      return {cls:'', txt:'Cucina'};
+    }
+
+    function isKitchenOrder(order){
+      if(!order) return false;
+      if(order.station) return order.station === 'kitchen';
+      return true;
+    }
+
+    async function fetchJSON(path, options={}){
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 900);
+      try{
+        const res = await fetch(serverUrl() + path, {
+          headers:{'Content-Type':'application/json'},
+          signal: controller.signal,
+          ...options
+        });
+        if(!res.ok) throw new Error('HTTP ' + res.status);
+        return await res.json();
+      } finally {
+        clearTimeout(timeout);
+      }
+    }
+
+    function loadOrdersFromLocal(){
+      // v14.2: legge sia lo storage storico zlina_kds sia il canale diretto KDC.
+      const a = safeParse(localStorage.getItem(CFG.fallbackLocalStorageKey) || '[]', []);
+      const b = safeParse(localStorage.getItem('kdc_orders_v142') || '[]', []);
+      const map = new Map();
+      [...(Array.isArray(a)?a:[]), ...(Array.isArray(b)?b:[])].forEach(o => {
+        if(!o) return;
+        map.set(String(o.id || (o.table+'-'+o.createdAt)), o);
+      });
+      state.orders = Array.from(map.values()).filter(isKitchenOrder).map(normalizeOrder);
+      setNetBadge(false);
+      render();
+    }
+
+    async function loadOrders(preferLocal=false){
+      // Se stai lavorando da file://, NON aspettare il server: leggi subito localStorage.
+      // Questo elimina il ritardo tipico da timeout fetch (15-20 secondi).
+      if(preferLocal || location.protocol === 'file:'){
+        loadOrdersFromLocal();
+        return;
+      }
+      try{
+        const data = await fetchJSON('/api/kds/orders?station=' + encodeURIComponent(CFG.station));
+        const list = Array.isArray(data.orders) ? data.orders : [];
+        state.orders = list.filter(isKitchenOrder).map(normalizeOrder);
+        setNetBadge(true);
+        render();
+      }catch(e){
+        loadOrdersFromLocal();
+      }
+    }
+
+    async function patchOrder(orderId, patch){
+      const idx = state.orders.findIndex(o => String(o.id) === String(orderId));
+      if (idx === -1) return false;
+
+      const localPatched = {
+        ...state.orders[idx],
+        ...patch,
+        status: normalizeStatus(patch.status ?? state.orders[idx].status),
+        updatedAt: new Date().toISOString()
+      };
+
+      state.orders[idx] = localPatched;
+      mergeIntoLocalStorageKitchen(localPatched);
+      render();
+
+      try{
+        await fetchJSON('/api/kds/orders/' + encodeURIComponent(orderId), {
+          method:'PATCH',
+          body: JSON.stringify({
+            ...patch,
+            status: normalizeStatus(patch.status ?? state.orders[idx].status),
+            updatedAt: localPatched.updatedAt,
+            device: CFG.deviceName,
+            station: CFG.station
+          })
+        });
+        setNetBadge(true);
+        return true;
+      }catch(e){
+        setNetBadge(false);
+        return true;
+      }
+    }
+
+    async function deleteOrder(orderId){
+      state.orders = state.orders.filter(o => String(o.id) !== String(orderId));
+      removeFromLocalStorageKitchen(orderId);
+      render();
+
+      try{
+        await fetchJSON('/api/kds/orders/' + encodeURIComponent(orderId), {method:'DELETE'});
+        setNetBadge(true);
+        return true;
+      }catch(e){
+        setNetBadge(false);
+        return true;
+      }
+    }
+
+    function actionNext(status){
+      const s = normalizeStatus(status);
+      if(s === 'new') return 'preparing';
+      if(s === 'preparing') return 'ready';
+      if(s === 'ready') return 'served';
+      return 'served';
+    }
+
+    function actionLabel(status){
+      const s = normalizeStatus(status);
+      if(s === 'new') return 'Inizia';
+      if(s === 'preparing') return 'Pronto';
+      if(s === 'ready') return 'Servito';
+      return 'Servito';
+    }
+
+    function statusLabel(status){
+      const s = normalizeStatus(status);
+      if(s === 'new') return 'Nuovo';
+      if(s === 'preparing') return 'In preparazione';
+      if(s === 'ready') return 'Pronto';
+      return 'Servito';
+    }
+
+    function cardHTML(order){
+      const t = timeDiff(order.createdAt);
+      const overdue = t.mins > 30 && normalizeStatus(order.status) !== 'ready';
+      const src = orderSource(order);
+      const lines = Array.isArray(order.lines) ? order.lines : [];
+      return `
+        <div class="card ${normalizeStatus(order.status)} ${order.urgent ? 'urgent' : ''}" data-id="${order.id}">
+          <div class="card-header">
+            <div>
+              <div class="card-id">${order.id || ''}</div>
+              <div class="card-title">${order.label || order.table || 'Ordine'}</div>
+              <div class="card-time">${new Date(order.createdAt || Date.now()).toLocaleTimeString()} • ${statusLabel(order.status)}</div>
+            </div>
+            <div class="actions">
+              <button class="mini btn-urgent">${order.urgent ? '🚫' : '⚠️'}</button>
+              <button class="mini btn-detail">📋</button>
+              <button class="mini btn-next">${actionLabel(order.status)}</button>
+            </div>
+          </div>
+          ${order.note ? `<div class="note">⚠️ ${order.note}</div>` : ''}
+          <div>
+            ${lines.map(line => `
+              <div class="item">
+                <div><span class="qty">${Number(line.qty||1)}x</span>${line.name || '-'}</div>
+                <div>${formatPrice((line.price||0) * (line.qty||1))}</div>
+              </div>
+              ${line.notes ? `<div class="item-notes">Note: ${line.notes}</div>` : ''}
+            `).join('')}
+          </div>
+          <div class="footer">
+            <div class="timer ${overdue ? 'overdue' : ''}">${t.text}</div>
+            <div class="source ${src.cls}">${src.txt}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderColumn(el, orders, emptyText){
+      if(!orders.length){
+        el.innerHTML = `<div class="empty">${emptyText}</div>`;
+        return;
+      }
+      el.innerHTML = orders.map(cardHTML).join('');
+    }
+
+    function attachCardEvents(){
+      document.querySelectorAll('.card').forEach(card => {
+        const id = card.dataset.id;
+        const order = state.orders.find(o => String(o.id) === String(id));
+        if(!order) return;
+
+        card.querySelector('.btn-detail').onclick = () => openModal(order);
+        card.querySelector('.btn-urgent').onclick = async (e) => {
+          e.stopPropagation();
+          const urgent = !order.urgent;
+          await patchOrder(id, {urgent});
+          showToast(urgent ? `⚠️ ${id} segnato urgente` : `ℹ️ ${id} urgenza rimossa`, urgent ? 'error' : 'info');
+        };
+        card.querySelector('.btn-next').onclick = async (e) => {
+          e.stopPropagation();
+          const next = actionNext(order.status || 'new');
+          await patchOrder(id, {status: next});
+          showToast(`🔄 ${id} → ${statusLabel(next)}`, 'success');
+        };
+      });
+    }
+
+    function renderStats(newOrders, preparing, ready, served){
+      $('#statNew').textContent = newOrders.length;
+      $('#statPreparing').textContent = preparing.length;
+      $('#statReady').textContent = ready.length;
+      $('#statServed').textContent = served.length;
+      $('#statUrgent').textContent = state.orders.filter(o => o.urgent).length;
+
+      $('#countNew').textContent = newOrders.length;
+      $('#countPreparing').textContent = preparing.length;
+      $('#countReady').textContent = ready.length;
+      document.title = `(${newOrders.length + preparing.length}) KDC Marina Official`;
+    }
+
+    function render(){
+      const newOrders = state.orders.filter(o => normalizeStatus(o.status) === 'new');
+      const preparing = state.orders.filter(o => normalizeStatus(o.status) === 'preparing');
+      const ready = state.orders.filter(o => normalizeStatus(o.status) === 'ready');
+      const served = state.orders.filter(o => normalizeStatus(o.status) === 'served');
+
+      renderColumn($('#colNew'), newOrders, 'Nessun nuovo ordine');
+      renderColumn($('#colPreparing'), preparing, 'Nessun ordine in preparazione');
+      renderColumn($('#colReady'), ready, 'Nessun ordine pronto');
+      renderStats(newOrders, preparing, ready, served);
+      attachCardEvents();
+    }
+
+    function openModal(order){
+      $('#modalTitle').textContent = order.label || order.table || 'Ordine';
+      const lines = Array.isArray(order.lines) ? order.lines : [];
+      $('#modalBody').innerHTML = `
+        <div style="display:grid;gap:8px">
+          <div><strong>Stato:</strong> ${statusLabel(order.status)}</div>
+          <div><strong>Creato:</strong> ${new Date(order.createdAt || Date.now()).toLocaleString()}</div>
+          <div><strong>Origine:</strong> ${orderSource(order).txt}</div>
+          ${order.note ? `<div><strong>Nota:</strong> ${order.note}</div>` : ''}
+          <div class="modal-lines">
+            ${lines.map(l => `<div class="modal-line"><div>${Number(l.qty||1)}x ${l.name || '-'}</div><div>${formatPrice((l.price||0)*(l.qty||1))}</div></div>`).join('')}
+          </div>
+        </div>
+      `;
+      $('#modalFooter').innerHTML = `
+        <button class="btn warn" id="mPrep">In preparazione</button>
+        <button class="btn" id="mReady">Pronto</button>
+        <button class="btn alt" id="mServed">Servito</button>
+        <button class="btn danger" id="mDelete">Elimina</button>
+      `;
+      $('#mPrep').onclick = async () => { await patchOrder(order.id, {status:'preparing'}); closeModal(); };
+      $('#mReady').onclick = async () => { await patchOrder(order.id, {status:'ready'}); closeModal(); };
+      $('#mServed').onclick = async () => { await patchOrder(order.id, {status:'served'}); closeModal(); };
+      $('#mDelete').onclick = async () => { await deleteOrder(order.id); closeModal(); };
+      $('#modalOverlay').style.display = 'flex';
+    }
+
+    function closeModal(){ $('#modalOverlay').style.display = 'none'; }
+
+    function initAudioToggle(){
+      $('#btnSound').onclick = () => {
+        state.soundEnabled = !state.soundEnabled;
+        $('#btnSound').textContent = state.soundEnabled ? '🔊 Suono ON' : '🔇 Suono OFF';
+        showToast(state.soundEnabled ? 'Suono attivato' : 'Suono disattivato');
+      };
+    }
+
+    function initControls(){
+      const homeBtn = document.getElementById('btnHome');
+      if(homeBtn) homeBtn.onclick = () => { window.location.replace('zlina_ready_centrale_pos.html'); };
+      $('#btnRefresh').onclick = () => loadOrders();
+      $('#btnServer').onclick = async () => {
+        const current = serverUrl();
+        const next = prompt('Indirizzo server KDS/POS (es. http://192.168.1.50:3000)', current);
+        if(!next) return;
+        setServerUrl(next.trim());
+        showToast('✅ Server salvato: ' + next, 'success');
+        await loadOrders();
+      };
+      $('#btnAcceptAll').onclick = async () => {
+        const ids = state.orders.filter(o => normalizeStatus(o.status) === 'new').map(o => o.id);
+        if(!ids.length){ showToast('Nessun nuovo ordine'); return; }
+        for(const id of ids){ await patchOrder(id, {status:'preparing'}); }
+        showToast(`👨‍🍳 ${ids.length} ordini accettati`, 'success');
+      };
+      $('#btnClearReady').onclick = async () => {
+        const ids = state.orders.filter(o => normalizeStatus(o.status) === 'ready').map(o => o.id);
+        if(!ids.length){ showToast('Nessun ordine pronto'); return; }
+        for(const id of ids){ await deleteOrder(id); }
+        showToast(`🗑️ ${ids.length} ordini pronti rimossi`, 'success');
+      };
+      $('#modalClose').onclick = closeModal;
+      $('#modalOverlay').onclick = (e) => { if(e.target.id === 'modalOverlay') closeModal(); };
+      window.addEventListener('storage', (e) => { if(!e.key || e.key === CFG.fallbackLocalStorageKey || e.key === 'kdc_orders_v142' || e.key === 'zlina_kds_signal') loadOrders(true); });
+    }
+
+    
+    function setupLocalRealtime(){
+      // Realtime locale: copiato dalla logica Zlina, ma reso più forte.
+      // Funziona anche senza server e senza WebSocket.
+      try{
+        const bc = new BroadcastChannel('zlina_kds_sync');
+        bc.onmessage = () => loadOrders(true);
+        state.broadcastChannel = bc;
+      }catch(e){}
+      window.addEventListener('message', (e) => {
+        if(e.data && (e.data.type === 'KDS_UPDATE' || e.data.type === 'zlina:kds-update')) loadOrders(true);
+      });
+      window.addEventListener('focus', () => loadOrders(true));
+    }
+
+    function setupRealtime(){
+      if(location.protocol === 'file:') return;
+      const s = document.createElement('script');
+      s.src = serverUrl() + '/socket.io/socket.io.js';
+      s.onload = () => {
+        try{
+          if(typeof io !== 'function') return;
+          state.socket = io(serverUrl(), {transports:['websocket','polling']});
+          state.socket.on('connect', () => setNetBadge(true));
+          state.socket.on('disconnect', () => setNetBadge(false));
+          state.socket.on('kds:update', () => loadOrders());
+        }catch(e){}
+      };
+      document.head.appendChild(s);
+    }
+
+    function startPolling(){
+      state.timer = setInterval(() => loadOrders(location.protocol === 'file:'), 250);
+    }
+
+    async function init(){
+      initControls();
+      initAudioToggle();
+      setupLocalRealtime();
+      setupRealtime();
+      await loadOrders();
+      startPolling();
+      showToast('🚀 KDC Marina Official avviato', 'success');
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+
+
+<script id="marina-nav-sync">
+(function(){
+  try {
+    localStorage.setItem('marina_last_home', 'marina_home_pos_finale.html');
+    localStorage.setItem('marina_last_zmc', 'marina_zmc_finale.html');
+    localStorage.setItem('marina_last_kdc', 'marina_kdc_finale.html');
+  } catch(e) {}
+})();
+</script>
+
+<script id="home-audit-kdc">
+(function(){
+  document.addEventListener('DOMContentLoaded', function(){
+    const homeNodes = Array.from(document.querySelectorAll('button, a, .btn')).filter(el => ((el.textContent || '').trim().toUpperCase() === 'HOME'));
+    if (homeNodes.length > 1) {
+      homeNodes.slice(1).forEach(el => el.remove());
+    }
+    const greenHome = homeNodes[0] || null;
+    if (greenHome) {
+      greenHome.onclick = function(e){
+        e.preventDefault();
+        e.stopPropagation();
+        window.location.replace('zlina_ready_centrale_pos.html');
+      };
+      if (greenHome.tagName === 'A') greenHome.setAttribute('href', 'zlina_ready_centrale_pos.html');
+    }
+  });
+})();
+</script>
+
+
+<script id="kiosk-esc-home">
+document.addEventListener('keydown', function(e){
+  if (e.key === 'F5') e.preventDefault();
+  if (e.ctrlKey && (e.key === 'r' || e.key === 'R')) e.preventDefault();
+  if (e.key === 'Escape') window.location.href = 'home_launcher_pos.html';
+}, true);
+</script>
+
+<script id="monitor-realtime-fast-bus">
+(function(){
+  if(window.__MONITOR_REALTIME_FAST_BUS__) return;
+  window.__MONITOR_REALTIME_FAST_BUS__ = true;
+
+  var lastKick = 0;
+  function callIf(name){
+    try{ if(typeof window[name] === 'function') window[name](); }catch(e){}
+  }
+  function refreshNow(){
+    var now = Date.now();
+    if(now - lastKick < 80) return;
+    lastKick = now;
+    requestAnimationFrame(function(){
+      [
+        'loadOrders','loadComande','loadTickets','loadFromStorage','readOrders',
+        'syncOrders','updateOrders','renderOrders','render','renderAll','refresh','aggiorna'
+      ].forEach(callIf);
+    });
+  }
+
+  window.addEventListener('storage', function(e){
+    if(!e || !e.key) return;
+    var k = String(e.key).toLowerCase();
+    if(k.includes('zlina') || k.includes('kdc') || k.includes('order') || k.includes('comanda') || k.includes('marina') || k.includes('recent')){
+      refreshNow();
+    }
+  });
+
+  try{
+    var bc = new BroadcastChannel('zlina-pos-realtime');
+    bc.onmessage = refreshNow;
+    window.__zlinaRealtimeBC = bc;
+  }catch(e){}
+
+  setInterval(refreshNow, 300);
+  document.addEventListener('visibilitychange', refreshNow);
+  window.addEventListener('focus', refreshNow);
+  setTimeout(refreshNow, 120);
+})();
+</script>
+
+
+
+<script id="kdc-v150-sync-both-keys-fix">
+(function(){
+  if(window.__KDC_V150_SYNC_BOTH_KEYS_FIX__) return;
+  window.__KDC_V150_SYNC_BOTH_KEYS_FIX__ = true;
+  const KEYS=['zlina_kds','kdc_orders_v142'];
+  function parse(k){try{const v=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(v)?v:[];}catch(e){return [];}}
+  function save(k,v){localStorage.setItem(k,JSON.stringify(v||[]));}
+  function normStatus(s){s=String(s||'new').toLowerCase(); if(['preparing','in preparazione','preparazione'].includes(s))return'preparing'; if(['ready','pronto','pronta'].includes(s))return'ready'; if(['served','done','servito','completato'].includes(s))return'served'; return'new';}
+  function normalize(o){return {...o,status:normStatus(o&&o.status),updatedAt:(o&&o.updatedAt)||new Date().toISOString(),lines:Array.isArray(o&&o.lines)?o.lines:[]};}
+  function upsertBoth(order){
+    const o=normalize(order);
+    KEYS.forEach(k=>{const a=parse(k); const i=a.findIndex(x=>String(x&&x.id)===String(o.id)); if(i>=0)a[i]={...a[i],...o}; else a.push(o); save(k,a);});
+    try{localStorage.setItem('zlina_kds_signal',JSON.stringify({type:'KDS_STATUS',source:'KDC_V15',ts:Date.now(),orderId:o.id,status:o.status,table:o.table}));}catch(e){}
+    try{window.dispatchEvent(new Event('storage'));}catch(e){}
+    try{const bc=new BroadcastChannel('zlina_kds_sync');bc.postMessage({type:'KDS_STATUS',source:'KDC_V15',orderId:o.id,status:o.status,table:o.table});setTimeout(()=>bc.close(),200);}catch(e){}
+  }
+  function removeBoth(orderId){
+    KEYS.forEach(k=>save(k,parse(k).filter(o=>String(o&&o.id)!==String(orderId))));
+    try{localStorage.setItem('zlina_kds_signal',JSON.stringify({type:'KDS_DELETE',source:'KDC_V15',ts:Date.now(),orderId}));}catch(e){}
+    try{window.dispatchEvent(new Event('storage'));}catch(e){}
+  }
+  function latest(a,b){const ta=Date.parse((a&&a.updatedAt)||(a&&a.createdAt)||0)||0; const tb=Date.parse((b&&b.updatedAt)||(b&&b.createdAt)||0)||0; return tb>=ta?b:a;}
+  window.kdcV150LoadMerged=function(){
+    const m=new Map();
+    KEYS.forEach(k=>parse(k).forEach(o=>{if(!o)return; const id=String(o.id||(o.table+'-'+o.createdAt)); m.set(id,m.has(id)?latest(m.get(id),o):o);}));
+    return Array.from(m.values()).map(normalize).filter(o=>!o.station || o.station==='kitchen');
+  };
+  // Patch funzioni già definite dal monitor: status e cancellazioni devono aggiornare entrambi gli storage.
+  const install=function(){
+    if(typeof window.patchOrder==='function' && !window.patchOrder.__v150){
+      const old=window.patchOrder;
+      window.patchOrder=async function(orderId,patch){
+        const list=(window.state&&Array.isArray(state.orders))?state.orders:window.kdcV150LoadMerged();
+        const cur=list.find(o=>String(o.id)===String(orderId));
+        if(cur) upsertBoth({...cur,...patch,status:normStatus((patch||{}).status??cur.status),updatedAt:new Date().toISOString()});
+        return old.apply(this,arguments);
+      };
+      window.patchOrder.__v150=true;
+    }
+    if(typeof window.deleteOrder==='function' && !window.deleteOrder.__v150){
+      const old=window.deleteOrder;
+      window.deleteOrder=async function(orderId){ removeBoth(orderId); return old.apply(this,arguments); };
+      window.deleteOrder.__v150=true;
+    }
+  };
+  setTimeout(install,0); setTimeout(install,500);
+  window.addEventListener('DOMContentLoaded',install);
+})();
+</script>
+
+</body>
+</html>

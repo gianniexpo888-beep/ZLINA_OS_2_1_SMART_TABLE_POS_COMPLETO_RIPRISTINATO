@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600" viewBox="0 0 900 600">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#166534"/><stop offset="1" stop-color="#07101d"/></linearGradient></defs>
+<rect width="900" height="600" rx="36" fill="url(#g)"/>
+<circle cx="450" cy="235" r="120" fill="none" stroke="#8af28e" stroke-width="14"/>
+<path d="M390 235h120M450 175v120" stroke="#8af28e" stroke-width="14" stroke-linecap="round"/>
+<text x="450" y="430" fill="#fff" font-size="42" font-weight="700" text-anchor="middle" font-family="Arial">Fischfrikadellenbrötchen</text>
+<text x="450" y="490" fill="#c4d1e4" font-size="25" text-anchor="middle" font-family="Arial">FOTO DA SOSTITUIRE</text>
+</svg>

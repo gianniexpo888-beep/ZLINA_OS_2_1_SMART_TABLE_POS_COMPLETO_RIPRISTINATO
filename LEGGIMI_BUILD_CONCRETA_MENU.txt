@@ -1,0 +1,27 @@
+ZLINA OS 2.1 — BUILD CONCRETA MENU
+
+Questa build modifica realmente il POS visibile.
+
+CATEGORIE:
+Riga 1: GETRÄNKE | KUCHEN | DRINK MIT ALKOHOL
+Riga 2: SPEISEN | SNACK | BACKKARTOFFEL
+Riga 3: FISCHBRÖTCHEN | BURGER | COMBO
+Riga 4: BACKWAREN | BERICHT | EIS
+
+MODIFICHE:
+- Viennetta rimossa come categoria autonoma e inserita in EIS.
+- Pommes/Kringel rinominata SNACK e riempita con i nuovi articoli.
+- Il doppione dopo Burger è ora COMBO.
+- BURGER, COMBO, Kids, EIS, Alkohol e Speisen aggiornati.
+- Popup salse mantenuto per tutte le nuove Pommes e Kringel.
+- ZHC, Magazzino, KDC, Sala e Hub Charge non modificati.
+- Immagine visibile su tutte le categorie e tutti i prodotti.
+- Quattro piatti SPEISEN usano già le foto reali fornite.
+- Gli altri articoli usano segnaposto visivi sostituibili dal Magazzino/Admin.
+
+IMPORTANTE:
+I prezzi non comunicati non sono stati inventati e risultano temporaneamente 0,00 €.
+Vanno definiti prima dell'uso commerciale.
+
+AVVIO:
+START_ZLINA_MENU_ENGINE.bat

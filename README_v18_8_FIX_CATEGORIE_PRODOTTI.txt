@@ -1,0 +1,1 @@
+v18.8: ripristinato render categorie/prodotti. La causa era lo script Top Seller inserito dentro la stringa di stampa Bericht, che rompeva il JavaScript principale. Top Seller 100% prodotti resta attivo come script separato.
