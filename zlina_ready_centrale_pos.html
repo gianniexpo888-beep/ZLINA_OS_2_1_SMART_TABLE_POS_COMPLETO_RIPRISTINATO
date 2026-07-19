@@ -8492,6 +8492,7 @@ setInterval(renderTopSeller,1200);
   opacity:.96;
 }
 #marinaDeliveryDoor:hover{filter:brightness(1.08);right:132px;opacity:1;}
+#marinaDeliveryDoor>img,.time.deliverySendBtn>img{display:block;width:100%;height:100%;object-fit:cover;object-position:center;border-radius:50%;pointer-events:none;user-select:none}
 #marinaDeliveryOverlay{
   position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;
   background:rgba(2,6,23,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
@@ -8594,7 +8595,7 @@ body:has(#salaRistoranteOverlay.open) #marinaDeliveryDoor{
   }
   function ensureDom(){
     if(!document.getElementById('marinaDeliveryDoor')){
-      const door=document.createElement('div'); door.id='marinaDeliveryDoor'; door.title='Delivery interno'; door.textContent=''; door.onclick=open; document.body.appendChild(door);
+      const door=document.createElement('div'); door.id='marinaDeliveryDoor'; door.title='Delivery interno'; door.dataset.testid='pos-bike-delivery-icon'; door.innerHTML='<img src="bike_link_logo_round.png" alt="" draggable="false">'; door.onclick=open; document.body.appendChild(door);
     }
     if(!document.getElementById('marinaDeliveryOverlay')){
       const ov=document.createElement('div'); ov.id='marinaDeliveryOverlay'; ov.innerHTML=`
@@ -9381,7 +9382,7 @@ body:has(#salaRistoranteOverlay.open) #marinaDeliveryDoor{
     try{ if(window.MarinaDelivery && typeof window.MarinaDelivery.render==='function') window.MarinaDelivery.render(); }catch(e){}
     try{ openReceiptPreview(receipt); }catch(e){ alert(label+' inviato a KDC. Ricevuta preparata.'); }
   }
-  function bind(){const b=document.getElementById('timeBox'); if(b){b.classList.add('deliverySendBtn'); b.textContent=''; b.title='Invia comanda come DELIVERY interno'; b.onclick=sendDeliveryInternal;}}
+  function bind(){const b=document.getElementById('timeBox'); if(b){b.classList.add('deliverySendBtn'); if(!b.querySelector('img'))b.innerHTML='<img src="bike_link_logo_round.png" alt="" draggable="false">'; b.title='Invia comanda come DELIVERY interno'; b.onclick=sendDeliveryInternal;}}
   document.addEventListener('DOMContentLoaded',bind);
   setTimeout(bind,300); setTimeout(bind,1200);
   window.MarinaSendDeliveryInternalV195=sendDeliveryInternal;
