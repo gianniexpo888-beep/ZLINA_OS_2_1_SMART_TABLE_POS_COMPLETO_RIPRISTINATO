@@ -1,5 +1,10 @@
 # ZLINA OS – Product Requirements and Handoff
 
+## 2026-07-19 — POS Missing Price Completion
+- Populated all 37 previously zero/missing entries in the POS selling-price map with realistic category-based demo values.
+- Preserved every existing non-zero price, product name, category, layout, and interface element exactly.
+- Zero-valued local menu overrides can no longer erase an existing valid selling price.
+
 ## 2026-07-19 — Bike Delivery Icon Restoration
 - Restored the original `bike_link_logo_round.png` artwork as explicit image elements inside both existing circular delivery controls: the order-panel Bike Delivery shortcut and the bottom-right Kitchen Delivery action.
 - Existing positions, dimensions, click behavior, CSS backgrounds, and every unrelated interface element remain unchanged.
