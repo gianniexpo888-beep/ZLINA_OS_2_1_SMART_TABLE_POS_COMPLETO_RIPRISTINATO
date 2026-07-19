@@ -143,6 +143,7 @@ function selectTable(id,emit=true){
   document.getElementById("activeId").textContent=t.id;
   document.getElementById("activeMeta").innerHTML=`${t.zone} · ${t.seats} posti<br>Stato: ${labels[live.status]||live.status} · Importo: € ${live.amount.toFixed(2)}`;
   document.getElementById("smartMeta").innerHTML=`Smart ID: <b>${t.smartId}</b><br>QR: ${t.qr}<br>NFC: ${t.nfc}<br>Hub Charge: ${t.hubReady?"READY":"OFF"}`;
+  renderHubChargeForSelected();
   document.querySelectorAll(".table").forEach(el=>el.classList.toggle("active",el.dataset.tableId===id));
   if(emit){
     pushBus("TABLE_SELECTED",{tableId:id});
@@ -184,6 +185,12 @@ function exportData(){
 function renderBus(){ document.getElementById("busLog").innerHTML=loadBus().slice(0,20).map(e=>`<div>${new Date(e.createdAt).toLocaleTimeString()} · ${e.type}</div>`).join(""); }
 let lastRemoteOrders="";
 let hubDashboard={summary:{},activeSessions:[]};
+function renderHubChargeForSelected(){
+  const related=(hubDashboard.activeSessions||[]).filter(x=>String(x.tableNumber||'').toUpperCase()===String(selected).toUpperCase());
+  const statusNames={reserved:'prenotata',charging:'in ricarica',completed:'completata · ritiro'};
+  const text=related.length?related.map(x=>`${x.lockerId} · ${statusNames[x.status]||x.status} · ${x.batteryId}`).join('<br>'):'Nessuna ricarica associata';
+  const el=document.getElementById('hubMeta');if(el)el.innerHTML=`${text}<br><small>${hubDashboard.summary.available||0} locker disponibili · ${hubDashboard.summary.active||0} sessioni attive</small>`;
+}
 async function syncRemoteOrders(){
   if(location.protocol==="file:")return;
   try{
@@ -198,10 +205,7 @@ async function syncHubCharge(){
   try{
     const response=await fetch('/api/hub/dashboard',{cache:'no-store'});if(!response.ok)return;
     hubDashboard=await response.json();
-    const related=(hubDashboard.activeSessions||[]).filter(x=>String(x.tableNumber||'').toUpperCase()===String(selected).toUpperCase());
-    const statusNames={reserved:'prenotata',charging:'in ricarica',completed:'completata · ritiro'};
-    const text=related.length?related.map(x=>`${x.lockerId} · ${statusNames[x.status]||x.status} · ${x.batteryId}`).join('<br>'):'Nessuna ricarica associata';
-    const el=document.getElementById('hubMeta');if(el)el.innerHTML=`${text}<br><small>${hubDashboard.summary.available||0} locker disponibili · ${hubDashboard.summary.active||0} sessioni attive</small>`;
+    renderHubChargeForSelected();
     const wall=document.querySelector('.service-wall .service small');if(wall)wall.textContent=`${hubDashboard.summary.lockerCount||0} BOX · ${hubDashboard.summary.available||0} LIBERI · E-MOBILITY`;
   }catch(e){}
 }
