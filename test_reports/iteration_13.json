@@ -1,0 +1,35 @@
+{
+  "summary": "Completed frontend-only revalidation for Final UI/Data Request #1. Static audit confirms price integrity (all previous non-zero values preserved; only prior zero values populated). Fresh-load and all 11 selling-category navigation checks confirm TURNI does not auto-open. TURNI opens only via explicit Bericht > Turni action and closes via existing close control.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/tests/pos_price_audit.py",
+    "/root/.emergent/automation_output/20260719_223427/console_20260719_223427.log"
+  ],
+  "action_items": [
+    "No functional changes required for this scope.",
+    "Optional: keep TURNI-open path isolated to Bericht controls as currently implemented."
+  ],
+  "critical_code_review_comments": [
+    "zlina_ready_centrale_pos.html remains very large and monolithic (~11k lines), increasing regression risk for UI behaviors like overlays; modularization is still strongly recommended."
+  ],
+  "updated_files": [
+    "/app/test_reports/iteration_13.json"
+  ],
+  "success_rate": {
+    "backend": "N/A",
+    "frontend": "100%"
+  },
+  "seed_data_creation": "None.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Reproduction performed on public URL /zlina_ready_centrale_pos.html. Deterministic script audit output: changed_existing_nonzero_count=0, zero_now_count=0, missing_now_count=0. Browser checks: initial .turniOverlay.show=0; after each of 11 selling-category navigations .turniOverlay.show remained 0; explicit openTurniBericht() set .turniOverlay.show=1; closeTurniBericht() returned it to 0.",
+  "rca of the issue": "Prior TURNI observation is most consistent with intentional test interaction or selector-path mismatch during earlier validation, not auto-open regression. Code scan shows TURNI opener is explicit (Bericht button path via openTurniBericht / onclick in Bericht menu), and fresh runtime navigation did not trigger auto-open."
+}
