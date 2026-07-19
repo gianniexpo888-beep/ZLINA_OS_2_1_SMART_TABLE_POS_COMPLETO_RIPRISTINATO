@@ -3,6 +3,9 @@
   "version": "2.1.0",
   "private": true,
   "scripts": {
-    "start": "python3 -m http.server $PORT --bind $HOST --directory /app"
+    "start": "serve /app -l tcp://$HOST:$PORT --no-clipboard"
+  },
+  "dependencies": {
+    "serve": "^14.2.6"
   }
 }

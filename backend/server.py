@@ -84,7 +84,7 @@ def catalog():
 
 @app.get("/api/table-orders")
 def get_table_orders():
-    rows = list(table_orders.find({}, {"_id": 0}))
+    rows = list(table_orders.find({}, {"_id": 0}).sort("updatedAt", -1).limit(100))
     return {"ok": True, "orders": {row["id"]: row for row in rows}}
 
 
@@ -146,7 +146,7 @@ async def create_table_order(request: Request):
 @app.get("/api/kds/orders")
 def get_kds_orders(station: str = Query(default="")):
     query = {"station": station} if station else {}
-    return {"ok": True, "orders": list(kds_orders.find(query, {"_id": 0}).sort("createdAt", 1))}
+    return {"ok": True, "orders": list(kds_orders.find(query, {"_id": 0}).sort("createdAt", -1).limit(200))}
 
 
 @app.post("/api/kds/orders")
