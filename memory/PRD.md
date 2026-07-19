@@ -1,0 +1,39 @@
+# ZLINA OS – Product Requirements and Handoff
+
+## Original problem statement
+Review and improve the uploaded ZLINA OS restaurant operating system. The priority journey is POS → Sala → Smart Table → Kitchen Display, followed by CEO360 and Hub Charge. Assess the existing synchronization model first, then apply the safest solution. Complete code review, functional testing, bug fixes, and UI improvements.
+
+## Architecture decisions
+- Preserved the existing standalone HTML modules and their localStorage compatibility.
+- Upgraded `zlina_server.py` into a unified, persistent shared core for catalog, table orders, KDS orders, snapshots, and commands.
+- Kept localStorage as an offline/same-browser fallback while adding HTTP synchronization for multiple devices on the same ZLINA server.
+- Reused the canonical embedded POS catalog so Smart Table cannot drift to a separate product database.
+- Retained `ZLINA_OS_2_0_SHELL.html` as the central module launcher and corrected its Hub route.
+
+## Implemented
+- Fixed the POS JavaScript syntax error that prevented a complete script block from loading.
+- Added shared APIs for health, catalog, table orders, KDS lifecycle, snapshots, and commands, with persistent JSON state.
+- Connected Smart Table orders to Sala/POS shared table state and automatically routed food/drink lines to kitchen/bar queues.
+- Fixed KDC server discovery, reduced excessive polling, prevented click-loss during rerenders, and verified status progression.
+- Rebuilt Smart Table and Hub Charge presentation; refined Shell, Sala, POS, and KDC operational UI and responsive behavior.
+- Added stable `data-testid` selectors for critical controls and values.
+- Added backend regression coverage; all seven API tests pass, all edited scripts pass syntax checks, and the full browser ordering flow passes.
+
+## Prioritized backlog
+### P0
+- None. The requested core ordering and kitchen workflow is operational.
+
+### P1
+- Add authenticated staff roles and an audit trail for voids, discounts, and KDS overrides.
+- Replace JSON-file persistence with a transactional database for multi-location/high-concurrency operation.
+- Add automatic retry/outbox indicators when a device is temporarily offline.
+
+### P2
+- Feed CEO360 with historical shared-core metrics rather than only current browser state.
+- Add QR table onboarding and localized customer menus.
+- Add printer adapters and kitchen bump-bar support.
+
+## Next tasks
+1. Pilot on two physical devices connected to the same restaurant network.
+2. Confirm kitchen/bar category routing against the final production menu.
+3. Add staff authentication and operational audit reporting.

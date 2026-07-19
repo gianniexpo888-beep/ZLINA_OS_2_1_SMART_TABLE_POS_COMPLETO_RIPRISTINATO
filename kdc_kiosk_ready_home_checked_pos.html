@@ -303,6 +303,8 @@
       orders: [],
       soundEnabled: false,
       online: false,
+      mutating: false,
+      signature: '',
       timer: null,
       socket: null
     };
@@ -415,12 +417,17 @@
         if(!o) return;
         map.set(String(o.id || (o.table+'-'+o.createdAt)), o);
       });
-      state.orders = Array.from(map.values()).filter(isKitchenOrder).map(normalizeOrder);
+      const nextOrders = Array.from(map.values()).filter(isKitchenOrder).map(normalizeOrder);
+      const signature = JSON.stringify(nextOrders);
+      if(signature === state.signature) return;
+      state.orders = nextOrders;
+      state.signature = signature;
       setNetBadge(false);
       render();
     }
 
     async function loadOrders(preferLocal=false){
+      if(state.mutating) return;
       // Se stai lavorando da file://, NON aspettare il server: leggi subito localStorage.
       // Questo elimina il ritardo tipico da timeout fetch (15-20 secondi).
       if(preferLocal || location.protocol === 'file:'){
@@ -430,9 +437,14 @@
       try{
         const data = await fetchJSON('/api/kds/orders?station=' + encodeURIComponent(CFG.station));
         const list = Array.isArray(data.orders) ? data.orders : [];
-        state.orders = list.filter(isKitchenOrder).map(normalizeOrder);
+        const nextOrders = list.filter(isKitchenOrder).map(normalizeOrder);
+        const signature = JSON.stringify(nextOrders);
         setNetBadge(true);
-        render();
+        if(signature !== state.signature){
+          state.orders = nextOrders;
+          state.signature = signature;
+          render();
+        }
       }catch(e){
         loadOrdersFromLocal();
       }
@@ -441,6 +453,7 @@
     async function patchOrder(orderId, patch){
       const idx = state.orders.findIndex(o => String(o.id) === String(orderId));
       if (idx === -1) return false;
+      state.mutating = true;
 
       const localPatched = {
         ...state.orders[idx],
@@ -450,6 +463,7 @@
       };
 
       state.orders[idx] = localPatched;
+      state.signature = JSON.stringify(state.orders);
       mergeIntoLocalStorageKitchen(localPatched);
       render();
 
@@ -465,15 +479,19 @@
           })
         });
         setNetBadge(true);
+        state.mutating = false;
+        await loadOrders();
         return true;
       }catch(e){
         setNetBadge(false);
+        state.mutating = false;
         return true;
       }
     }
 
     async function deleteOrder(orderId){
       state.orders = state.orders.filter(o => String(o.id) !== String(orderId));
+      state.signature = JSON.stringify(state.orders);
       removeFromLocalStorageKitchen(orderId);
       render();
 
@@ -560,19 +578,27 @@
       document.querySelectorAll('.card').forEach(card => {
         const id = card.dataset.id;
         const order = state.orders.find(o => String(o.id) === String(id));
-        if(!order) return;
 
-        card.querySelector('.btn-detail').onclick = () => openModal(order);
+        card.querySelector('.btn-detail').onclick = () => { if(order) openModal(order); };
         card.querySelector('.btn-urgent').onclick = async (e) => {
           e.stopPropagation();
+          if(!order) return;
           const urgent = !order.urgent;
           await patchOrder(id, {urgent});
           showToast(urgent ? `⚠️ ${id} segnato urgente` : `ℹ️ ${id} urgenza rimossa`, urgent ? 'error' : 'info');
         };
         card.querySelector('.btn-next').onclick = async (e) => {
           e.stopPropagation();
-          const next = actionNext(order.status || 'new');
-          await patchOrder(id, {status: next});
+          const visibleStatus = card.classList.contains('preparing') ? 'preparing' : (card.classList.contains('ready') ? 'ready' : 'new');
+          const next = actionNext(order?.status || visibleStatus);
+          if(order){
+            await patchOrder(id, {status: next});
+          }else{
+            try{
+              await fetchJSON('/api/kds/orders/' + encodeURIComponent(id), {method:'PATCH',body:JSON.stringify({status:next,updatedAt:new Date().toISOString(),device:CFG.deviceName,station:CFG.station})});
+              await loadOrders();
+            }catch(error){setNetBadge(false)}
+          }
           showToast(`🔄 ${id} → ${statusLabel(next)}`, 'success');
         };
       });
@@ -642,6 +668,52 @@
     }
 
     function initControls(){
+      let pointerAdvanceBusy = false;
+      document.addEventListener('pointerdown', async (event) => {
+        const button = event.target.closest('.btn-next');
+        if(!button || pointerAdvanceBusy) return;
+        const card = button.closest('.card');
+        const orderId = String(card?.dataset.id || '');
+        if(!orderId) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        pointerAdvanceBusy = true;
+        button.disabled = true;
+        const visibleStatus = card.classList.contains('preparing') ? 'preparing' : (card.classList.contains('ready') ? 'ready' : 'new');
+        const next = actionNext(visibleStatus);
+        try{
+          await fetchJSON('/api/kds/orders/' + encodeURIComponent(orderId), {method:'PATCH',body:JSON.stringify({status:next,updatedAt:new Date().toISOString(),device:CFG.deviceName,station:CFG.station})});
+          state.signature = '';
+          await loadOrders();
+          showToast(`${orderId} → ${statusLabel(next)}`, 'success');
+        }catch(error){setNetBadge(false);button.disabled=false}
+        pointerAdvanceBusy = false;
+      }, true);
+      document.addEventListener('click', async (event) => {
+        const button = event.target.closest('.btn-next');
+        if(!button) return;
+        const card = button.closest('.card');
+        const orderId = String(card?.dataset.id || '');
+        const order = state.orders.find(item => String(item.id) === orderId);
+        if(!orderId || state.mutating) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        button.disabled = true;
+        const visibleStatus = card.classList.contains('preparing') ? 'preparing' : (card.classList.contains('ready') ? 'ready' : 'new');
+        const next = actionNext(order?.status || visibleStatus);
+        if(order){
+          await patchOrder(orderId, {status: next});
+        }else{
+          state.mutating = true;
+          try{
+            await fetchJSON('/api/kds/orders/' + encodeURIComponent(orderId), {method:'PATCH',body:JSON.stringify({status:next,updatedAt:new Date().toISOString(),device:CFG.deviceName,station:CFG.station})});
+            setNetBadge(true);
+          }catch(e){setNetBadge(false)}
+          state.mutating = false;
+          await loadOrders();
+        }
+        showToast(`${orderId} → ${statusLabel(next)}`, 'success');
+      }, true);
       const homeBtn = document.getElementById('btnHome');
       if(homeBtn) homeBtn.onclick = () => { window.location.replace('zlina_ready_centrale_pos.html'); };
       $('#btnRefresh').onclick = () => loadOrders();
@@ -796,7 +868,6 @@ document.addEventListener('keydown', function(e){
     window.__zlinaRealtimeBC = bc;
   }catch(e){}
 
-  setInterval(refreshNow, 300);
   document.addEventListener('visibilitychange', refreshNow);
   window.addEventListener('focus', refreshNow);
   setTimeout(refreshNow, 120);

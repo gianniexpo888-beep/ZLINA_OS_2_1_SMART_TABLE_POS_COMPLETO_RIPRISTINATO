@@ -2093,7 +2093,7 @@ body::before{content:"ZLINA POS";position:fixed;top:7px;left:18px;z-index:20;col
     <div class="left">
       <div class="panel cats" id="catPanel"></div>
       <div class="panel cmd">
-        <div class="btn b" onclick="escapeAction()">Escape</div><div class="btn c small" id="btnMagazzino">MAG📦</div><div class="btn c small" id="btnSalaRistorante" onclick="openSalaRistorante()">SALA🪑</div><div class="btn b" id="btnEnter" onclick="opsEnter()">Enter</div><div class="btn g" id="togoBtn" onclick="toggleTogo()">to go</div>
+        <div class="btn b" data-testid="pos-escape-button" onclick="escapeAction()">Escape</div><div class="btn c small" id="btnMagazzino" data-testid="pos-inventory-button">MAG📦</div><div class="btn c small" id="btnSalaRistorante" data-testid="pos-open-sala-button" onclick="openSalaRistorante()">SALA🪑</div><div class="btn b" id="btnEnter" data-testid="pos-enter-button" onclick="opsEnter()">Enter</div><div class="btn g" id="togoBtn" data-testid="pos-takeaway-mode-button" onclick="toggleTogo()">to go</div>
         
       </div>
       <div class="numpadWrap">
@@ -2111,20 +2111,20 @@ body::before{content:"ZLINA POS";position:fixed;top:7px;left:18px;z-index:20;col
 
 <div class="panel sidecol">
   <div class="btn c small" id="btnAbholSide" onclick="assignAbhol()">Abhol</div>
-  <div class="btn c small" id="btnGoKdcSide" onclick="inviaComandaTavolo()">Go KDC</div>
-  <div class="btn r" id="stornBtn" onclick="toggleStornMode()">Storn</div>
-  <div class="btn c" id="hausBtn" onclick="toggleHausMode()">Haus</div>
+  <div class="btn c small" id="btnGoKdcSide" data-testid="pos-send-to-kdc-button" onclick="inviaComandaTavolo()">Go KDC</div>
+  <div class="btn r" id="stornBtn" data-testid="pos-void-mode-button" onclick="toggleStornMode()">Storn</div>
+  <div class="btn c" id="hausBtn" data-testid="pos-house-mode-button" onclick="toggleHausMode()">Haus</div>
 </div>
       </div>
     </div>
     <div class="right">
-      <div class="rightTop"><div class="panel productPanelSearch"><button class="marinaProductSearchTrigger" type="button" onclick="marinaToggleProductSearch(true)" title="Cerca prodotto">🔍 Cerca prodotto...</button><div class="marinaProductSearchBar" id="marinaProductSearchBar"><span class="searchIcon">🔍</span><input id="marinaProductSearch" type="text" autocomplete="off" placeholder="Cerca prodotto..." onfocus="marinaToggleProductSearch(true)" oninput="marinaProductSearchInput(this.value)" onkeydown="marinaProductSearchKey(event)"><button id="marinaProductSearchClear" type="button" onclick="marinaClearProductSearch()">×</button><button id="marinaProductSearchClose" type="button" onclick="marinaToggleProductSearch(false)">OK</button></div><div class="grid" id="itemGrid"></div></div><div class="scroll"><div class="scrollBtn" id="btnOpenKDC" onclick="openKDCWindow()">KDC</div><div class="scrollBtn" id="btnOpenZMC" onclick="openZMCWindow()">ZHC</div><div class="scrollBtn" id="btnOpenDRK" onclick="openDRKWindow()">DRK</div></div></div>
-      <div class="ticket"><div class="line l1"></div><div class="ticketText"><div id="cmdList" class="cmdList"></div></div></div>
+      <div class="rightTop"><div class="panel productPanelSearch"><button class="marinaProductSearchTrigger" data-testid="pos-product-search-open-button" type="button" onclick="marinaToggleProductSearch(true)" title="Cerca prodotto">🔍 Cerca prodotto...</button><div class="marinaProductSearchBar" id="marinaProductSearchBar"><span class="searchIcon">🔍</span><input id="marinaProductSearch" data-testid="pos-product-search-input" type="text" autocomplete="off" placeholder="Cerca prodotto..." onfocus="marinaToggleProductSearch(true)" oninput="marinaProductSearchInput(this.value)" onkeydown="marinaProductSearchKey(event)"><button id="marinaProductSearchClear" data-testid="pos-product-search-clear-button" type="button" onclick="marinaClearProductSearch()">×</button><button id="marinaProductSearchClose" data-testid="pos-product-search-close-button" type="button" onclick="marinaToggleProductSearch(false)">OK</button></div><div class="grid" id="itemGrid" data-testid="pos-product-grid"></div></div><div class="scroll"><div class="scrollBtn" id="btnOpenKDC" data-testid="pos-open-kdc-button" onclick="openKDCWindow()">KDC</div><div class="scrollBtn" id="btnOpenZMC" data-testid="pos-open-zhc-button" onclick="openZMCWindow()">ZHC</div><div class="scrollBtn" id="btnOpenDRK" data-testid="pos-open-drk-button" onclick="openDRKWindow()">DRK</div></div></div>
+      <div class="ticket"><div class="line l1"></div><div class="ticketText"><div id="cmdList" class="cmdList" data-testid="pos-order-lines"></div></div></div>
       
 <div class="recentPanel">
-  <div id="abholPanelDisplay" style="height:100%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:34px;font-weight:700;font-family:Arial,sans-serif;;pointer-events:none;">ABHOLNUMMER <span id="abholPanelValue" style="margin-left:14px">0</span></div>
+  <div id="abholPanelDisplay" data-testid="pos-active-order-label" style="height:100%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:34px;font-weight:700;font-family:Arial,sans-serif;;pointer-events:none;">ABHOLNUMMER <span id="abholPanelValue" data-testid="pos-active-order-number" style="margin-left:14px">0</span></div>
 </div>
-<div class="footer"><div class="total" id="totalBox">0,00</div><div class="pay" id="payBox">Bar</div><div class="status"><div class="smallbox">Bed.</div><div class="smallbox"></div><div class="smallbox">B.an</div><div class="smallbox"></div><div class="smallbox" style="grid-column:span 2;">Verkauf:</div><div class="smallbox" id="verkaufVal">0,00</div><div class="smallbox">1 BED. 1</div></div><div class="time deliverySendBtn" id="timeBox" title="Invia come delivery interno">🛵</div></div>
+<div class="footer"><div class="total" id="totalBox" data-testid="pos-order-total">0,00</div><div class="pay" id="payBox" data-testid="pos-payment-mode">Bar</div><div class="status" data-testid="pos-status-panel"><div class="smallbox">Bed.</div><div class="smallbox"></div><div class="smallbox">B.an</div><div class="smallbox"></div><div class="smallbox" style="grid-column:span 2;">Verkauf:</div><div class="smallbox" id="verkaufVal" data-testid="pos-sale-total">0,00</div><div class="smallbox">1 BED. 1</div></div><div class="time deliverySendBtn" id="timeBox" data-testid="pos-delivery-button" title="Invia come delivery interno">🛵</div></div>
     </div>
   </div>
 </div>
