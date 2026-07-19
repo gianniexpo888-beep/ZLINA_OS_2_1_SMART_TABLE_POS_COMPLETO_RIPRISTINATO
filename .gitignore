@@ -3,9 +3,7 @@ Data/
 database/
 marina-pos-dati-permanenti-2026-01-14_INVENTARIO_COMPLETO_v13_4.json
 
-# Segreti e configurazioni locali
-.env
-.env.*
+# Segreti locali
 *.key
 *.pem
 

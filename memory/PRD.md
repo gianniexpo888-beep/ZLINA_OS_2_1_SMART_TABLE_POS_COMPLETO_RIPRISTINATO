@@ -9,6 +9,7 @@ Review and improve the uploaded ZLINA OS restaurant operating system. The priori
 - Kept localStorage as an offline/same-browser fallback while adding HTTP synchronization for multiple devices on the same ZLINA server.
 - Reused the canonical embedded POS catalog so Smart Table cannot drift to a separate product database.
 - Retained `ZLINA_OS_2_0_SHELL.html` as the central module launcher and corrected its Hub route.
+- Added the managed cloud runtime contract: static frontend on port 3000 and FastAPI/MongoDB backend on port 8001.
 
 ## Implemented
 - Fixed the POS JavaScript syntax error that prevented a complete script block from loading.
@@ -18,6 +19,7 @@ Review and improve the uploaded ZLINA OS restaurant operating system. The priori
 - Rebuilt Smart Table and Hub Charge presentation; refined Shell, Sala, POS, and KDC operational UI and responsive behavior.
 - Added stable `data-testid` selectors for critical controls and values.
 - Added backend regression coverage; all seven API tests pass, all edited scripts pass syntax checks, and the full browser ordering flow passes.
+- Added cloud-ready frontend/backend entrypoints and verified the public preview root and `/api/ping` both return HTTP 200.
 
 ## Prioritized backlog
 ### P0
