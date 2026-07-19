@@ -20,6 +20,7 @@ Review and improve the uploaded ZLINA OS restaurant operating system. The priori
 - Added stable `data-testid` selectors for critical controls and values.
 - Added backend regression coverage; all seven API tests pass, all edited scripts pass syntax checks, and the full browser ordering flow passes.
 - Added cloud-ready frontend/backend entrypoints and verified the public preview root and `/api/ping` both return HTTP 200.
+- Verified the production flow in isolated browser sessions: Smart Table order persisted in MongoDB, appeared with correct labels/totals in POS and Sala, reached KDC, and retained its updated KDC status in a fresh session.
 
 ## Prioritized backlog
 ### P0
