@@ -1,4 +1,9 @@
 {
+  "globals": {
+    "chrome": "readonly",
+    "define": "readonly",
+    "textLen": "readonly"
+  },
   "ignorePatterns": [
     "frontend/node_modules/**"
   ]

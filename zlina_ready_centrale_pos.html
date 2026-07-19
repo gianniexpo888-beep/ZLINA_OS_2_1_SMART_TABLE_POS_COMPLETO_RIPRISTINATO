@@ -2001,7 +2001,7 @@ html,body{background:radial-gradient(circle at 38% 0%,rgba(25,67,105,.18),transp
 .comanda,.orderList,#comandaList{background:linear-gradient(180deg,#081425,#030a14)!important}
 .abholDisplay,.abholNumber{background:linear-gradient(180deg,#091522,#020812)!important;border-color:rgba(79,129,166,.42)!important;text-shadow:0 3px 10px rgba(0,0,0,.65)!important}
 .totalBox,.payBox,.smallbox{background:linear-gradient(135deg,#173b77,#142251 70%,#27245d)!important;border-color:rgba(93,150,220,.48)!important}
-body::before{content:"ZLINA POS";position:fixed;top:7px;left:18px;z-index:20;color:#f5bd4d;font:1000 18px/1 Arial,Helvetica,sans-serif;letter-spacing:1.5px;text-shadow:0 2px 9px rgba(0,0,0,.8);pointer-events:none}
+.zlinaBrand{position:fixed;top:4px;left:18px;z-index:20;display:flex;flex-direction:column;align-items:flex-start;pointer-events:none;font-family:"Avenir Next","Segoe UI",Helvetica,sans-serif;line-height:1}.zlinaBrandLine{display:flex;align-items:baseline;gap:6px;white-space:nowrap}.zlinaBrandName{color:#fff;font-size:16px;font-weight:800;letter-spacing:0}.zlinaBrandVersion{color:#63ef4d;font-size:11px;font-weight:750;letter-spacing:0}.zlinaBrandSub{margin-top:3px;color:#63ef4d;font-size:7px;font-weight:700;letter-spacing:2.2px;text-transform:uppercase}
 </style>
 
 <style id="zlina-true-bright-images-final">
@@ -2087,6 +2087,10 @@ body::before{content:"ZLINA POS";position:fixed;top:7px;left:18px;z-index:20;col
 <body>
 
 
+<div class="zlinaBrand" data-testid="pos-brand-header" aria-label="ZLINA OS 2.0 POS PRO">
+  <div class="zlinaBrandLine"><span class="zlinaBrandName">ZLINA</span><span class="zlinaBrandVersion">OS 2.0</span></div>
+  <div class="zlinaBrandSub">POS PRO</div>
+</div>
 
 <div class="screen">
   <div class="main">

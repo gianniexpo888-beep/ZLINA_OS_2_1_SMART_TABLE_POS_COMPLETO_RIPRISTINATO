@@ -1,5 +1,9 @@
 # ZLINA OS – Product Requirements and Handoff
 
+## 2026-07-19 — POS Brand Header Refinement
+- Replaced only the top-left oversized `ZLINA POS` overlay with a compact premium lockup: white `ZLINA`, green `OS 2.0`, and letter-spaced green `POS PRO`.
+- The brand remains fixed and non-interactive, so POS layout geometry, categories, controls, colors, and spacing are unchanged.
+
 ## 2026-07-19 — P0 Final Corrections
 
 ### Scope completed
