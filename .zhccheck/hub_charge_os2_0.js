@@ -1,0 +1,1 @@
+location.replace('zhc_monitor.html')

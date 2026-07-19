@@ -1,0 +1,14 @@
+
+(function(){
+  return;
+  const labels={reserved:'PRENOTATA',charging:'IN RICARICA',completed:'COMPLETATA',collected:'RITIRATA'};
+  const next={reserved:'charging',charging:'completed',completed:'collected'};
+  const action={reserved:'Avvia',charging:'Completa',completed:'Consegna'};
+  function ensure(){
+    if(!document.getElementById('posHubOverlay')){const el=document.createElement('div');el.id='posHubOverlay';el.dataset.testid='pos-hub-charge-modal';el.innerHTML='<div class="posHubPanel"><div class="posHubTop"><div><h2 style="margin:0">Hub Charge · E-Mobility</h2><small>Sessioni tavolo e walk-in sincronizzate</small></div><div><button class="posHubBtn" data-testid="pos-hub-open-full-button" onclick="window.open(\'ceo360_control_center.html?module=hub\',\'_blank\')">Gestione completa</button> <button class="posHubBtn posHubClose" data-testid="pos-hub-close-button" onclick="closePosHubCharge()">Chiudi</button></div></div><div class="posHubKpis" id="posHubKpis"></div><div class="posHubRows" id="posHubRows"></div></div>';document.body.appendChild(el)}
+    /* ZHC remains the sole Hub Charge navigation entry. */
+  }
+  async function load(){try{const r=await fetch('/api/hub/dashboard',{cache:'no-store'});if(!r.ok)throw new Error();const d=await r.json();const s=d.summary||{};document.getElementById('posHubKpis').innerHTML=[['Attive',s.active],['Locker liberi',s.available],['Completate',s.completedAwaitingCollection],['Storico',s.historyCount]].map(x=>`<div class="posHubKpi"><small>${x[0]}</small><b>${x[1]||0}</b></div>`).join('');const rows=d.activeSessions||[];document.getElementById('posHubRows').innerHTML=rows.length?rows.map((x,i)=>`<div class="posHubRow" data-testid="pos-hub-session-${i}-row"><div><b>${x.lockerId} · ${x.tableNumber||'WALK-IN'} · ${x.batteryId}</b><small>${labels[x.status]||x.status} · ${x.batteryType} · € ${Number(x.amount||0).toFixed(2)}</small></div>${next[x.status]?`<button class="posHubBtn ${x.status==='completed'?'green':x.status==='charging'?'amber':''}" data-testid="pos-hub-session-${i}-next-button" onclick="posHubAdvance('${x.id}','${next[x.status]}')">${action[x.status]}</button>`:''}</div>`).join(''):'<div class="posHubRow">Nessuna sessione attiva.</div>'}catch(e){document.getElementById('posHubRows').innerHTML='<div class="posHubRow">Backend Hub Charge non disponibile.</div>'}}
+  window.openPosHubCharge=function(){ensure();document.getElementById('posHubOverlay').classList.add('show');load()};window.closePosHubCharge=function(){document.getElementById('posHubOverlay').classList.remove('show')};window.posHubAdvance=async function(id,status){await fetch('/api/hub/sessions/'+encodeURIComponent(id),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status})});load()};
+  document.addEventListener('DOMContentLoaded',ensure);setInterval(()=>{if(document.getElementById('posHubOverlay')?.classList.contains('show'))load()},2000);
+})();

@@ -22,7 +22,7 @@ Review and improve the uploaded ZLINA OS restaurant operating system. The priori
 - Added cloud-ready frontend/backend entrypoints and verified the public preview root and `/api/ping` both return HTTP 200.
 - Verified the production flow in isolated browser sessions: Smart Table order persisted in MongoDB, appeared with correct labels/totals in POS and Sala, reached KDC, and retained its updated KDC status in a fresh session.
 - Completed Hub Charge as a MongoDB-backed e-mobility service: configurable lockers and fees; table and walk-in sessions; reserved → charging → completed → collected lifecycle; start/end times; POS controls; Sala association; CEO360 KPIs and history; verified in isolated browser sessions.
-- Repository-wide audit found the newer native `HUB CHARGE 1.0` already embedded in CEO360. It is now the single primary Hub UI; MongoDB APIs and lifecycle controls bind directly to it, while legacy Hub entrypoints redirect there.
+- Architecture correction: ZHC is the single primary Hub Charge module. POS navigation remains KDC → ZHC → DRK only; standalone Hub links redirect to ZHC. CEO360 keeps a synchronized operational overview and opens ZHC for session management.
 
 ## Prioritized backlog
 ### P0

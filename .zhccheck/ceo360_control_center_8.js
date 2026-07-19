@@ -1,0 +1,1 @@
+window.__HUB_MONGO_PRIMARY__=true;

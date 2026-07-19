@@ -86,6 +86,7 @@ body{background:radial-gradient(900px 520px at 10% 0%,rgba(0,229,255,.16),transp
 .hub-box.completed .state{background:#3d2a63;color:#d8b4fe}
 .hub-box .info{font-size:12px;color:#b7c0d5;line-height:1.45}
 .hub-side{background:#101a32;border:1px solid #293a66;border-radius:20px;padding:16px}
+#hubChargeSection .hub-side{display:none}.hub-body{grid-template-columns:1fr}
 .hub-side h3{margin:0 0 12px;font-size:22px}
 .hub-form label{display:block;font-size:12px;color:#b7c0d5;margin:9px 0 4px;font-weight:800}
 .hub-form input,.hub-form select{width:100%;box-sizing:border-box;border:1px solid #31466f;background:#071025;color:white;border-radius:12px;padding:10px;font-weight:800}
@@ -2028,9 +2029,9 @@ body{background:radial-gradient(900px 520px at 10% 0%,rgba(0,229,255,.16),transp
     <div class="hub-kpi-card"><div class="label">Incasso oggi</div><div class="value" id="hubRevenue">€0</div></div>
   </div>
   <div class="hub-actions">
-    <button class="hub-action" data-testid="ceo-hub-new-session-button" onclick="hubNewCharge()">Nuova ricarica</button>
+    <button class="hub-action" data-testid="ceo-hub-new-session-button" onclick="hubNewCharge()">Apri ZHC</button>
     <button class="hub-action blue" data-testid="ceo-hub-export-button" onclick="hubExport()">Esporta JSON</button>
-    <button class="hub-action yellow" data-testid="ceo-hub-config-button" onclick="hubResetDay()">Configura locker</button>
+    <button class="hub-action yellow" data-testid="ceo-hub-config-button" onclick="hubResetDay()">Gestione ZHC</button>
     <button class="hub-action red" data-testid="ceo-hub-open-pos-button" onclick="hubMarkFault()">Apri POS</button>
   </div>
   <div class="hub-body">
@@ -2435,12 +2436,12 @@ body{background:radial-gradient(900px 520px at 10% 0%,rgba(0,229,255,.16),transp
   async function sync(){try{const r=await fetch('/api/hub/dashboard',{cache:'no-store'});if(!r.ok)throw new Error();dashboard=await r.json();window.__hubDashboard=dashboard;renderGrid();if(!fieldFocused())fillForm()}catch(e){q('#hubLog').textContent='Backend Hub Charge non raggiungibile.'}}
   async function request(url,options){const r=await fetch(url,options);const d=await r.json();if(!r.ok)throw new Error(d.detail||'Operazione non riuscita');await sync();return d}
   window.hubOpenBox=no=>{activeBox=no;fillForm()};
-  window.hubNewCharge=()=>{const occupied=new Set(dashboard.activeSessions.map(x=>Number(x.lockerNumber)));activeBox=Array.from({length:Number(dashboard.config.lockerCount||30)},(_,i)=>i+1).find(x=>!occupied.has(x))||1;fillForm();q('#hubStatus').value='reserved';q('#hubOrder').focus()};
-  window.hubSaveBox=async()=>{try{const x=selectedSession(),body=payload('reserved');if(x)await request('/api/hub/sessions/'+encodeURIComponent(x.id),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});else await request('/api/hub/sessions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})}catch(e){alert(e.message)}};
-  window.hubStartCharge=async()=>{try{const x=selectedSession();if(x?.status==='reserved')await request('/api/hub/sessions/'+encodeURIComponent(x.id),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:'charging'})});else if(!x){const body=payload('charging');await request('/api/hub/sessions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})}else alert('La sessione non può essere avviata nello stato corrente.')}catch(e){alert(e.message)}};
-  window.hubCloseService=async()=>{try{const x=selectedSession();if(!x)return;const target=x.status==='charging'?'completed':x.status==='completed'?'collected':'';if(!target)return alert('Avvia prima la ricarica.');await request('/api/hub/sessions/'+encodeURIComponent(x.id),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:target})})}catch(e){alert(e.message)}};
+  window.hubNewCharge=()=>window.open('zhc_monitor.html','ZHC');
+  window.hubSaveBox=()=>window.open('zhc_monitor.html','ZHC');
+  window.hubStartCharge=()=>window.open('zhc_monitor.html','ZHC');
+  window.hubCloseService=()=>window.open('zhc_monitor.html','ZHC');
   window.hubExport=()=>{const blob=new Blob([JSON.stringify(dashboard,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='zlina_hub_charge_mongodb.json';a.click();URL.revokeObjectURL(a.href)};
-  window.hubResetDay=async()=>{const value=prompt('Numero locker Hub Charge',dashboard.config.lockerCount||30);if(value===null)return;try{await request('/api/hub/config',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({lockerCount:Number(value)})})}catch(e){alert(e.message)}};
+  window.hubResetDay=()=>window.open('zhc_monitor.html','ZHC');
   window.hubMarkFault=()=>window.open('zlina_ready_centrale_pos.html','ZLINA_POS');
   window.showHubCharge=()=>{const hub=q('#hubChargeSection');Array.from(document.body.children).forEach(el=>{if(el===hub||el.tagName==='SCRIPT'||el.tagName==='STYLE')return;el.dataset.hubPreviousDisplay=el.style.display||'';el.style.display='none'});hub.style.display='block';q('.zlina-hub-menu-btn')?.classList.add('active');window.scrollTo(0,0);sync()};
   window.hubBackToCEO=()=>{const hub=q('#hubChargeSection');hub.style.display='none';Array.from(document.body.children).forEach(el=>{if(el.dataset.hubPreviousDisplay!==undefined){el.style.display=el.dataset.hubPreviousDisplay;delete el.dataset.hubPreviousDisplay}});q('.zlina-hub-menu-btn')?.classList.remove('active');window.scrollTo(0,0)};

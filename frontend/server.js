@@ -1,4 +1,5 @@
 const http = require('http');
+const https = require('https');
 const fs = require('fs');
 const path = require('path');
 require('dotenv').config({ path: path.join(__dirname, '.env') });
@@ -29,7 +30,8 @@ http.createServer((req, res) => {
   const requestUrl = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   if (requestUrl.pathname.startsWith('/api/')) {
     const target = new URL(requestUrl.pathname + requestUrl.search, backendUrl);
-    const proxy = http.request(target, {
+    const transport = target.protocol === 'https:' ? https : http;
+    const proxy = transport.request(target, {
       method: req.method,
       headers: { ...req.headers, host: target.host }
     }, proxyResponse => {
