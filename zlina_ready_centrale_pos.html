@@ -10876,9 +10876,15 @@ html,body{font-family:"IBM Plex Sans","Segoe UI",sans-serif!important;background
       const incomingTime=Date.parse(incoming&&incoming.updatedAt||0)||0;
       const currentTime=Date.parse(current&&current.updatedAt||0)||0;
       if(!current || incomingTime>currentTime){
-        local[id]=incoming&&incoming.source==='SMART_TABLE'
-          ? {...incoming,lines:[],pendingLines:[...(incoming.lines||incoming.pendingLines||[])]}
-          : incoming;
+        if(incoming&&incoming.source==='SMART_TABLE'){
+          const pendingLines=[];
+          (incoming.lines||incoming.pendingLines||[]).forEach(item=>{
+            const label=String(item&&(item.label||item.name||item.menuName)||'Prodotto');
+            const qty=Math.max(1,Math.round(Number(item&&item.qty||1)));
+            for(let index=0;index<qty;index++) pendingLines.push({...item,label,name:item.name||label,price:Number(item.price||0),qty:1});
+          });
+          local[id]={...incoming,lines:[],pendingLines};
+        }else local[id]=incoming;
         changed=true;
       }
     });

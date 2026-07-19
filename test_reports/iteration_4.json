@@ -1,0 +1,37 @@
+{
+  "summary": "Final isolated multi-device retest passed on public preview: Smart Table (smartphone context) -> Mongo backend -> isolated Sala/POS/KDC -> KDC preparing status persisted in fresh KDC context.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_zlina_server_api.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "Optional hardening: remove remaining legacy file-mode/manager http://<host>:8080 fallback strings in POS/KDC code paths not used in this tested flow.",
+    "Optional maintainability: split oversized POS HTML/JS into smaller modules to reduce regression risk."
+  ],
+  "critical_code_review_comments": [
+    "Required flow works end-to-end in isolated contexts; no mixed-content errors observed in executed path.",
+    "Codebase still contains legacy http://...:8080 literals in non-tested manager/file-mode branches, which can reintroduce mixed-content issues if those branches are activated under HTTPS."
+  ],
+  "updated_files": [
+    "/app/test_reports/iteration_4.json"
+  ],
+  "success_rate": {
+    "backend": "100%",
+    "frontend": "100%"
+  },
+  "test_credentials": "No auth required per /app/memory/test_credentials.md.",
+  "seed_data_creation": "Created Smart Table order for T20 with 2x 'Backfisch mit Pommes' during retest.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Executed isolated contexts for Smart Table, Sala, POS, KDC, and a fresh KDC context. Verified query table preservation, backend /api/table-orders persistence, Sala occupied+exact total, POS readable labels/no undefined with correct total, KDC ticket receipt, KDC new->preparing update, and preparing persistence in fresh KDC context.",
+  "rca of the issue": "Previous blocker (undefined POS labels) appears resolved by latest mapping bridge. Fresh run confirmed human-readable POS line labels and stable backend-driven status persistence across isolated contexts without shared localStorage bleed."
+}
