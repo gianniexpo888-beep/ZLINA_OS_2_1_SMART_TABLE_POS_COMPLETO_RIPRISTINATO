@@ -1,0 +1,5 @@
+{
+  "ignorePatterns": [
+    "frontend/node_modules/**"
+  ]
+}

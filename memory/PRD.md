@@ -1,5 +1,29 @@
 # ZLINA OS – Product Requirements and Handoff
 
+## 2026-07-19 — P0 Final Corrections
+
+### Scope completed
+- Preserved exactly seven Shell modules in order: POS → Sala → Smart Table → KDC → ZHC → DRK → CEO360; no duplicate HUB module.
+- Moved the usable Magazzino interface exclusively into CEO360 and replaced the former POS inventory control with RG KOPIE.
+- Added MongoDB-backed products, stock, suppliers, pricing, image paths, structured BOMs, adjustments, movements, receipts, print copies, manager authorization, Storn audits, exact inventory restoration, and KDC/DRK void synchronization.
+- Paid POS receipts reduce exact mapped stock or explicitly defined BOM ingredients. Unmapped sales are accepted without inferred consumption.
+- Added Shell iframe stacking fixes and verified relevant controls in normal, direct-open, Shell, fullscreen, and kiosk-like viewport modes.
+
+### Implementation map
+- `backend/server.py`: inventory/receipt/auth APIs, legacy localStorage migration, bcrypt manager seed, 15-minute JWT + httpOnly cookie/bearer fallback, deterministic brute-force lockout, copy/void audit, and exact stock reversal.
+- `ceo360_control_center.html`: CEO360 Magazzino tab with stock KPIs, product/image/pricing/BOM editor, supplier controls, carico/scarico, and movement history.
+- `zlina_ready_centrale_pos.html`: RG KOPIE history, both existing print approaches, manager authorization followed by Storn mode, paid-receipt persistence, outbox retry, and totals correction.
+- `ZLINA_OS_2_0_SHELL.html`: active iframe/sidebar z-index and pointer-event hardening without changing module count or order.
+
+### Acceptance status
+- `/app/backend/tests/test_zlina_p0_acceptance.py`: 5/5 tests pass against the application origin, covering manager auth/cookie/lockout/CORS, BOM stock reduction, both receipt copies, authorized Storn, exact inventory restore, movement audit, and linked KDC/DRK void sync.
+- Public preview: all application lifecycle/auth tests pass except a credentialed CORS OPTIONS assertion intercepted by the preview Cloudflare/ingress edge. FastAPI returns explicit origin + credentials internally; same-origin and bearer-token flows work. Resolution requires edge policy changes, not application code.
+- Browser acceptance: a real POS payment persisted into RG KOPIE; the seven-module Shell, CEO360 inventory, direct POS, fullscreen, and kiosk-like clicks passed.
+
+### Remaining roadmap
+- P1: operational audit reporting and extended offline/error reconciliation. Start only after user accepts P0.
+- P2: production printer adapters and richer CEO360 historical reporting. Start only after user accepts P0.
+
 ## Original problem statement
 Review and improve the uploaded ZLINA OS restaurant operating system. The priority journey is POS → Sala → Smart Table → Kitchen Display, followed by CEO360 and Hub Charge. Assess the existing synchronization model first, then apply the safest solution. Complete code review, functional testing, bug fixes, and UI improvements.
 
