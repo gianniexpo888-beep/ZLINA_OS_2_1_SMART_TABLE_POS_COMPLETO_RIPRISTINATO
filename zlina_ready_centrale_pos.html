@@ -3392,7 +3392,7 @@ function pushOrderToZlinaAll(){
     const LS_TAKE = 'zlina_takeaway';
     const LS_TABLES = 'zlina_tables';
     const KDS_SERVER_KEY = 'kdc_server_url';
-    const KDS_SERVER_DEFAULT = 'http://192.168.1.50:3000';
+    const KDS_SERVER_DEFAULT = location.protocol === 'file:' ? 'http://127.0.0.1:8080' : location.origin;
 
     const kds = safeParseLS(LS_KDS, []);
     const take = safeParseLS(LS_TAKE, []);
@@ -5867,7 +5867,7 @@ window.zlinaOpenExternalTable=function(tableId){
   const LS_TAKE = 'zlina_takeaway';
   const LS_LOG = 'marina_kds_delivery_log_v14';
   const KDS_SERVER_KEY = 'kdc_server_url';
-  const KDS_SERVER_DEFAULT = 'http://192.168.1.50:3000';
+  const KDS_SERVER_DEFAULT = location.protocol === 'file:' ? 'http://127.0.0.1:8080' : location.origin;
 
   function clone(v){ try{return JSON.parse(JSON.stringify(v||[]));}catch(e){return [];} }
   function loadLS(k, fb){ try{return JSON.parse(localStorage.getItem(k)||JSON.stringify(fb));}catch(e){return fb;} }
@@ -6357,7 +6357,7 @@ window.zlinaOpenExternalTable=function(tableId){
   const KDS_KEYS = ['zlina_kds','kdc_orders_v142'];
   const LOG_KEY = 'marina_kds_delivery_log_v14_2';
   const SERVER_KEY = 'kdc_server_url';
-  const SERVER_DEFAULT = 'http://192.168.1.50:3000';
+  const SERVER_DEFAULT = location.protocol === 'file:' ? 'http://127.0.0.1:8080' : location.origin;
 
   function load(k,fb){ try{return JSON.parse(localStorage.getItem(k)||JSON.stringify(fb));}catch(e){return fb;} }
   function save(k,v){ localStorage.setItem(k, JSON.stringify(v)); }
@@ -6532,7 +6532,7 @@ window.zlinaOpenExternalTable=function(tableId){
   const KDS_KEYS=['zlina_kds','kdc_orders_v142'];
   const LOG_KEY='marina_kds_delivery_log_v14_3';
   const SERVER_KEY='kdc_server_url';
-  const SERVER_DEFAULT='http://192.168.1.50:3000';
+  const SERVER_DEFAULT=location.protocol === 'file:' ? 'http://127.0.0.1:8080' : location.origin;
 
   function load(k,fb){try{return JSON.parse(localStorage.getItem(k)||JSON.stringify(fb));}catch(e){return fb;}}
   function save(k,v){localStorage.setItem(k,JSON.stringify(v));}
@@ -6630,7 +6630,7 @@ window.zlinaOpenExternalTable=function(tableId){
   const KDS_KEYS=['zlina_kds','kdc_orders_v142'];
   const LOG_KEY='marina_kds_delivery_log_v15_0';
   const SERVER_KEY='kdc_server_url';
-  const SERVER_DEFAULT='http://192.168.1.50:3000';
+  const SERVER_DEFAULT=location.protocol === 'file:' ? 'http://127.0.0.1:8080' : location.origin;
 
   function load(k,fb){try{return JSON.parse(localStorage.getItem(k)||JSON.stringify(fb));}catch(e){return fb;}}
   function save(k,v){localStorage.setItem(k,JSON.stringify(v));}
@@ -6774,7 +6774,7 @@ window.zlinaOpenExternalTable=function(tableId){
   const KDS_KEYS=['zlina_kds','kdc_orders_v142'];
   const LOG_KEY='marina_kds_delivery_log_v15_4';
   const SERVER_KEY='kdc_server_url';
-  const SERVER_DEFAULT='http://192.168.1.50:3000';
+  const SERVER_DEFAULT=location.protocol === 'file:' ? 'http://127.0.0.1:8080' : location.origin;
 
   function load(k,fb){ try{return JSON.parse(localStorage.getItem(k)||JSON.stringify(fb));}catch(e){return fb;} }
   function save(k,v){ localStorage.setItem(k,JSON.stringify(v)); }
@@ -7502,7 +7502,7 @@ window.zlinaOpenExternalTable=function(tableId){
   }
   async function pushManagerSnapshot(snap){
     const status=document.getElementById('managerMobileQrStatus');
-    const url='http://' + managerHost() + ':8080/api/snapshot';
+    const url=(location.protocol === 'file:' ? 'http://' + managerHost() + ':8080' : location.origin)+'/api/snapshot';
     try{
       const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(snap)});
       if(!res.ok) throw new Error('HTTP '+res.status);
@@ -7584,7 +7584,7 @@ window.zlinaOpenExternalTable=function(tableId){
 
   async function managerServerPing(){
     try{
-      const res=await fetch('http://' + managerHost() + ':8080/api/ping?ts=' + Date.now(), {cache:'no-store'});
+      const res=await fetch((location.protocol === 'file:' ? 'http://' + managerHost() + ':8080' : location.origin)+'/api/ping?ts=' + Date.now(), {cache:'no-store'});
       return !!(res && res.ok);
     }catch(e){ return false; }
   }
@@ -7624,7 +7624,7 @@ window.zlinaOpenExternalTable=function(tableId){
 
   async function pollManagerCommands(){
     try{
-      const url='http://' + managerHost() + ':8080/api/commands?after=' + encodeURIComponent(__managerLastCommandId) + '&ts=' + Date.now();
+      const url=(location.protocol === 'file:' ? 'http://' + managerHost() + ':8080' : location.origin)+'/api/commands?after=' + encodeURIComponent(__managerLastCommandId) + '&ts=' + Date.now();
       const res=await fetch(url,{cache:'no-store'});
       if(!res.ok) return;
       const data=await res.json();
@@ -10875,7 +10875,12 @@ html,body{font-family:"IBM Plex Sans","Segoe UI",sans-serif!important;background
       const incoming=remote[id];const current=local[id];
       const incomingTime=Date.parse(incoming&&incoming.updatedAt||0)||0;
       const currentTime=Date.parse(current&&current.updatedAt||0)||0;
-      if(!current || incomingTime>currentTime){local[id]=incoming;changed=true}
+      if(!current || incomingTime>currentTime){
+        local[id]=incoming&&incoming.source==='SMART_TABLE'
+          ? {...incoming,lines:[],pendingLines:[...(incoming.lines||incoming.pendingLines||[])]}
+          : incoming;
+        changed=true;
+      }
     });
     if(changed){localStorage.setItem(ORDERS_KEY,JSON.stringify(local));try{window.dispatchEvent(new StorageEvent('storage',{key:ORDERS_KEY}))}catch(e){window.dispatchEvent(new Event('storage'))}try{if(window.marinaSalaAPI&&marinaSalaAPI.render)marinaSalaAPI.render()}catch(e){}}
   }

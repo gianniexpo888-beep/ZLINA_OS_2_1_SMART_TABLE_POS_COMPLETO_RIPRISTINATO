@@ -3,7 +3,7 @@
   "version": "2.1.0",
   "private": true,
   "scripts": {
-    "start": "serve /app -l tcp://$HOST:$PORT --no-clipboard"
+    "start": "node server.js"
   },
   "dependencies": {
     "serve": "^14.2.6"

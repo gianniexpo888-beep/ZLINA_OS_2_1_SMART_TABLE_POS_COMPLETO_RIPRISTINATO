@@ -1,0 +1,60 @@
+{
+  "summary": "Retested public preview multi-session flow after fixes using isolated contexts. Backend APIs are healthy and Smart Table->backend->Sala sync works for T19, but POS still fails to show readable Smart Table line names in cart/pending view, blocking full sign-off.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "zlina_ready_centrale_pos.html",
+        "issue": "Opening T19 after backend sync renders order rows with missing labels (e.g., 'undefined6,00undefined5,00') instead of product names, so Smart Table lines are not human-visible in POS cart/ticket area.",
+        "selector": "[data-testid='pos-order-lines']",
+        "priority": "CRITICAL"
+      }
+    ],
+    "integration_issues": [
+      {
+        "flow": "Smart Table isolated context -> POS isolated context",
+        "issue": "Data reaches backend and Sala correctly, and POS receives numeric totals, but POS line-item name mapping from backend SMART_TABLE payload is broken.",
+        "affected_selectors": [
+          "[data-testid='pos-order-lines']"
+        ]
+      },
+      {
+        "flow": "KDC status persistence retest",
+        "issue": "Not fully completed in this iteration because run was stopped after confirmed POS line visibility defect (loop prevention / avoid repeated selector loops).",
+        "affected_selectors": [
+          "[data-testid^='kdc-order-']"
+        ]
+      }
+    ],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_zlina_server_api.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "Fix POS line normalization/render mapping so backend SMART_TABLE lines provide readable row labels (name/label) when loading table orders.",
+    "After POS mapping fix, rerun isolated full path: Smart Table(T19) -> POS line visibility -> KDC ticket appears -> KDC new->preparing persists in fresh context.",
+    "Keep backend sync path via /api only; no mixed-content http://:8080 was observed in executed retest paths."
+  ],
+  "critical_code_review_comments": [
+    "RCA: shared-order bridge merges SMART_TABLE lines into pendingLines, but POS render path expects row.label and does not robustly map backend rows that only carry name/price/qty; this produces undefined labels in cmdList.",
+    "zlina_ready_centrale_pos.html remains extremely large and layered with multiple patches, increasing risk of regression in order mapping/state synchronization."
+  ],
+  "updated_files": [
+    "/app/test_reports/iteration_3.json"
+  ],
+  "success_rate": {
+    "backend": "100%",
+    "frontend": "70%"
+  },
+  "test_credentials": "No auth required per /app/memory/test_credentials.md.",
+  "seed_data_creation": "Created new Smart Table T19 orders during retest (including kitchen-category item) on public preview.",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Confirmed: smart_table_kiosk.html?table=T19 shows T19; POST /api/table-orders updates T19 total; Sala isolated context shows occupied T19 with matching total; mixed-content http://:8080 not observed in executed flows. Blocking issue is POS cmdList item-label rendering from backend SMART_TABLE lines.",
+  "rca of the issue": "Repro: send Smart Table order for T19 from isolated smartphone context, then open T19 in isolated POS context via window.zlinaOpenExternalTable('T19'). POS ticket area shows concatenated amounts with undefined labels instead of item names. Likely cause: POS render/grouping logic relies on label field while backend merged lines provide name/price/qty; normalization path does not consistently backfill label from name before rendering."
+}
