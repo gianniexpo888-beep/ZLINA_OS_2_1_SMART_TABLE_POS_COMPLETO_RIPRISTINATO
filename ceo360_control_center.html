@@ -2415,7 +2415,7 @@ body{background:radial-gradient(900px 520px at 10% 0%,rgba(0,229,255,.16),transp
   const esc=v=>String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const selectedSession=()=>dashboard.activeSessions.find(x=>Number(x.lockerNumber)===Number(activeBox));
   const fieldFocused=()=>q('#hubChargeSection')?.contains(document.activeElement)&&['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName);
-  const hhmm=value=>value?new Date(value).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'';
+  const hhmm=value=>{if(!value)return'';const date=new Date(value);return `${String(date.getHours()).padStart(2,'0')}:${String(date.getMinutes()).padStart(2,'0')}`};
   function payload(status){
     const feeMode=q('#hubFeeMode').value;
     const amount=Math.max(0,Number(q('#hubAmount').value||0));
