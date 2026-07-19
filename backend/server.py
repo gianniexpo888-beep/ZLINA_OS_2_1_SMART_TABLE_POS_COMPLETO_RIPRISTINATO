@@ -1,15 +1,20 @@
+import csv
 import json
 import os
 import re
 import threading
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from typing import Any
 
+import bcrypt
+import jwt
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
-from pymongo import MongoClient, ReturnDocument
+from pydantic import BaseModel
+from pymongo import MongoClient, ReturnDocument, UpdateOne
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -29,7 +34,20 @@ commands = db.commands
 snapshots = db.snapshots
 hub_sessions = db.hub_sessions
 hub_config = db.hub_config
+inventory_products = db.inventory_products
+inventory_movements = db.inventory_movements
+inventory_suppliers = db.inventory_suppliers
+receipts = db.receipts
+receipt_audits = db.receipt_audits
+manager_users = db.manager_users
+login_attempts = db.login_attempts
 LOCK = threading.RLock()
+
+JWT_SECRET = os.environ.get("JWT_SECRET")
+MANAGER_EMAIL = os.environ.get("MANAGER_EMAIL")
+MANAGER_PASSWORD = os.environ.get("MANAGER_PASSWORD")
+if not JWT_SECRET or not MANAGER_EMAIL or not MANAGER_PASSWORD:
+    raise RuntimeError("JWT_SECRET, MANAGER_EMAIL and MANAGER_PASSWORD are required")
 
 app = FastAPI(title="ZLINA Core", version="2.1")
 cors_origins = [item.strip() for item in os.environ.get("CORS_ORIGINS", "*").split(",") if item.strip()]
@@ -42,8 +60,324 @@ app.add_middleware(
 )
 
 
+class ManagerLoginResponse(BaseModel):
+    ok: bool
+    accessToken: str
+    manager: dict[str, Any]
+
+
+class InventoryResponse(BaseModel):
+    ok: bool
+    products: list[dict[str, Any]]
+    suppliers: list[dict[str, Any]]
+    summary: dict[str, Any]
+
+
+class InventoryProductResponse(BaseModel):
+    ok: bool
+    product: dict[str, Any]
+
+
+class InventoryMovementsResponse(BaseModel):
+    ok: bool
+    movements: list[dict[str, Any]]
+
+
+class SupplierResponse(BaseModel):
+    ok: bool
+    supplier: dict[str, Any]
+
+
+class ReceiptsResponse(BaseModel):
+    ok: bool
+    receipts: list[dict[str, Any]]
+    summary: dict[str, Any]
+
+
+class ReceiptResponse(BaseModel):
+    ok: bool
+    receipt: dict[str, Any]
+
+
 def now_iso():
     return datetime.now(timezone.utc).isoformat()
+
+
+def as_number(value, default=0.0):
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return float(default)
+
+
+def bool_value(value):
+    return str(value or "").strip().lower() in {"1", "true", "yes", "si", "sì"}
+
+
+def normalize_inventory_text(value):
+    return re.sub(r"[^a-z0-9]+", " ", str(value or "").lower()).strip()
+
+
+def ensure_manager_user():
+    email = MANAGER_EMAIL.strip().lower()
+    current = manager_users.find_one({"email": email}, {"_id": 0})
+    encoded = MANAGER_PASSWORD.encode("utf-8")
+    if current and bcrypt.checkpw(encoded, current["passwordHash"].encode("utf-8")):
+        return current
+    password_hash = bcrypt.hashpw(encoded, bcrypt.gensalt()).decode("utf-8")
+    manager = {
+        "id": current.get("id") if current else "MGR-" + uuid.uuid4().hex[:12],
+        "email": email,
+        "name": "ZLINA Manager",
+        "role": "manager",
+        "passwordHash": password_hash,
+        "active": True,
+        "updatedAt": now_iso(),
+        "createdAt": current.get("createdAt") if current else now_iso(),
+    }
+    manager_users.replace_one({"email": email}, manager, upsert=True)
+    return manager
+
+
+def create_manager_token(manager):
+    payload = {
+        "sub": manager["id"],
+        "email": manager["email"],
+        "role": "manager",
+        "type": "access",
+        "exp": datetime.now(timezone.utc) + timedelta(minutes=15),
+    }
+    return jwt.encode(payload, JWT_SECRET, algorithm="HS256")
+
+
+def require_manager(request: Request):
+    authorization = request.headers.get("Authorization", "")
+    token = authorization[7:] if authorization.startswith("Bearer ") else ""
+    if not token:
+        raise HTTPException(status_code=401, detail="Manager authorization required")
+    try:
+        payload = jwt.decode(token, JWT_SECRET, algorithms=["HS256"])
+    except jwt.ExpiredSignatureError:
+        raise HTTPException(status_code=401, detail="Manager authorization expired")
+    except jwt.InvalidTokenError:
+        raise HTTPException(status_code=401, detail="Invalid manager authorization")
+    if payload.get("type") != "access" or payload.get("role") != "manager":
+        raise HTTPException(status_code=403, detail="Manager role required")
+    manager = manager_users.find_one(
+        {"id": payload.get("sub"), "active": True},
+        {"_id": 0, "passwordHash": 0},
+    )
+    if not manager:
+        raise HTTPException(status_code=401, detail="Manager account is not active")
+    return manager
+
+
+def existing_product_images():
+    try:
+        source = (ROOT / "zlina_ready_centrale_pos.html").read_text(encoding="utf-8")
+        match = re.search(
+            r"const PROD=(\{.*?\});\s*window\.marinaGetCategoryImage",
+            source,
+            re.S,
+        )
+        return json.loads(match.group(1)) if match else {}
+    except (OSError, ValueError, AttributeError):
+        return {}
+
+
+def ensure_inventory_seeded():
+    csv_path = ROOT / "lista_prodotti_inventario_completo_v13_4.csv"
+    if not csv_path.exists():
+        return
+    images = existing_product_images()
+    rows = []
+    suppliers = set()
+    with csv_path.open(encoding="utf-8-sig", newline="") as stream:
+        for raw in csv.DictReader(stream):
+            sku = str(raw.get("sku") or "").strip().upper()
+            name = str(raw.get("name") or "").strip()
+            if not sku or not name:
+                continue
+            category = str(raw.get("category") or "").strip()
+            supplier = str(raw.get("supplier") or "").strip()
+            if supplier:
+                suppliers.add(supplier)
+            image_key = f"{category.upper().replace('Ä', 'AE')}|{name}"
+            rows.append(
+                {
+                    "sku": sku,
+                    "name": name,
+                    "menuName": name,
+                    "category": category,
+                    "menuCategory": category.upper().replace("Ä", "AE"),
+                    "supplier": supplier,
+                    "unit": str(raw.get("unit") or "pz").strip() or "pz",
+                    "pack": str(raw.get("pack") or "").strip(),
+                    "qty": as_number(raw.get("qty")),
+                    "min": max(0, as_number(raw.get("min"))),
+                    "ideal": max(0, as_number(raw.get("ideal"))),
+                    "price": max(0, as_number(raw.get("price"))),
+                    "cost": max(0, as_number(raw.get("cost"))),
+                    "avgCost": max(0, as_number(raw.get("cost"))),
+                    "expiryEnabled": bool_value(raw.get("expiryEnabled")),
+                    "inventoryOnly": bool_value(raw.get("inventoryOnly")),
+                    "active": True,
+                    "image": images.get(image_key, ""),
+                    "recipeText": "",
+                    "bom": [],
+                    "createdAt": now_iso(),
+                    "updatedAt": now_iso(),
+                }
+            )
+    if rows:
+        unique_rows = {row["sku"]: row for row in rows}
+        inventory_products.bulk_write(
+            [UpdateOne({"sku": sku}, {"$setOnInsert": row}, upsert=True) for sku, row in unique_rows.items()],
+            ordered=False,
+        )
+    if suppliers:
+        inventory_suppliers.bulk_write(
+            [
+                UpdateOne(
+                    {"name": name},
+                    {
+                        "$setOnInsert": {
+                            "id": "SUP-" + uuid.uuid4().hex[:10],
+                            "name": name,
+                            "email": "",
+                            "phone": "",
+                            "notes": "",
+                            "createdAt": now_iso(),
+                            "updatedAt": now_iso(),
+                        }
+                    },
+                    upsert=True,
+                )
+                for name in sorted(suppliers)
+            ],
+            ordered=False,
+        )
+
+
+def inventory_product_for_line(line):
+    sku = str(line.get("inventorySku") or line.get("sku") or "").strip().upper()
+    if sku:
+        product = inventory_products.find_one({"sku": sku}, {"_id": 0})
+        if product:
+            return product
+    name = normalize_inventory_text(line.get("name") or line.get("label"))
+    if not name:
+        return None
+    matches = list(inventory_products.find({}, {"_id": 0}).limit(1000))
+    exact = [item for item in matches if normalize_inventory_text(item.get("menuName") or item.get("name")) == name]
+    return exact[0] if len(exact) == 1 else None
+
+
+def apply_inventory_sale(lines, reference):
+    impact = []
+    movement_rows = []
+    for line in lines:
+        if line.get("haus") or line.get("wr"):
+            continue
+        sold_qty = max(0, as_number(line.get("qty"), 1))
+        if sold_qty <= 0:
+            continue
+        product = inventory_product_for_line(line)
+        if not product:
+            continue
+        bom = product.get("bom") if isinstance(product.get("bom"), list) else []
+        targets = []
+        if bom:
+            for component in bom:
+                component_sku = str(component.get("sku") or "").strip().upper()
+                component_qty = max(0, as_number(component.get("qty"))) * sold_qty
+                if component_sku and component_qty:
+                    targets.append((component_sku, component_qty, product["sku"]))
+        else:
+            targets.append((product["sku"], sold_qty, ""))
+        for target_sku, quantity, recipe_sku in targets:
+            target = inventory_products.find_one({"sku": target_sku}, {"_id": 0})
+            if not target:
+                continue
+            before = as_number(target.get("qty"))
+            after = before - quantity
+            inventory_products.update_one(
+                {"sku": target_sku},
+                {"$set": {"qty": after, "updatedAt": now_iso()}},
+            )
+            record = {
+                "id": "MOV-" + uuid.uuid4().hex[:14],
+                "sku": target_sku,
+                "type": "sale",
+                "qty": -quantity,
+                "beforeQty": before,
+                "afterQty": after,
+                "reference": reference,
+                "recipeSku": recipe_sku,
+                "note": "POS sale" if not recipe_sku else f"BOM consumption for {recipe_sku}",
+                "createdAt": now_iso(),
+            }
+            movement_rows.append(record)
+            impact.append({"sku": target_sku, "qty": quantity, "recipeSku": recipe_sku})
+    if movement_rows:
+        inventory_movements.insert_many([row.copy() for row in movement_rows])
+    return impact
+
+
+def restore_inventory_impact(impact, reference):
+    restored = []
+    for item in impact or []:
+        sku = str(item.get("sku") or "").strip().upper()
+        quantity = max(0, as_number(item.get("qty")))
+        product = inventory_products.find_one({"sku": sku}, {"_id": 0})
+        if not product or not quantity:
+            continue
+        before = as_number(product.get("qty"))
+        after = before + quantity
+        inventory_products.update_one(
+            {"sku": sku},
+            {"$set": {"qty": after, "updatedAt": now_iso()}},
+        )
+        movement = {
+            "id": "MOV-" + uuid.uuid4().hex[:14],
+            "sku": sku,
+            "type": "void_restore",
+            "qty": quantity,
+            "beforeQty": before,
+            "afterQty": after,
+            "reference": reference,
+            "recipeSku": str(item.get("recipeSku") or ""),
+            "note": "Inventory restored by authorized Storn",
+            "createdAt": now_iso(),
+        }
+        inventory_movements.insert_one(movement.copy())
+        restored.append({"sku": sku, "qty": quantity})
+    return restored
+
+
+def receipt_summary():
+    paid = list(receipts.find({"status": "paid"}, {"_id": 0, "total": 1}))
+    voided = list(receipts.find({"status": "voided"}, {"_id": 0, "total": 1}))
+    paid_total = round(sum(as_number(row.get("total")) for row in paid), 2)
+    voided_total = round(sum(as_number(row.get("total")) for row in voided), 2)
+    return {
+        "paidCount": len(paid),
+        "voidedCount": len(voided),
+        "paidTotal": paid_total,
+        "voidedTotal": voided_total,
+        "netTotal": paid_total,
+    }
+
+
+for collection, key in (
+    (inventory_products, "sku"),
+    (inventory_movements, "id"),
+    (receipts, "id"),
+    (manager_users, "email"),
+):
+    collection.create_index(key, unique=True)
+login_attempts.create_index("identifier", unique=True)
+ensure_manager_user()
 
 
 def read_catalog():
@@ -255,6 +589,355 @@ async def create_command(request: Request):
     command = {**payload, "id": payload.get("commandId") or uuid.uuid4().hex, "createdAt": now_iso()}
     commands.insert_one(command.copy())
     return {"ok": True, "commandId": command["id"]}
+
+
+@app.post("/api/auth/manager-login", response_model=ManagerLoginResponse)
+async def manager_login(request: Request):
+    payload = await request.json()
+    email = str(payload.get("email") or "").strip().lower()
+    password = str(payload.get("password") or "")
+    identifier = f"{request.client.host if request.client else 'unknown'}:{email}"
+    attempt = login_attempts.find_one({"identifier": identifier}, {"_id": 0})
+    if attempt and attempt.get("lockedUntil") and attempt["lockedUntil"] > datetime.now(timezone.utc):
+        raise HTTPException(status_code=429, detail="Manager login temporarily locked")
+    manager = manager_users.find_one({"email": email, "active": True}, {"_id": 0})
+    valid = bool(manager and bcrypt.checkpw(password.encode("utf-8"), manager["passwordHash"].encode("utf-8")))
+    if not valid:
+        failures = int((attempt or {}).get("failures") or 0) + 1
+        update = {"identifier": identifier, "failures": failures, "updatedAt": datetime.now(timezone.utc)}
+        if failures >= 5:
+            update["lockedUntil"] = datetime.now(timezone.utc) + timedelta(minutes=15)
+        login_attempts.replace_one({"identifier": identifier}, update, upsert=True)
+        raise HTTPException(status_code=401, detail="Invalid manager credentials")
+    login_attempts.delete_one({"identifier": identifier})
+    public_manager = {key: value for key, value in manager.items() if key != "passwordHash"}
+    receipt_audits.insert_one(
+        {
+            "id": "AUD-" + uuid.uuid4().hex[:14],
+            "type": "manager_authorized",
+            "managerId": manager["id"],
+            "managerEmail": manager["email"],
+            "createdAt": now_iso(),
+        }
+    )
+    return {"ok": True, "accessToken": create_manager_token(manager), "manager": public_manager}
+
+
+@app.get("/api/inventory", response_model=InventoryResponse)
+def get_inventory(search: str = Query(default=""), limit: int = Query(default=1000, ge=1, le=2000)):
+    ensure_inventory_seeded()
+    query = {}
+    if search.strip():
+        query = {"$or": [{field: {"$regex": re.escape(search.strip()), "$options": "i"}} for field in ("sku", "name", "category", "supplier")]}
+    products = list(inventory_products.find(query, {"_id": 0}).sort("name", 1).limit(limit))
+    suppliers = list(inventory_suppliers.find({}, {"_id": 0}).sort("name", 1).limit(500))
+    summary = {
+        "productCount": len(products),
+        "stockUnits": round(sum(as_number(item.get("qty")) for item in products), 2),
+        "stockValue": round(sum(as_number(item.get("qty")) * as_number(item.get("cost")) for item in products), 2),
+        "lowStockCount": sum(1 for item in products if as_number(item.get("qty")) <= as_number(item.get("min"))),
+    }
+    return {"ok": True, "products": products, "suppliers": suppliers, "summary": summary}
+
+
+@app.put("/api/inventory/products/{sku}", response_model=InventoryProductResponse)
+async def put_inventory_product(sku: str, request: Request):
+    ensure_inventory_seeded()
+    payload = await request.json()
+    current = inventory_products.find_one({"sku": sku.strip().upper()}, {"_id": 0})
+    timestamp = now_iso()
+    data = dict(current or {})
+    data.update(
+        {
+            "sku": sku.strip().upper(),
+            "name": str(payload.get("name") or data.get("name") or "").strip(),
+            "menuName": str(payload.get("menuName") or payload.get("name") or data.get("menuName") or data.get("name") or "").strip(),
+            "category": str(payload.get("category") or data.get("category") or "").strip(),
+            "menuCategory": str(payload.get("menuCategory") or payload.get("category") or data.get("menuCategory") or "").strip().upper(),
+            "supplier": str(payload.get("supplier") if "supplier" in payload else data.get("supplier") or "").strip(),
+            "unit": str(payload.get("unit") or data.get("unit") or "pz").strip(),
+            "pack": str(payload.get("pack") if "pack" in payload else data.get("pack") or "").strip(),
+            "qty": as_number(payload.get("qty") if "qty" in payload else data.get("qty")),
+            "min": max(0, as_number(payload.get("min") if "min" in payload else data.get("min"))),
+            "ideal": max(0, as_number(payload.get("ideal") if "ideal" in payload else data.get("ideal"))),
+            "price": max(0, as_number(payload.get("price") if "price" in payload else data.get("price"))),
+            "cost": max(0, as_number(payload.get("cost") if "cost" in payload else data.get("cost"))),
+            "avgCost": max(0, as_number(payload.get("cost") if "cost" in payload else data.get("avgCost"))),
+            "image": str(payload.get("image") if "image" in payload else data.get("image") or "").strip(),
+            "recipeText": str(payload.get("recipeText") if "recipeText" in payload else data.get("recipeText") or "").strip(),
+            "bom": payload.get("bom") if isinstance(payload.get("bom"), list) else data.get("bom", []),
+            "active": bool(payload.get("active", data.get("active", True))),
+            "inventoryOnly": bool(payload.get("inventoryOnly", data.get("inventoryOnly", False))),
+            "updatedAt": timestamp,
+            "createdAt": data.get("createdAt") or timestamp,
+        }
+    )
+    if not data["sku"] or not data["name"]:
+        raise HTTPException(status_code=400, detail="SKU and name are required")
+    inventory_products.replace_one({"sku": data["sku"]}, data, upsert=True)
+    return {"ok": True, "product": data}
+
+
+@app.post("/api/inventory/migrate", response_model=InventoryResponse)
+async def migrate_legacy_inventory(request: Request):
+    payload = await request.json()
+    marker = receipt_audits.find_one({"type": "inventory_legacy_migration"}, {"_id": 0})
+    if marker:
+        return get_inventory(search="", limit=2000)
+    legacy_products = payload.get("products") if isinstance(payload.get("products"), list) else []
+    legacy_suppliers = payload.get("suppliers") if isinstance(payload.get("suppliers"), list) else []
+    legacy_movements = payload.get("movements") if isinstance(payload.get("movements"), list) else []
+    migrated_products = 0
+    for raw in legacy_products[:2000]:
+        sku = str(raw.get("sku") or "").strip().upper()
+        name = str(raw.get("name") or raw.get("menuName") or "").strip()
+        if not sku or not name:
+            continue
+        current = inventory_products.find_one({"sku": sku}, {"_id": 0}) or {}
+        merged = dict(current)
+        merged.update(
+            {
+                "sku": sku,
+                "name": name,
+                "menuName": str(raw.get("menuName") or name).strip(),
+                "category": str(raw.get("category") or current.get("category") or "").strip(),
+                "menuCategory": str(raw.get("menuCategory") or raw.get("category") or current.get("menuCategory") or "").strip().upper(),
+                "supplier": str(raw.get("supplier") or current.get("supplier") or "").strip(),
+                "unit": str(raw.get("unit") or current.get("unit") or "pz").strip(),
+                "pack": str(raw.get("pack") or current.get("pack") or "").strip(),
+                "qty": as_number(raw.get("qty"), current.get("qty", 0)),
+                "min": max(0, as_number(raw.get("min"), current.get("min", 0))),
+                "ideal": max(0, as_number(raw.get("ideal"), current.get("ideal", 0))),
+                "price": max(0, as_number(raw.get("price"), current.get("price", 0))),
+                "cost": max(0, as_number(raw.get("cost"), current.get("cost", 0))),
+                "avgCost": max(0, as_number(raw.get("avgCost"), raw.get("cost", current.get("avgCost", 0)))),
+                "image": str(raw.get("image") or current.get("image") or "").strip(),
+                "recipeText": str(raw.get("recipeText") or raw.get("technicalSheet") or current.get("recipeText") or "").strip(),
+                "bom": raw.get("bom") if isinstance(raw.get("bom"), list) else current.get("bom", []),
+                "active": bool(raw.get("active", current.get("active", True))),
+                "inventoryOnly": bool(raw.get("inventoryOnly", current.get("inventoryOnly", False))),
+                "createdAt": current.get("createdAt") or now_iso(),
+                "updatedAt": now_iso(),
+                "migrationSource": "marina_inventory_products_v1",
+            }
+        )
+        inventory_products.replace_one({"sku": sku}, merged, upsert=True)
+        migrated_products += 1
+    for raw in legacy_suppliers[:500]:
+        name = str(raw.get("name") or "").strip()
+        if not name:
+            continue
+        supplier = {
+            "id": str(raw.get("id") or "SUP-" + uuid.uuid4().hex[:10]),
+            "name": name,
+            "email": str(raw.get("email") or "").strip(),
+            "phone": str(raw.get("phone") or "").strip(),
+            "notes": str(raw.get("notes") or "").strip(),
+            "createdAt": str(raw.get("createdAt") or now_iso()),
+            "updatedAt": now_iso(),
+        }
+        inventory_suppliers.replace_one({"name": name}, supplier, upsert=True)
+    for raw in legacy_movements[:3000]:
+        movement_id = str(raw.get("id") or "MOV-" + uuid.uuid4().hex[:14])
+        movement = {
+            "id": movement_id,
+            "sku": str(raw.get("sku") or "").strip().upper(),
+            "type": str(raw.get("type") or "legacy"),
+            "qty": as_number(raw.get("qty")),
+            "beforeQty": as_number(raw.get("beforeQty")),
+            "afterQty": as_number(raw.get("afterQty")),
+            "reference": str(raw.get("reference") or raw.get("ref") or "LEGACY"),
+            "note": str(raw.get("note") or "Legacy movement migration"),
+            "createdAt": str(raw.get("createdAt") or raw.get("at") or now_iso()),
+        }
+        if movement["sku"]:
+            inventory_movements.replace_one({"id": movement_id}, movement, upsert=True)
+    receipt_audits.insert_one(
+        {
+            "id": "AUD-" + uuid.uuid4().hex[:14],
+            "type": "inventory_legacy_migration",
+            "productCount": migrated_products,
+            "supplierCount": len(legacy_suppliers),
+            "movementCount": len(legacy_movements),
+            "createdAt": now_iso(),
+        }
+    )
+    return get_inventory(search="", limit=2000)
+
+
+@app.post("/api/inventory/products/{sku}/adjust", response_model=InventoryProductResponse)
+async def adjust_inventory_product(sku: str, request: Request):
+    payload = await request.json()
+    delta = as_number(payload.get("delta"))
+    if not delta:
+        raise HTTPException(status_code=400, detail="A non-zero adjustment is required")
+    reason = str(payload.get("reason") or "Manual CEO360 adjustment").strip()
+    with LOCK:
+        current = inventory_products.find_one({"sku": sku.strip().upper()}, {"_id": 0})
+        if not current:
+            raise HTTPException(status_code=404, detail="Inventory product not found")
+        before = as_number(current.get("qty"))
+        after = before + delta
+        product = inventory_products.find_one_and_update(
+            {"sku": current["sku"]},
+            {"$set": {"qty": after, "updatedAt": now_iso()}},
+            projection={"_id": 0},
+            return_document=ReturnDocument.AFTER,
+        )
+        movement = {
+            "id": "MOV-" + uuid.uuid4().hex[:14],
+            "sku": current["sku"],
+            "type": "adjustment_in" if delta > 0 else "adjustment_out",
+            "qty": delta,
+            "beforeQty": before,
+            "afterQty": after,
+            "reference": str(payload.get("reference") or "CEO360"),
+            "note": reason,
+            "createdAt": now_iso(),
+        }
+        inventory_movements.insert_one(movement.copy())
+    return {"ok": True, "product": product}
+
+
+@app.get("/api/inventory/movements", response_model=InventoryMovementsResponse)
+def get_inventory_movements(sku: str = Query(default=""), limit: int = Query(default=300, ge=1, le=2000)):
+    query = {"sku": sku.strip().upper()} if sku.strip() else {}
+    rows = list(inventory_movements.find(query, {"_id": 0}).sort("createdAt", -1).limit(limit))
+    return {"ok": True, "movements": rows}
+
+
+@app.post("/api/inventory/suppliers", response_model=SupplierResponse)
+async def save_inventory_supplier(request: Request):
+    payload = await request.json()
+    name = str(payload.get("name") or "").strip()
+    if not name:
+        raise HTTPException(status_code=400, detail="Supplier name is required")
+    current = inventory_suppliers.find_one({"name": name}, {"_id": 0})
+    supplier = {
+        "id": str(payload.get("id") or (current or {}).get("id") or "SUP-" + uuid.uuid4().hex[:10]),
+        "name": name,
+        "email": str(payload.get("email") or "").strip(),
+        "phone": str(payload.get("phone") or "").strip(),
+        "notes": str(payload.get("notes") or "").strip(),
+        "createdAt": (current or {}).get("createdAt") or now_iso(),
+        "updatedAt": now_iso(),
+    }
+    inventory_suppliers.replace_one({"name": name}, supplier, upsert=True)
+    return {"ok": True, "supplier": supplier}
+
+
+@app.get("/api/receipts", response_model=ReceiptsResponse)
+def get_receipts(limit: int = Query(default=100, ge=1, le=1000)):
+    rows = list(receipts.find({}, {"_id": 0}).sort("createdAt", -1).limit(limit))
+    return {"ok": True, "receipts": rows, "summary": receipt_summary()}
+
+
+@app.post("/api/receipts", response_model=ReceiptResponse)
+async def create_receipt(request: Request):
+    payload = await request.json()
+    receipt_id = str(payload.get("id") or "RG-" + uuid.uuid4().hex[:14]).strip()
+    existing = receipts.find_one({"id": receipt_id}, {"_id": 0})
+    if existing:
+        return {"ok": True, "receipt": existing}
+    lines = payload.get("lines") if isinstance(payload.get("lines"), list) else []
+    if not lines:
+        raise HTTPException(status_code=400, detail="Receipt lines are required")
+    total = round(as_number(payload.get("total"), sum(as_number(line.get("price")) * as_number(line.get("qty"), 1) for line in lines)), 2)
+    timestamp = now_iso()
+    with LOCK:
+        impact = apply_inventory_sale(lines, receipt_id)
+        receipt = {
+            "id": receipt_id,
+            "saleRef": str(payload.get("saleRef") or receipt_id),
+            "abhol": int(as_number(payload.get("abhol"))),
+            "table": str(payload.get("table") or "").strip(),
+            "paymentMethod": str(payload.get("paymentMethod") or "BAR").strip().upper(),
+            "status": "paid",
+            "lines": lines,
+            "total": total,
+            "inventoryImpact": impact,
+            "copyCount": 0,
+            "kdsOrderIds": payload.get("kdsOrderIds") if isinstance(payload.get("kdsOrderIds"), list) else [],
+            "createdAt": timestamp,
+            "paidAt": timestamp,
+            "updatedAt": timestamp,
+        }
+        receipts.insert_one(receipt.copy())
+        receipt_audits.insert_one(
+            {"id": "AUD-" + uuid.uuid4().hex[:14], "type": "receipt_paid", "receiptId": receipt_id, "amount": total, "createdAt": timestamp}
+        )
+    return {"ok": True, "receipt": receipt}
+
+
+@app.post("/api/receipts/{receipt_id}/copies", response_model=ReceiptResponse)
+async def create_receipt_copy(receipt_id: str, request: Request):
+    payload = await request.json()
+    method = str(payload.get("method") or "pos_overlay").strip()
+    receipt = receipts.find_one_and_update(
+        {"id": receipt_id},
+        {"$inc": {"copyCount": 1}, "$set": {"lastCopyAt": now_iso(), "lastCopyMethod": method, "updatedAt": now_iso()}},
+        projection={"_id": 0},
+        return_document=ReturnDocument.AFTER,
+    )
+    if not receipt:
+        raise HTTPException(status_code=404, detail="Receipt not found")
+    receipt_audits.insert_one(
+        {"id": "AUD-" + uuid.uuid4().hex[:14], "type": "receipt_copy", "receiptId": receipt_id, "method": method, "createdAt": now_iso()}
+    )
+    return {"ok": True, "receipt": receipt}
+
+
+@app.post("/api/receipts/{receipt_id}/void", response_model=ReceiptResponse)
+async def void_receipt(receipt_id: str, request: Request):
+    manager = require_manager(request)
+    payload = await request.json()
+    reason = str(payload.get("reason") or "").strip()
+    if not reason:
+        raise HTTPException(status_code=400, detail="Storn reason is required")
+    with LOCK:
+        current = receipts.find_one({"id": receipt_id}, {"_id": 0})
+        if not current:
+            raise HTTPException(status_code=404, detail="Receipt not found")
+        if current.get("status") == "voided":
+            raise HTTPException(status_code=409, detail="Receipt is already voided")
+        if current.get("status") != "paid":
+            raise HTTPException(status_code=409, detail="Only paid receipts can be voided")
+        restored = restore_inventory_impact(current.get("inventoryImpact", []), f"STORN-{receipt_id}")
+        updates = {
+            "status": "voided",
+            "voidedAt": now_iso(),
+            "voidReason": reason,
+            "voidManagerId": manager["id"],
+            "voidManagerEmail": manager["email"],
+            "inventoryRestored": restored,
+            "updatedAt": now_iso(),
+        }
+        receipt = receipts.find_one_and_update(
+            {"id": receipt_id, "status": "paid"},
+            {"$set": updates},
+            projection={"_id": 0},
+            return_document=ReturnDocument.AFTER,
+        )
+        receipt_audits.insert_one(
+            {
+                "id": "AUD-" + uuid.uuid4().hex[:14],
+                "type": "authorized_storn",
+                "receiptId": receipt_id,
+                "managerId": manager["id"],
+                "managerEmail": manager["email"],
+                "reason": reason,
+                "amount": current.get("total", 0),
+                "restored": restored,
+                "createdAt": now_iso(),
+            }
+        )
+        station_ids = [str(value) for value in current.get("kdsOrderIds", []) if value]
+        if station_ids:
+            kds_orders.update_many(
+                {"id": {"$in": station_ids}},
+                {"$set": {"status": "voided", "voidedAt": now_iso(), "voidedBy": manager["email"], "voidReceiptId": receipt_id}},
+            )
+    return {"ok": True, "receipt": receipt}
 
 
 @app.get("/api/hub/config")

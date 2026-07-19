@@ -1,0 +1,56 @@
+{
+  "summary": "Executed P0 acceptance regression for auth, inventory, receipt lifecycle, shell order, iframe/direct/kiosk-like UI modes, and RG KOPIE print/void flows on public preview URL. Core POS→RG KOPIE→CEO inventory paths are working, but auth hardening requirements still have blocking gaps.",
+  "backend_issues": {
+    "critical": [
+      {
+        "endpoint": "/api/auth/manager-login",
+        "issue": "Brute-force lockout expectation failed in public-path test: 6th invalid login remained 401 instead of 429.",
+        "priority": "CRITICAL"
+      },
+      {
+        "endpoint": "/api/auth/manager-login (CORS preflight)",
+        "issue": "CORS credentials mode is not enabled (no Access-Control-Allow-Credentials:true; origin is wildcard).",
+        "priority": "CRITICAL"
+      }
+    ],
+    "minor": [
+      {
+        "endpoint": "/api/auth/manager-login",
+        "issue": "Login response has no app auth httpOnly session cookie; only Cloudflare __cf_bm cookie present."
+      }
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_zlina_p0_acceptance.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "Enable credentialed CORS for explicit allowed origins in backend auth path (no wildcard when credentials are required).",
+    "Stabilize brute-force lockout keying behind proxy/CDN (current identifier likely unstable via client host variation).",
+    "If cookie-based auth is expected by requirement, set backend-managed httpOnly auth cookie on manager login; otherwise update acceptance criteria/documentation to token-only flow."
+  ],
+  "critical_code_review_comments": [
+    "backend/server.py sets allow_credentials=False while auth acceptance requires credentialed CORS.",
+    "Lockout identifier uses request.client.host + email; behind ingress/CDN this may not be deterministic for repeated attacker attempts.",
+    "zlina_ready_centrale_pos.html and ceo360_control_center.html remain very large, highly layered files; regression and selector drift risk is high."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_zlina_p0_acceptance.py",
+    "/app/test_reports/iteration_10.json"
+  ],
+  "success_rate": {
+    "backend": "60%",
+    "frontend": "92%"
+  },
+  "test_credentials": "Used /app/memory/test_credentials.md manager account: manager@zlina.local / ZlinaAdmin123!",
+  "seed_data_creation": "Created test SKUs, receipt, and KDS station orders via API for lifecycle validation (prefix TEST- and RG-TEST-).",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Shell still shows exactly 7 modules in correct order and no HUB duplicate. POS direct has RG KOPIE button and no btnMagazzino element. CEO360 inventory loads Mongo-backed rows (566 observed). RG KOPIE in shell supports history and both print actions. Backend test file includes full paid->copy->authorized void->inventory restore->KDC/DRK sync regression path.",
+  "rca of the issue": "Auth lockout likely fails in public ingress path because identifier is derived from request.client.host plus email; if host changes per request/proxy, failures do not accumulate on one key. CORS/auth mismatch is direct configuration-level: allow_credentials is false and responses expose wildcard-origin style headers, which cannot satisfy credentialed auth flow requirements."
+}
