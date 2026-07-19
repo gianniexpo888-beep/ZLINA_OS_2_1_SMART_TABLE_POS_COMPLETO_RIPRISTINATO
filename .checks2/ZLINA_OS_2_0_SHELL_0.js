@@ -1,0 +1,1 @@
+if(location.protocol.indexOf('http')===0){localStorage.setItem('kdc_server_url',location.origin)}

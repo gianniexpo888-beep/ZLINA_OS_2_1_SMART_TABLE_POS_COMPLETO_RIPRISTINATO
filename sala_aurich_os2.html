@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ZLINA OS 2.0 — Sala Aurich</title>
 <style>
-:root{--bg:#07101d;--panel:#0e1830;--line:#293a63;--green:#8ef28f;--blue:#62a8ff;--orange:#ffb44b;--red:#ef5a5a;--text:#f3f7ff;--muted:#9fb0c8}
-*{box-sizing:border-box} body{margin:0;background:radial-gradient(circle at top,#13203d,#07101d 45%);color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif;min-height:100vh;overflow:auto}
-header{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:18px 24px;background:rgba(7,16,29,.96);border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
-h1{margin:0;font-size:30px} .sub{color:var(--muted);font-size:13px;margin-top:4px}
-.actions{display:flex;gap:10px;flex-wrap:wrap} button{border:0;border-radius:13px;padding:12px 16px;font-weight:900;cursor:pointer;background:#1c2b4b;color:white} button.primary{background:linear-gradient(180deg,#71d77b,#45a85c);color:#04120a} button.blue{background:linear-gradient(180deg,#69b2ff,#3a76d5)} button.orange{background:linear-gradient(180deg,#ffc05b,#e08a20);color:#1c1100} button.red{background:linear-gradient(180deg,#ff7777,#cb3131)}
-main{display:grid;grid-template-columns:minmax(900px,1fr) 330px;gap:16px;padding:16px;min-width:1220px}
-.map{position:relative;height:920px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(180deg,#101a2f 0 18%,#16202e 18% 69%,#0b1611 69% 100%);overflow:hidden}
+:root{--bg:#0a0e17;--panel:#111827;--line:rgba(255,255,255,.1);--green:#10b981;--blue:#2563eb;--orange:#facc15;--red:#dc2626;--text:#f8fafc;--muted:#94a3b8}
+*{box-sizing:border-box} body{margin:0;background:#0a0e17;color:var(--text);font-family:"IBM Plex Sans",Segoe UI,sans-serif;min-height:100vh;overflow:auto}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:20px 24px;background:rgba(10,14,23,.94);border-bottom:1px solid var(--line);backdrop-filter:blur(12px)}
+h1{font-family:"Arial Narrow",sans-serif;margin:0;font-size:34px;letter-spacing:-1px} .sub{color:var(--muted);font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin-top:6px}
+.actions{display:flex;gap:10px;flex-wrap:wrap} button{border:1px solid var(--line);border-radius:8px;padding:12px 16px;font-weight:900;cursor:pointer;background:#172033;color:white;transition:transform .16s ease,background-color .16s ease}button:hover{transform:translateY(-2px)} button.primary{background:var(--green);color:#04120a} button.blue{background:var(--blue)} button.orange{background:var(--orange);color:#1c1100} button.red{background:var(--red)}
+main{display:grid;grid-template-columns:minmax(720px,1fr) 340px;gap:16px;padding:16px;min-width:0}
+.map{position:relative;height:min(920px,calc(100vh - 118px));min-height:680px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,#101827 0 18%,#151d2a 18% 69%,#0d1713 69% 100%);overflow:hidden}
 .service-wall{position:absolute;left:2.5%;right:2.5%;top:2%;height:11%;display:grid;grid-template-columns:22% 54% 22%;gap:1%}
 .service{border:1px solid rgba(86,226,125,.38);border-radius:18px;background:linear-gradient(180deg,#0e2021,#09131b);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .service b{font-size:19px;letter-spacing:1.4px} .service small{color:#9df3a4;margin-top:6px;font-weight:800}
@@ -20,21 +20,21 @@ main{display:grid;grid-template-columns:minmax(900px,1fr) 330px;gap:16px;padding
 .divider{position:absolute;top:21%;height:44%;border-left:2px dashed rgba(255,255,255,.14)} .d1{left:34%} .d2{left:64%}
 .terrace{position:absolute;left:2.5%;right:2.5%;top:70%;bottom:4%;border:1px solid rgba(86,226,125,.28);border-radius:18px;background:linear-gradient(180deg,#0f1e18,#08110d)} .terrace-title{position:absolute;left:4%;top:72%;color:#98f49b;font-size:13px;font-weight:1000;letter-spacing:1.6px}
 .entrance{position:absolute;left:50%;bottom:.7%;transform:translateX(-50%);color:#a5ff76;font-weight:1000;letter-spacing:1.4px;text-align:center} .entrance:before{content:"▲";display:block;font-size:23px;line-height:18px}
-.table{position:absolute;transform:translate(-50%,-50%);width:76px;height:64px;border-radius:16px;border:2px solid rgba(255,255,255,.15);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font-weight:1000;box-shadow:0 8px 18px rgba(0,0,0,.3);user-select:none}
+.table{position:absolute;transform:translate(-50%,-50%);width:76px;height:64px;border-radius:14px;border:1px solid rgba(255,255,255,.18);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font-weight:1000;box-shadow:0 10px 28px rgba(0,0,0,.3),inset 0 1px rgba(255,255,255,.2);user-select:none;transition:transform .16s ease,box-shadow .16s ease}.table:hover{transform:translate(-50%,-54%) scale(1.04)}
 .table small{font-size:10px;margin-top:4px} .free{background:linear-gradient(180deg,#97ed9b,#55c870);color:#07120a} .occupied{background:linear-gradient(180deg,#ff7474,#d43f3f)} .bill{background:linear-gradient(180deg,#ffd56c,#e8a126);color:#1b1200} .active{background:linear-gradient(180deg,#6cd6ee,#318bb0);box-shadow:0 0 0 4px rgba(117,218,255,.25),0 0 26px rgba(117,218,255,.55)}
 aside{display:flex;flex-direction:column;gap:14px} .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px} .card h2,.card h3{margin:0 0 12px} .big{font-size:34px;font-weight:1000} .meta{color:var(--muted);font-size:13px;line-height:1.6} .status-row{display:grid;grid-template-columns:1fr 1fr;gap:8px} .status-btn{padding:10px;border-radius:12px;text-align:center;font-weight:900;cursor:pointer} .status-btn.free{background:#245936} .status-btn.occupied{background:#6a2929} .status-btn.bill{background:#695018} .status-btn.active{background:#24506a}
 .log{max-height:220px;overflow:auto;font-size:12px;color:var(--muted);line-height:1.5} .kbd{font-family:monospace;background:#071025;border:1px solid #2c3d63;padding:2px 6px;border-radius:6px}
-@media(max-width:1400px){main{grid-template-columns:minmax(850px,1fr) 300px}}
+@media(max-width:1100px){header{align-items:flex-start;gap:16px;flex-direction:column}main{grid-template-columns:1fr}.map{height:760px}aside{display:grid;grid-template-columns:repeat(2,1fr)}}@media(max-width:650px){main{padding:8px}.map{min-width:720px}main{overflow:auto}aside{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <header>
   <div><h1>ZLINA OS 2.0 — Sala Aurich</h1><div class="sub">Modulo indipendente · Digital Twin operativo · DataBus locale</div></div>
   <div class="actions">
-    <button class="blue" onclick="openPOS()">Apri POS</button>
-    <button class="primary" onclick="saveAll()">Salva sala</button>
-    <button class="orange" onclick="exportData()">Esporta JSON</button>
-    <button class="red" onclick="resetSala()">Reset sala</button>
+    <button class="blue" data-testid="sala-open-pos-button" onclick="openPOS()">Apri POS</button>
+    <button class="primary" data-testid="sala-save-button" onclick="saveAll()">Salva sala</button>
+    <button class="orange" data-testid="sala-export-button" onclick="exportData()">Esporta JSON</button>
+    <button class="red" data-testid="sala-reset-button" onclick="resetSala()">Reset sala</button>
   </div>
 </header>
 <main>
@@ -53,12 +53,12 @@ aside{display:flex;flex-direction:column;gap:14px} .card{background:var(--panel)
     <div class="entrance">INGRESSO</div>
   </section>
   <aside>
-    <div class="card"><h2>Tavolo attivo</h2><div class="big" id="activeId">T01</div><div class="meta" id="activeMeta"></div></div>
+    <div class="card" data-testid="sala-active-table-card"><h2>Tavolo attivo</h2><div class="big" id="activeId" data-testid="sala-active-table-id">T01</div><div class="meta" id="activeMeta" data-testid="sala-active-table-details"></div></div>
     <div class="card"><h3>Stato tavolo</h3><div class="status-row">
-      <div class="status-btn free" onclick="setStatus('free')">Libero</div>
-      <div class="status-btn occupied" onclick="setStatus('occupied')">Occupato</div>
-      <div class="status-btn bill" onclick="setStatus('bill')">Conto</div>
-      <div class="status-btn active" onclick="setStatus('active')">Attivo</div>
+      <div class="status-btn free" role="button" tabindex="0" data-testid="sala-set-free-button" onclick="setStatus('free')">Libero</div>
+      <div class="status-btn occupied" role="button" tabindex="0" data-testid="sala-set-occupied-button" onclick="setStatus('occupied')">Occupato</div>
+      <div class="status-btn bill" role="button" tabindex="0" data-testid="sala-set-bill-button" onclick="setStatus('bill')">Conto</div>
+      <div class="status-btn active" role="button" tabindex="0" data-testid="sala-set-active-button" onclick="setStatus('active')">Attivo</div>
     </div></div>
     <div class="card"><h3>Smart Table</h3><div class="meta" id="smartMeta"></div></div>
     <div class="card"><h3>DataBus</h3><div class="meta">Canale: <span class="kbd">zlina_os2_databus_events</span></div><div class="log" id="busLog"></div></div>
@@ -124,6 +124,7 @@ function render(){
     const el=document.createElement("div");
     el.className="table "+live.status;
     el.dataset.tableId=t.id;
+    el.dataset.testid="sala-table-"+t.id.toLowerCase()+"-button";
     el.style.left=t.x+"%"; el.style.top=t.y+"%";
     const amount=live.amount>0 ? "<small>€ "+live.amount.toFixed(2)+"</small>" : "<small>"+t.seats+" posti</small>";
     el.innerHTML="<div>"+t.id+"</div>"+amount;
@@ -180,6 +181,17 @@ function exportData(){
   const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="zlina_os2_sala_aurich.json"; a.click();
 }
 function renderBus(){ document.getElementById("busLog").innerHTML=loadBus().slice(0,20).map(e=>`<div>${new Date(e.createdAt).toLocaleTimeString()} · ${e.type}</div>`).join(""); }
+let lastRemoteOrders="";
+async function syncRemoteOrders(){
+  if(location.protocol==="file:")return;
+  try{
+    const response=await fetch("/api/table-orders",{cache:"no-store"});
+    if(!response.ok)return;
+    const data=await response.json();
+    const stamp=JSON.stringify(data.orders||{});
+    if(stamp!==lastRemoteOrders){lastRemoteOrders=stamp;const local=loadOrders();Object.keys(data.orders||{}).forEach(id=>{const a=data.orders[id],b=local[id];if(!b||(Date.parse(a.updatedAt||0)||0)>(Date.parse(b.updatedAt||0)||0))local[id]=a});saveOrders(local);render()}
+  }catch(e){}
+}
 function openPOS(){
   try{
     if(window.parent && window.parent!==window && typeof window.parent.showModule==='function'){
@@ -196,7 +208,8 @@ document.addEventListener("DOMContentLoaded",()=>{
   window.addEventListener("storage",e=>{
     if(e.key===KEY_ORDERS || e.key===KEY_TABLES || e.key==="marina_sala_active_table")render();
   });
-  setInterval(render,1200);
+  syncRemoteOrders();
+  setInterval(syncRemoteOrders,1500);
 });
 </script>
 </body>

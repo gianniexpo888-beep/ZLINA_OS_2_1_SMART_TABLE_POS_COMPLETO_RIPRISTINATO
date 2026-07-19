@@ -6,25 +6,25 @@
 <title>ZLINA OS 2.0 — Shared Core</title>
 <style>
 :root{
-  --bg:#07101d;--panel:#0d1830;--line:#263b62;--text:#f4f8ff;
-  --muted:#9db0c8;--green:#77e88a;--blue:#67a9ff;
+  --bg:#0a0e17;--panel:#111827;--line:rgba(255,255,255,.1);--text:#f8fafc;
+  --muted:#94a3b8;--green:#10b981;--blue:#2563eb;--red:#dc2626;
 }
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif}
-body{display:grid;grid-template-columns:230px 1fr}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:"IBM Plex Sans","Segoe UI",sans-serif}
+body{display:grid;grid-template-columns:248px 1fr}
 aside{
-  background:linear-gradient(180deg,#0d1930,#07101d);
-  border-right:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;gap:12px
+  background:#0d1422;border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;gap:20px
 }
-.brand{padding:6px 8px 16px;border-bottom:1px solid var(--line)}
-.brand h1{font-size:24px;margin:0}.brand small{color:var(--muted)}
+.brand{padding:4px 8px 20px;border-bottom:1px solid var(--line)}
+.brand h1{font-family:"Arial Narrow",sans-serif;font-size:29px;letter-spacing:-1px;margin:0}.brand small{color:var(--muted);text-transform:uppercase;letter-spacing:.18em;font-size:9px}
 .nav{display:flex;flex-direction:column;gap:8px;overflow:auto}
 button{
-  width:100%;border:1px solid #263c62;border-radius:14px;padding:13px 14px;
-  background:#101d36;color:#eef6ff;font-weight:900;text-align:left;cursor:pointer
+  width:100%;border:1px solid var(--line);border-radius:8px;padding:13px 14px;
+  background:#111827;color:#eef6ff;font-weight:800;text-align:left;cursor:pointer;letter-spacing:.01em;
+  transition:transform .18s ease,background-color .18s ease,border-color .18s ease
 }
-button:hover{filter:brightness(1.13)}
-button.active{background:linear-gradient(180deg,#69b0ff,#477fe1);color:#031121;border-color:#7fc2ff}
+button:hover{transform:translateX(3px);background:#172033;border-color:rgba(255,255,255,.22)}
+button.active{background:var(--red);color:white;border-color:#ef4444}
 .core{
   margin-top:auto;background:#091427;border:1px solid var(--line);border-radius:14px;padding:12px;
   color:var(--muted);font-size:12px;line-height:1.45
@@ -35,12 +35,14 @@ main{position:relative;min-width:0;min-height:0}
   position:absolute;inset:0;width:100%;height:100%;border:0;background:white;
   visibility:hidden;opacity:0;pointer-events:none
 }
-.frame.active{visibility:visible;opacity:1;pointer-events:auto}
+.frame{transition:opacity .2s ease}.frame.active{visibility:visible;opacity:1;pointer-events:auto}
 .topbar{
   position:absolute;z-index:50;right:12px;top:10px;display:flex;gap:8px;pointer-events:none
 }
-.badge{background:rgba(7,16,29,.88);border:1px solid #2b4169;color:#cce0f6;border-radius:999px;padding:7px 11px;font-size:11px;font-weight:900}
+.badge{background:rgba(10,14,23,.9);border:1px solid var(--line);color:#e2e8f0;border-radius:999px;padding:8px 12px;font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.15em}
+@media(max-width:900px){body{grid-template-columns:1fr;grid-template-rows:auto 1fr}aside{padding:10px;border-right:0;border-bottom:1px solid var(--line);gap:8px}.brand,.core{display:none}.nav{flex-direction:row}.nav button{min-width:max-content;width:auto;padding:10px 12px}main{min-height:0}}
 </style>
+<script>if(location.protocol.indexOf('http')===0){localStorage.setItem('kdc_server_url',location.origin)}</script>
 </head>
 <body>
 <aside>
@@ -49,15 +51,15 @@ main{position:relative;min-width:0;min-height:0}
     <small>Un cervello · 8 tentacoli</small>
   </div>
   <div class="nav">
-    <button class="active" data-target="pos">🧾 POS — Cassa</button>
-    <button data-target="sala">🪑 Sala Aurich</button>
-    <button data-target="smart">📲 Smart Table</button>
-    <button data-target="hub">⚡ Hub Charge</button>
-    <button data-target="ceo">🧠 CEO360</button>
-    <button data-target="kdc">🍳 KDC</button>
-    <button data-target="cameriere">📱 Cameriere</button>
-    <button data-target="manager">📊 Manager</button>
-    <button data-target="drk">🖥️ DRK Monitor</button>
+    <button class="active" data-target="pos" data-testid="shell-open-pos-button">01&nbsp;&nbsp; POS — Cassa</button>
+    <button data-target="sala" data-testid="shell-open-sala-button">02&nbsp;&nbsp; Sala Aurich</button>
+    <button data-target="smart" data-testid="shell-open-smart-table-button">03&nbsp;&nbsp; Smart Table</button>
+    <button data-target="kdc" data-testid="shell-open-kdc-button">04&nbsp;&nbsp; Kitchen Display</button>
+    <button data-target="hub" data-testid="shell-open-hub-button">05&nbsp;&nbsp; Hub Charge</button>
+    <button data-target="ceo" data-testid="shell-open-ceo-button">06&nbsp;&nbsp; CEO360</button>
+    <button data-target="cameriere" data-testid="shell-open-waiter-button">07&nbsp;&nbsp; Cameriere</button>
+    <button data-target="manager" data-testid="shell-open-manager-button">08&nbsp;&nbsp; Manager</button>
+    <button data-target="drk" data-testid="shell-open-drk-button">09&nbsp;&nbsp; DRK Monitor</button>
   </div>
   <div class="core">
     <div><span class="dot"></span>Shared Core attivo</div>
@@ -67,12 +69,12 @@ main{position:relative;min-width:0;min-height:0}
 </aside>
 
 <main>
-  <div class="topbar"><div class="badge" id="currentModule">POS — Cassa</div></div>
+  <div class="topbar"><div class="badge" id="currentModule" data-testid="shell-current-module-label">POS — Cassa</div></div>
 
   <iframe id="pos" class="frame active" src="zlina_ready_centrale_pos.html"></iframe>
   <iframe id="sala" class="frame" src="sala_aurich_os2.html"></iframe>
   <iframe id="smart" class="frame" src="smart_table_kiosk.html"></iframe>
-  <iframe id="hub" class="frame" src="ceo360_control_center.html"></iframe>
+  <iframe id="hub" class="frame" src="hub_charge_os2.html"></iframe>
   <iframe id="ceo" class="frame" src="ceo360_control_center.html"></iframe>
   <iframe id="kdc" class="frame" src="kdc_kiosk_ready_home_checked_pos.html"></iframe>
   <iframe id="cameriere" class="frame" src="marina_app_cameriere.html"></iframe>

@@ -293,7 +293,7 @@
   <script>
     const CFG = {
       keyServerUrl: 'kdc_server_url',
-      defaultServerUrl: 'http://192.168.1.50:3000',
+      defaultServerUrl: location.protocol === 'file:' ? 'http://127.0.0.1:8080' : location.origin,
       fallbackLocalStorageKey: 'zlina_kds',
       station: 'kitchen',
       deviceName: 'KDC-MARINA-CUCINA-1'
@@ -517,7 +517,7 @@
       const src = orderSource(order);
       const lines = Array.isArray(order.lines) ? order.lines : [];
       return `
-        <div class="card ${normalizeStatus(order.status)} ${order.urgent ? 'urgent' : ''}" data-id="${order.id}">
+        <div class="card ${normalizeStatus(order.status)} ${order.urgent ? 'urgent' : ''}" data-id="${order.id}" data-testid="kdc-order-${String(order.id).replace(/[^a-zA-Z0-9-]/g,'-')}-card">
           <div class="card-header">
             <div>
               <div class="card-id">${order.id || ''}</div>
@@ -525,9 +525,9 @@
               <div class="card-time">${new Date(order.createdAt || Date.now()).toLocaleTimeString()} • ${statusLabel(order.status)}</div>
             </div>
             <div class="actions">
-              <button class="mini btn-urgent">${order.urgent ? '🚫' : '⚠️'}</button>
-              <button class="mini btn-detail">📋</button>
-              <button class="mini btn-next">${actionLabel(order.status)}</button>
+              <button class="mini btn-urgent" data-testid="kdc-order-${String(order.id).replace(/[^a-zA-Z0-9-]/g,'-')}-urgent-button">Urgenza</button>
+              <button class="mini btn-detail" data-testid="kdc-order-${String(order.id).replace(/[^a-zA-Z0-9-]/g,'-')}-detail-button">Dettagli</button>
+              <button class="mini btn-next" data-testid="kdc-order-${String(order.id).replace(/[^a-zA-Z0-9-]/g,'-')}-next-button">${actionLabel(order.status)}</button>
             </div>
           </div>
           ${order.note ? `<div class="note">⚠️ ${order.note}</div>` : ''}
@@ -687,6 +687,7 @@
 
     function setupRealtime(){
       if(location.protocol === 'file:') return;
+      if(serverUrl() === location.origin) return;
       const s = document.createElement('script');
       s.src = serverUrl() + '/socket.io/socket.io.js';
       s.onload = () => {
@@ -702,7 +703,7 @@
     }
 
     function startPolling(){
-      state.timer = setInterval(() => loadOrders(location.protocol === 'file:'), 250);
+      state.timer = setInterval(() => loadOrders(location.protocol === 'file:'), 1200);
     }
 
     async function init(){
@@ -712,7 +713,9 @@
       setupRealtime();
       await loadOrders();
       startPolling();
-      showToast('🚀 KDC Marina Official avviato', 'success');
+      document.querySelectorAll('button').forEach((button,index)=>{if(!button.dataset.testid)button.dataset.testid='kdc-control-'+index+'-button'});
+      ['netBadge','statNew','statPreparing','statReady','statServed','statUrgent'].forEach(id=>{const el=document.getElementById(id);if(el)el.dataset.testid='kdc-'+id.replace(/[A-Z]/g,m=>'-'+m.toLowerCase())});
+      showToast('KDC Marina Official avviato', 'success');
     }
 
     document.addEventListener('DOMContentLoaded', init);

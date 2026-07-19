@@ -4,46 +4,49 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ZLINA Smart Table</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#07101d;color:#f7f9ff;font-family:Segoe UI,Arial,sans-serif}
-header{position:sticky;top:0;background:#07101d;border-bottom:1px solid #294164;padding:18px;z-index:3}
-h1{margin:0}.sub{color:#8af28e;font-weight:800;margin-top:5px}main{padding:18px;max-width:1280px;margin:auto}
-.tabs{display:flex;gap:8px;overflow:auto;margin-bottom:15px}.tab{border:1px solid #294164;background:#122039;color:white;border-radius:999px;padding:12px 16px;font-weight:800;white-space:nowrap}.tab.active{background:#8af28e;color:#07101d}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}.card{background:#101b31;border:1px solid #294164;border-radius:18px;padding:16px;min-height:170px;display:flex;flex-direction:column}.card h3{margin:0 0 8px}.desc{color:#a8b7cd;flex:1}.bottom{display:flex;justify-content:space-between;align-items:center;margin-top:14px}.price{font-size:23px;color:#8af28e;font-weight:900}.add,.send{border:0;border-radius:12px;padding:12px 15px;font-weight:900}.add{background:#ff9f32}.cart{position:sticky;bottom:0;margin-top:18px;background:#0d1830;border:1px solid #294164;border-radius:18px;padding:15px;display:flex;justify-content:space-between;align-items:center}.send{background:#8af28e}
+:root{--ink:#0a0e17;--muted:#596579;--paper:#fafafa;--card:#fff;--line:rgba(10,14,23,.12);--red:#dc2626;--green:#047857}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#fafafa 0 65%,#f1f5f9 65%);color:var(--ink);font-family:"IBM Plex Sans","Segoe UI",sans-serif;min-height:100vh}
+header{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:end;gap:24px;padding:22px clamp(18px,4vw,54px);background:rgba(255,255,255,.82);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+h1{font-family:"Arial Narrow",sans-serif;font-size:clamp(32px,5vw,58px);line-height:.9;letter-spacing:-2px;margin:0}.eyebrow{font-size:10px;font-weight:900;letter-spacing:.22em;text-transform:uppercase;color:var(--red);margin-bottom:8px}.sub{font-weight:800;color:var(--muted)}
+main{padding:32px clamp(18px,4vw,54px) 130px;max-width:1500px;margin:auto}.tabs{display:flex;gap:8px;overflow:auto;padding-bottom:16px}.tab{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:11px 17px;font-weight:900;white-space:nowrap;cursor:pointer;transition:transform .18s ease,background-color .18s ease,color .18s ease}.tab:hover{transform:translateY(-2px)}.tab.active{background:var(--ink);color:white}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}.card{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;min-height:330px;box-shadow:0 18px 42px rgba(15,23,42,.08);animation:rise .45s both}.photo{aspect-ratio:4/3;background:#eef2f7 center/contain no-repeat}.body{padding:18px;display:flex;flex:1;flex-direction:column}.card h3{font-size:20px;margin:0 0 6px}.desc{color:var(--muted);font-size:14px;line-height:1.45;flex:1}.bottom{display:flex;justify-content:space-between;align-items:center;margin-top:20px}.price{font-size:22px;font-weight:1000}.add,.send{border:0;cursor:pointer;font-weight:1000;transition:transform .15s ease,background-color .15s ease}.add{width:48px;height:48px;border-radius:50%;background:var(--red);color:white;font-size:25px}.add:hover,.send:hover{transform:translateY(-2px)}
+.cart{position:fixed;z-index:8;left:50%;bottom:18px;transform:translateX(-50%);width:min(760px,calc(100% - 28px));background:rgba(10,14,23,.96);color:white;border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 24px 70px rgba(15,23,42,.35)}.cart-total{font-size:20px;font-weight:1000}.send{background:#fff;color:var(--ink);border-radius:12px;padding:14px 20px}.send:disabled{opacity:.45;cursor:not-allowed}.notice{position:fixed;right:20px;top:112px;z-index:9;padding:12px 16px;border-radius:12px;background:var(--green);color:white;font-weight:900;opacity:0;transform:translateY(-10px);transition:opacity .2s ease,transform .2s ease}.notice.show{opacity:1;transform:none}.empty{grid-column:1/-1;padding:70px 20px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:20px}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}@media(max-width:640px){header{align-items:flex-start;flex-direction:column}.grid{grid-template-columns:1fr 1fr}.card{min-height:260px}.body{padding:13px}.photo{aspect-ratio:1}.desc{display:none}.send{padding:12px}.cart{bottom:8px}}
 </style>
 </head>
 <body>
-<header><h1>ZLINA Smart Table</h1><div class="sub" id="welcome"></div></header>
-<main><div class="tabs" id="tabs"></div><div class="grid" id="grid"></div>
-<div class="cart"><div><b id="count">0 Artikel</b><br><span id="total">0,00 €</span></div><button class="send" onclick="sendOrder()">Bestellung senden</button></div></main>
+<header><div><div class="eyebrow">ZLINA · Self Service</div><h1>Smart Table</h1></div><div class="sub" id="welcome" data-testid="smart-table-welcome-label"></div></header>
+<main><div class="tabs" id="tabs" data-testid="smart-table-category-tabs"></div><div class="grid" id="grid" data-testid="smart-table-product-grid"></div></main>
+<div class="cart" data-testid="smart-table-cart"><div><b id="count" data-testid="smart-table-cart-count">0 Artikel</b><div class="cart-total" id="total" data-testid="smart-table-cart-total">0,00 €</div></div><button class="send" id="sendButton" data-testid="smart-table-send-order-button" onclick="sendOrder()" disabled>Bestellung senden</button></div>
+<div class="notice" id="notice" data-testid="smart-table-order-notice" role="status"></div>
 <script>
 const TABLE=(new URLSearchParams(location.search).get('table')||localStorage.getItem('marina_sala_active_table')||'T01').toUpperCase();
 document.getElementById('welcome').textContent='Willkommen am Tisch '+TABLE;
 let catalog=[],category='',cart=[];
 const euro=v=>Number(v||0).toFixed(2).replace('.',',')+' €';
+const escapeHTML=v=>String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function imageFor(p){return (window.ZLINA_PRODUCT_IMAGES||{})[p.name]||''}
+function notice(text,error=false){const el=document.getElementById('notice');el.textContent=text;el.style.background=error?'#b91c1c':'#047857';el.classList.add('show');setTimeout(()=>el.classList.remove('show'),3200)}
 async function boot(){
-  try{
-    const r=await fetch('database/zlina_products_os2.json',{cache:'no-store'});
-    const j=await r.json(); catalog=(j.products||[]).filter(p=>p.available!==false);
-  }catch(e){
-    try{catalog=JSON.parse(localStorage.getItem('zlina_customer_catalog_v1')||'[]')}catch(_){catalog=[]}
+  try{const r=await fetch('/api/catalog',{cache:'no-store'});if(!r.ok)throw new Error('catalog');const j=await r.json();catalog=(j.products||[]).filter(p=>p.available!==false)}catch(e){
+    try{const pos=window.parent&&window.parent.document.getElementById('pos');catalog=((pos&&pos.contentWindow.ZLINA_OFFICIAL_CATALOG||{}).products||[]).filter(p=>p.available!==false)}catch(_){catalog=[]}
   }
-  const cats=[...new Set(catalog.map(p=>p.category))];
-  category=cats[0]||'';
-  document.getElementById('tabs').innerHTML=cats.map(c=>`<button class="tab ${c===category?'active':''}" onclick='showCat(${JSON.stringify(c)})'>${c}</button>`).join('');
-  render();
+  if(catalog.length)localStorage.setItem('zlina_customer_catalog_v1',JSON.stringify(catalog));
+  if(!catalog.length){try{catalog=JSON.parse(localStorage.getItem('zlina_customer_catalog_v1')||'[]')}catch(_){catalog=[]}}
+  const cats=[...new Set(catalog.map(p=>p.category))];category=cats[0]||'';renderTabs();render();
 }
-function showCat(c){category=c;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.textContent===c));render()}
-function render(){document.getElementById('grid').innerHTML=catalog.filter(p=>p.category===category).map(p=>`<div class="card"><h3>${p.name}</h3><div class="desc">${p.description||''}</div><div class="bottom"><span class="price">${euro(p.price)}</span><button class="add" onclick='add(${JSON.stringify(p.sku)})'>+</button></div></div>`).join('')}
-function add(sku){const p=catalog.find(x=>x.sku===sku);if(p){cart.push({...p,qty:1});update()}}
-function update(){document.getElementById('count').textContent=cart.length+' Artikel';document.getElementById('total').textContent=euro(cart.reduce((s,x)=>s+Number(x.price||0),0))}
-function sendOrder(){
-  if(!cart.length)return;
+function renderTabs(){document.getElementById('tabs').innerHTML=[...new Set(catalog.map(p=>p.category))].map((c,i)=>`<button class="tab ${c===category?'active':''}" data-testid="smart-table-category-${i}-button" onclick='showCat(${JSON.stringify(c)})'>${escapeHTML(c)}</button>`).join('')}
+function showCat(c){category=c;renderTabs();render()}
+function render(){const rows=catalog.filter(p=>p.category===category);document.getElementById('grid').innerHTML=rows.length?rows.map((p,i)=>`<article class="card" data-testid="smart-table-product-${i}-card" style="animation-delay:${Math.min(i,8)*35}ms"><div class="photo" style="background-image:url('${imageFor(p)}')"></div><div class="body"><h3 data-testid="smart-table-product-${i}-name">${escapeHTML(p.name)}</h3><div class="desc">${escapeHTML(p.description||'Frisch zubereitet')}</div><div class="bottom"><span class="price" data-testid="smart-table-product-${i}-price">${euro(p.price)}</span><button class="add" aria-label="${escapeHTML(p.name)} hinzufügen" data-testid="smart-table-product-${i}-add-button" onclick='add(${JSON.stringify(p.sku)})'>+</button></div></div></article>`).join(''):'<div class="empty" data-testid="smart-table-empty-menu-message">Menü wird geladen. Bitte versuchen Sie es gleich erneut.</div>'}
+function add(sku){const p=catalog.find(x=>x.sku===sku);if(p){const row=cart.find(x=>x.sku===sku);if(row)row.qty+=1;else cart.push({...p,qty:1});update()}}
+function update(){const qty=cart.reduce((s,x)=>s+x.qty,0);document.getElementById('count').textContent=qty+' Artikel';document.getElementById('total').textContent=euro(cart.reduce((s,x)=>s+Number(x.price||0)*x.qty,0));document.getElementById('sendButton').disabled=!cart.length}
+async function sendOrder(){
+  if(!cart.length)return;const button=document.getElementById('sendButton');button.disabled=true;button.textContent='Wird gesendet…';
+  const lines=cart.map(x=>({name:x.name,price:x.price,qty:x.qty,sku:x.sku,category:x.category,station:x.station,source:'SMART_TABLE'}));
   let orders={};try{orders=JSON.parse(localStorage.getItem('marina_sala_orders_v1')||'{}')}catch(e){}
-  const o=orders[TABLE]||{id:TABLE,lines:[],pendingLines:[]};
-  o.status='occupato';o.updatedAt=new Date().toISOString();
-  o.lines=(o.lines||[]).concat(cart.map(x=>({name:x.name,price:x.price,qty:1,sku:x.sku,category:x.category,source:'SMART_TABLE'})));
-  orders[TABLE]=o;localStorage.setItem('marina_sala_orders_v1',JSON.stringify(orders));
-  alert('Bestellung für '+TABLE+' gesendet.');cart=[];update();
+  const o=orders[TABLE]||{id:TABLE,lines:[],pendingLines:[]};o.status='occupato';o.updatedAt=new Date().toISOString();o.lines=(o.lines||[]).concat(lines);orders[TABLE]=o;localStorage.setItem('marina_sala_orders_v1',JSON.stringify(orders));localStorage.setItem('zlina_smart_table_signal',String(Date.now()));
+  try{const response=await fetch('/api/table-orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({table:TABLE,lines,requestId:'SMART-'+TABLE+'-'+Date.now()})});if(!response.ok)throw new Error('sync');notice('Bestellung für '+TABLE+' gesendet.')}catch(e){notice('Lokal gespeichert. Serververbindung wird erneut versucht.',true)}
+  cart=[];update();button.textContent='Bestellung senden';
 }
 boot();
 </script>

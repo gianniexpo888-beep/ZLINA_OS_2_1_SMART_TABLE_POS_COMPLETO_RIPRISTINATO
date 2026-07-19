@@ -1,0 +1,454 @@
+{
+  "tableOrders": {
+    "T07": {
+      "id": "T07",
+      "lines": [
+        {
+          "sku": "KDC-001",
+          "name": "Jäger Schnitzel mit Pommes",
+          "price": 14.5,
+          "qty": 2,
+          "category": "SPEISEN",
+          "station": "KDC",
+          "source": "SMART_TABLE"
+        }
+      ],
+      "phaseCount": 1,
+      "status": "occupato",
+      "source": "SMART_TABLE",
+      "updatedAt": "2026-07-19T07:48:32+0000"
+    },
+    "T01": {
+      "id": "T01",
+      "lines": [
+        {
+          "name": "Hähnchenfilet paniert mit Pommes",
+          "price": 9.9,
+          "qty": 1,
+          "sku": "HOT-001",
+          "category": "Speisen",
+          "station": "KDC",
+          "source": "SMART_TABLE"
+        },
+        {
+          "name": "Backkartoffel mit Spieß",
+          "price": 9.4,
+          "qty": 1,
+          "sku": "HOT-009",
+          "category": "Backkartoffel",
+          "station": "KDC",
+          "source": "SMART_TABLE"
+        },
+        {
+          "name": "Backfisch mit Pommes",
+          "price": 11.9,
+          "qty": 1,
+          "category": "SPEISEN",
+          "station": "kitchen",
+          "source": "SMART_TABLE"
+        }
+      ],
+      "phaseCount": 3,
+      "status": "occupato",
+      "source": "SMART_TABLE",
+      "updatedAt": "2026-07-19T07:52:02+0000"
+    },
+    "T22": {
+      "id": "T22",
+      "lines": [
+        {
+          "name": "Pommes Klein 100 g",
+          "price": 4.5,
+          "qty": 1,
+          "category": "SNACKS",
+          "station": "kitchen",
+          "source": "SMART_TABLE"
+        }
+      ],
+      "phaseCount": 1,
+      "status": "occupato",
+      "source": "SMART_TABLE",
+      "updatedAt": "2026-07-19T07:50:24+0000"
+    },
+    "T21": {
+      "id": "T21",
+      "lines": [
+        {
+          "name": "Pepsi",
+          "price": 3.2,
+          "qty": 1,
+          "category": "GETRANKE",
+          "station": "bar",
+          "source": "SMART_TABLE"
+        }
+      ],
+      "phaseCount": 1,
+      "status": "occupato",
+      "source": "SMART_TABLE",
+      "updatedAt": "2026-07-19T07:50:24+0000"
+    },
+    "T20": {
+      "id": "T20",
+      "lines": [
+        {
+          "name": "Backfisch mit Pommes",
+          "price": 11.9,
+          "qty": 1,
+          "category": "SPEISEN",
+          "station": "kitchen",
+          "source": "SMART_TABLE"
+        }
+      ],
+      "phaseCount": 1,
+      "status": "occupato",
+      "source": "SMART_TABLE",
+      "updatedAt": "2026-07-19T07:50:24+0000"
+    }
+  },
+  "kdsOrders": [
+    {
+      "id": "KDS-615adaf41518",
+      "table": "T07",
+      "label": "T07 · SMART · FASE 1",
+      "type": "dine",
+      "station": "kitchen",
+      "status": "preparing",
+      "source": "smart-table",
+      "phase": 1,
+      "createdAt": "2026-07-19T07:48:32+0000",
+      "updatedAt": "2026-07-19T07:48:33+0000",
+      "lines": [
+        {
+          "sku": "KDC-001",
+          "name": "Jäger Schnitzel mit Pommes",
+          "price": 14.5,
+          "qty": 2,
+          "category": "SPEISEN",
+          "station": "KDC",
+          "source": "SMART_TABLE"
+        }
+      ]
+    },
+    {
+      "id": "KDS-11bab0d13e58",
+      "table": "T01",
+      "label": "T01 · SMART · FASE 1",
+      "type": "dine",
+      "station": "kitchen",
+      "status": "preparing",
+      "source": "smart-table",
+      "phase": 1,
+      "createdAt": "2026-07-19T07:49:15+0000",
+      "updatedAt": "2026-07-19T07:52:03+0000",
+      "lines": [
+        {
+          "name": "Hähnchenfilet paniert mit Pommes",
+          "price": 9.9,
+          "qty": 1,
+          "sku": "HOT-001",
+          "category": "Speisen",
+          "station": "KDC",
+          "source": "SMART_TABLE"
+        }
+      ],
+      "device": "KDC-MARINA-CUCINA-1"
+    },
+    {
+      "id": "KDS-7dfe2099ac43",
+      "table": "T22",
+      "label": "T22 · SMART · FASE 1",
+      "type": "dine",
+      "station": "kitchen",
+      "status": "new",
+      "source": "smart-table",
+      "phase": 1,
+      "createdAt": "2026-07-19T07:50:24+0000",
+      "updatedAt": "2026-07-19T07:50:24+0000",
+      "lines": [
+        {
+          "name": "Pommes Klein 100 g",
+          "price": 4.5,
+          "qty": 1,
+          "category": "SNACKS",
+          "station": "kitchen",
+          "source": "SMART_TABLE"
+        }
+      ]
+    },
+    {
+      "id": "KDS-3f589138d308",
+      "table": "T21",
+      "label": "T21 · SMART · FASE 1",
+      "type": "dine",
+      "station": "bar",
+      "status": "new",
+      "source": "smart-table",
+      "phase": 1,
+      "createdAt": "2026-07-19T07:50:24+0000",
+      "updatedAt": "2026-07-19T07:50:24+0000",
+      "lines": [
+        {
+          "name": "Pepsi",
+          "price": 3.2,
+          "qty": 1,
+          "category": "GETRANKE",
+          "station": "bar",
+          "source": "SMART_TABLE"
+        }
+      ]
+    },
+    {
+      "id": "KDS-0df8ea56637f",
+      "table": "T01",
+      "label": "T01 · SMART · FASE 2",
+      "type": "dine",
+      "station": "kitchen",
+      "status": "new",
+      "source": "smart-table",
+      "phase": 2,
+      "createdAt": "2026-07-19T07:50:52+0000",
+      "updatedAt": "2026-07-19T07:50:52+0000",
+      "lines": [
+        {
+          "name": "Backkartoffel mit Spieß",
+          "price": 9.4,
+          "qty": 1,
+          "sku": "HOT-009",
+          "category": "Backkartoffel",
+          "station": "KDC",
+          "source": "SMART_TABLE"
+        }
+      ]
+    },
+    {
+      "id": "KDS-929b9a0c1910",
+      "table": "T01",
+      "label": "T01 · SMART · FASE 3",
+      "type": "dine",
+      "station": "kitchen",
+      "status": "new",
+      "source": "smart-table",
+      "phase": 3,
+      "createdAt": "2026-07-19T07:52:02+0000",
+      "updatedAt": "2026-07-19T07:52:02+0000",
+      "lines": [
+        {
+          "name": "Backfisch mit Pommes",
+          "price": 11.9,
+          "qty": 1,
+          "category": "SPEISEN",
+          "station": "kitchen",
+          "source": "SMART_TABLE"
+        }
+      ]
+    }
+  ],
+  "requestIds": [
+    "TEST-SMART-001",
+    "SMART-T01-1784447355528",
+    "PYTEST-66443797fac74159a53ffb98e796f40d",
+    "PYTEST-DUP-ece68ffd3fea4fa8a02036c75a8ea19c",
+    "PYTEST-KDS-c6116ffa87dd470f986d7e5e67fa2361",
+    "SMART-T01-1784447452937",
+    "PW-KDC-1784447522359"
+  ],
+  "commands": [],
+  "snapshot": {
+    "version": "manager_mobile_v18_2_live_server",
+    "createdAt": "2026-07-19T07:52:23.729Z",
+    "dateISO": "2026-07-19",
+    "start": "2026-07-19T00:00:00.000Z",
+    "end": "2026-07-19T23:59:59.999Z",
+    "totals": {
+      "items": 0,
+      "qty": 0,
+      "value": 0,
+      "saleMovements": 0,
+      "loadMovements": 0
+    },
+    "topSeller": [],
+    "pKombi": [],
+    "categories": [],
+    "lowStock": [
+      {
+        "sku": "BAR-PEPSI",
+        "name": "Pepsi",
+        "qty": 0,
+        "min": 12,
+        "unit": "pz"
+      },
+      {
+        "sku": "BAR-PEPSI-ZERO",
+        "name": "Pepsi Zero",
+        "qty": 0,
+        "min": 12,
+        "unit": "pz"
+      },
+      {
+        "sku": "BAR-MIRINDA",
+        "name": "Mirinda",
+        "qty": 0,
+        "min": 12,
+        "unit": "pz"
+      },
+      {
+        "sku": "BAR-7UP",
+        "name": "7Up",
+        "qty": 0,
+        "min": 12,
+        "unit": "pz"
+      },
+      {
+        "sku": "BAR-APFELSCHORLE",
+        "name": "Apfelschorle",
+        "qty": 0,
+        "min": 12,
+        "unit": "pz"
+      },
+      {
+        "sku": "BAR-BIONADE",
+        "name": "Bionade",
+        "qty": 0,
+        "min": 12,
+        "unit": "pz"
+      },
+      {
+        "sku": "BAR-EISTEE-PFIRSICH",
+        "name": "Eistee Pfirsich",
+        "qty": 0,
+        "min": 12,
+        "unit": "pz"
+      },
+      {
+        "sku": "BAR-EISTEE-ZITRONE",
+        "name": "Eistee Zitrone",
+        "qty": 0,
+        "min": 12,
+        "unit": "pz"
+      },
+      {
+        "sku": "BAR-WASSER-STILL",
+        "name": "Wasser Still",
+        "qty": 0,
+        "min": 12,
+        "unit": "pz"
+      },
+      {
+        "sku": "BAR-WASSER-SPRUDEL",
+        "name": "Wasser Sprudel",
+        "qty": 0,
+        "min": 12,
+        "unit": "pz"
+      },
+      {
+        "sku": "BAR-K-SEKUCHEN",
+        "name": "Käsekuchen",
+        "qty": 0,
+        "min": 4,
+        "unit": "pz"
+      },
+      {
+        "sku": "BAR-MANDARINENKUCHEN",
+        "name": "Mandarinenkuchen",
+        "qty": 0,
+        "min": 4,
+        "unit": "pz"
+      },
+      {
+        "sku": "BAR-APFELKUCHEN",
+        "name": "Apfelkuchen",
+        "qty": 0,
+        "min": 4,
+        "unit": "pz"
+      },
+      {
+        "sku": "BAR-SCHOKOKUCHEN",
+        "name": "Schokokuchen",
+        "qty": 0,
+        "min": 4,
+        "unit": "pz"
+      },
+      {
+        "sku": "BAR-MUFFIN-SCHOKO",
+        "name": "Muffin Schoko",
+        "qty": 0,
+        "min": 4,
+        "unit": "pz"
+      },
+      {
+        "sku": "BAR-MUFFIN-VANILLE",
+        "name": "Muffin Vanille",
+        "qty": 0,
+        "min": 4,
+        "unit": "pz"
+      },
+      {
+        "sku": "BAR-DONUT-SCHOKO",
+        "name": "Donut Schoko",
+        "qty": 0,
+        "min": 4,
+        "unit": "pz"
+      },
+      {
+        "sku": "BAR-DONUT-ZUCKER",
+        "name": "Donut Zucker",
+        "qty": 0,
+        "min": 4,
+        "unit": "pz"
+      },
+      {
+        "sku": "FOOD-J-GER-SCHNITZEL-MIT-POMMES",
+        "name": "Jäger Schnitzel mit Pommes",
+        "qty": 0,
+        "min": 2,
+        "unit": "pz"
+      },
+      {
+        "sku": "FOOD-UNGARISCHES-SCHNITZEL-MIT-POMMES",
+        "name": "Ungarisches Schnitzel mit Pommes",
+        "qty": 0,
+        "min": 2,
+        "unit": "pz"
+      },
+      {
+        "sku": "FOOD-H-HNCHENFILET-PANIERT-MIT-POMMES",
+        "name": "Hähnchenfilet paniert mit Pommes",
+        "qty": 0,
+        "min": 2,
+        "unit": "pz"
+      },
+      {
+        "sku": "FOOD-H-HNCHENKEULE-MIT-KARTOFFELN",
+        "name": "Hähnchenkeule mit Kartoffeln",
+        "qty": 0,
+        "min": 2,
+        "unit": "pz"
+      },
+      {
+        "sku": "FOOD-2-H-HNCHENSPIESSE-MIT-POMMES",
+        "name": "2 Hähnchenspieße mit Pommes",
+        "qty": 0,
+        "min": 2,
+        "unit": "pz"
+      },
+      {
+        "sku": "FOOD-FRIKADELLE-MIT-POMMES",
+        "name": "Frikadelle mit Pommes",
+        "qty": 0,
+        "min": 2,
+        "unit": "pz"
+      },
+      {
+        "sku": "FOOD-BACKFISCH-MIT-POMMES",
+        "name": "Backfisch mit Pommes",
+        "qty": 0,
+        "min": 2,
+        "unit": "pz"
+      }
+    ],
+    "tables": [],
+    "kds": [],
+    "movements": [],
+    "_serverReceivedAt": "2026-07-19T07:52:23+0000"
+  }
+}

@@ -9305,93 +9305,7 @@ body:has(#salaRistoranteOverlay.open) #marinaDeliveryDoor{
     const w=window.open('','_blank','width=420,height=700');
     if(!w){alert('Popup bloccato: usa Copia testo o abilita popup per stampare.');return;}
     const txt=receiptPlainText(receipt).replace(/[&<>]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[m]));
-    w.document.write('<!doctype html><html><head><title>'+receipt.label+'</title><style>body{font:14px Courier New,monospace;margin:18px;color:#000}pre{white-space:pre-wrap}</style>
-<style id="zlina-grid-6x3-premium-cards">
-/* ZLINA 6x3 - vere card prodotto grandi e visibili */
-.productPanelSearch{
-  position:relative!important;
-  min-height:0!important;
-}
-.productPanelSearch #itemGrid,
-#itemGrid.grid{
-  display:grid!important;
-  grid-template-columns:repeat(6,minmax(0,1fr))!important;
-  grid-template-rows:repeat(3,minmax(0,1fr))!important;
-  grid-auto-rows:unset!important;
-  grid-auto-flow:row!important;
-  width:100%!important;
-  height:calc(100% - 58px)!important;
-  max-height:calc(100% - 58px)!important;
-  min-height:0!important;
-  gap:10px!important;
-  padding:10px!important;
-  align-content:stretch!important;
-  align-items:stretch!important;
-  overflow:hidden!important;
-  box-sizing:border-box!important;
-}
-#itemGrid .item{
-  position:relative!important;
-  width:100%!important;
-  height:100%!important;
-  min-width:0!important;
-  min-height:0!important;
-  box-sizing:border-box!important;
-  display:flex!important;
-  align-items:flex-end!important;
-  justify-content:center!important;
-  padding:12px 9px 13px!important;
-  border-radius:19px!important;
-  border:2px solid rgba(132,190,235,.82)!important;
-  overflow:hidden!important;
-  background-color:#101a29!important;
-  background-size:cover!important;
-  background-position:center!important;
-  background-repeat:no-repeat!important;
-  color:#fff!important;
-  font-size:17px!important;
-  line-height:1.05!important;
-  font-weight:1000!important;
-  text-align:center!important;
-  text-shadow:0 2px 4px #000,0 0 11px #000!important;
-  box-shadow:inset 0 -86px 64px rgba(0,0,0,.80),inset 0 1px 0 rgba(255,255,255,.16),0 6px 14px rgba(0,0,0,.48)!important;
-  transition:transform .12s ease,filter .12s ease,border-color .12s ease!important;
-}
-#itemGrid .item:not(:empty)::before{
-  content:""!important;
-  position:absolute!important;
-  inset:0!important;
-  background:linear-gradient(180deg,rgba(0,0,0,.02) 35%,rgba(1,7,18,.18) 58%,rgba(1,7,18,.93) 100%)!important;
-  pointer-events:none!important;
-  z-index:0!important;
-}
-#itemGrid .item:not(:empty){isolation:isolate!important;}
-#itemGrid .item:not(:empty)>*,
-#itemGrid .item:not(:empty) span,
-#itemGrid .item:not(:empty) b,
-#itemGrid .item:not(:empty) strong,
-#itemGrid .item:not(:empty) small{
-  position:relative!important;
-  z-index:2!important;
-}
-#itemGrid .item:hover{
-  transform:translateY(-2px) scale(1.012)!important;
-  filter:brightness(1.12)!important;
-  border-color:#7dd3fc!important;
-}
-#itemGrid .item:empty{
-  background:linear-gradient(180deg,rgba(21,33,49,.55),rgba(7,15,28,.78))!important;
-  border:1px solid rgba(116,146,184,.20)!important;
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.025)!important;
-  opacity:.22!important;
-  pointer-events:none!important;
-}
-#itemGrid.marinaSearchResults{
-  grid-template-columns:repeat(6,minmax(0,1fr))!important;
-  grid-template-rows:repeat(3,minmax(0,1fr))!important;
-}
-</style>
-</head><body><pre>'+txt+'</pre><script>window.onload=function(){setTimeout(function(){window.print()},250)}<\/script></body></html>');
+    w.document.write('<!doctype html><html><head><title>'+receipt.label+'</title><style>body{font:14px Courier New,monospace;margin:18px;color:#000}pre{white-space:pre-wrap}</style></head><body><pre>'+txt+'</pre><script>window.onload=function(){setTimeout(function(){window.print()},250)}<\/script></body></html>');
     w.document.close();
   }
   function nextNo(){let n=parseInt(localStorage.getItem(LS_SEQ)||'0',10); if(!n||isNaN(n)) n=0; n++; localStorage.setItem(LS_SEQ,String(n)); return n;}
@@ -10938,6 +10852,44 @@ body:has(#salaRistoranteOverlay.open) #marinaDeliveryDoor{
   grid-template-rows:repeat(3,minmax(0,1fr))!important;
 }
 </style>
+<style id="zlina-os21-operational-polish">
+html,body{font-family:"IBM Plex Sans","Segoe UI",sans-serif!important;background:#0a0e17!important}
+.app{background:#0a0e17!important}.panel{border-color:rgba(255,255,255,.10)!important;box-shadow:none!important}
+.btn,.item,.scrollBtn,.smallbox{transition:transform .16s ease,filter .16s ease,border-color .16s ease!important}
+.btn:hover,.item:hover,.scrollBtn:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.btn:focus-visible,.item:focus-visible,.scrollBtn:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+.buffer,.total,.pay,.status,.time{background:#111827!important;border-color:rgba(255,255,255,.12)!important}
+::selection{background:#dc2626;color:#fff}
+@media(max-width:1100px){body{overflow:auto!important}.app{min-width:1000px;transform-origin:top left}}
+</style>
+<script id="zlina-os21-shared-order-bridge">
+(function(){
+  if(window.__ZLINA_OS21_SHARED_ORDER_BRIDGE__) return;
+  window.__ZLINA_OS21_SHARED_ORDER_BRIDGE__=true;
+  const ORDERS_KEY='marina_sala_orders_v1';
+  let lastServerStamp='';
+  function safe(v,fb){try{return JSON.parse(v)}catch(e){return fb}}
+  function mergeServerOrders(remote){
+    const local=safe(localStorage.getItem(ORDERS_KEY)||'{}',{});let changed=false;
+    Object.keys(remote||{}).forEach(id=>{
+      const incoming=remote[id];const current=local[id];
+      const incomingTime=Date.parse(incoming&&incoming.updatedAt||0)||0;
+      const currentTime=Date.parse(current&&current.updatedAt||0)||0;
+      if(!current || incomingTime>currentTime){local[id]=incoming;changed=true}
+    });
+    if(changed){localStorage.setItem(ORDERS_KEY,JSON.stringify(local));try{window.dispatchEvent(new StorageEvent('storage',{key:ORDERS_KEY}))}catch(e){window.dispatchEvent(new Event('storage'))}try{if(window.marinaSalaAPI&&marinaSalaAPI.render)marinaSalaAPI.render()}catch(e){}}
+  }
+  async function sync(){
+    if(location.protocol==='file:')return;
+    try{const response=await fetch('/api/table-orders',{cache:'no-store'});if(!response.ok)return;const data=await response.json();const stamp=JSON.stringify(data.orders||{});if(stamp!==lastServerStamp){lastServerStamp=stamp;mergeServerOrders(data.orders||{})}}catch(e){}
+  }
+  function tagUI(){
+    let n=0;document.querySelectorAll('button,.btn,.item,.scrollBtn,input,select,textarea,[onclick]').forEach(el=>{if(!el.dataset.testid){const base=(el.id||el.textContent||el.getAttribute('aria-label')||el.tagName).trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,42)||'control';el.dataset.testid='pos-'+base+'-'+n++}});
+    [['totalBox','pos-order-total'],['cmdList','pos-order-lines'],['abholPanelDisplay','pos-active-order-label']].forEach(([id,test])=>{const el=document.getElementById(id);if(el)el.dataset.testid=test});
+  }
+  document.addEventListener('DOMContentLoaded',()=>{tagUI();sync();setInterval(sync,1500);new MutationObserver(tagUI).observe(document.body,{childList:true,subtree:true})});
+})();
+</script>
 </body>
 </html>
 
