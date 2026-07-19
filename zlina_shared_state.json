@@ -10,12 +10,20 @@
           "category": "SNACKS",
           "station": "kitchen",
           "source": "SMART_TABLE"
+        },
+        {
+          "name": "Pommes Klein 100 g",
+          "price": 4.5,
+          "qty": 1,
+          "category": "SNACKS",
+          "station": "kitchen",
+          "source": "SMART_TABLE"
         }
       ],
-      "phaseCount": 1,
+      "phaseCount": 2,
       "status": "occupato",
       "source": "SMART_TABLE",
-      "updatedAt": "2026-07-19T08:01:15+0000"
+      "updatedAt": "2026-07-19T08:34:54+0000"
     },
     "T21": {
       "id": "T21",
@@ -27,12 +35,20 @@
           "category": "GETRANKE",
           "station": "bar",
           "source": "SMART_TABLE"
+        },
+        {
+          "name": "Pepsi",
+          "price": 3.2,
+          "qty": 1,
+          "category": "GETRANKE",
+          "station": "bar",
+          "source": "SMART_TABLE"
         }
       ],
-      "phaseCount": 1,
+      "phaseCount": 2,
       "status": "occupato",
       "source": "SMART_TABLE",
-      "updatedAt": "2026-07-19T08:01:15+0000"
+      "updatedAt": "2026-07-19T08:34:54+0000"
     },
     "T20": {
       "id": "T20",
@@ -44,12 +60,20 @@
           "category": "SPEISEN",
           "station": "kitchen",
           "source": "SMART_TABLE"
+        },
+        {
+          "name": "Backfisch mit Pommes",
+          "price": 11.9,
+          "qty": 1,
+          "category": "SPEISEN",
+          "station": "kitchen",
+          "source": "SMART_TABLE"
         }
       ],
-      "phaseCount": 1,
+      "phaseCount": 2,
       "status": "occupato",
       "source": "SMART_TABLE",
-      "updatedAt": "2026-07-19T08:01:15+0000"
+      "updatedAt": "2026-07-19T08:34:54+0000"
     }
   },
   "kdsOrders": [
@@ -96,21 +120,68 @@
           "source": "SMART_TABLE"
         }
       ]
+    },
+    {
+      "id": "KDS-f8df117ba347",
+      "table": "T22",
+      "label": "T22 · SMART · FASE 2",
+      "type": "dine",
+      "station": "kitchen",
+      "status": "new",
+      "source": "smart-table",
+      "phase": 2,
+      "createdAt": "2026-07-19T08:34:54+0000",
+      "updatedAt": "2026-07-19T08:34:54+0000",
+      "lines": [
+        {
+          "name": "Pommes Klein 100 g",
+          "price": 4.5,
+          "qty": 1,
+          "category": "SNACKS",
+          "station": "kitchen",
+          "source": "SMART_TABLE"
+        }
+      ]
+    },
+    {
+      "id": "KDS-0fcfb4fd1a91",
+      "table": "T21",
+      "label": "T21 · SMART · FASE 2",
+      "type": "dine",
+      "station": "bar",
+      "status": "new",
+      "source": "smart-table",
+      "phase": 2,
+      "createdAt": "2026-07-19T08:34:54+0000",
+      "updatedAt": "2026-07-19T08:34:54+0000",
+      "lines": [
+        {
+          "name": "Pepsi",
+          "price": 3.2,
+          "qty": 1,
+          "category": "GETRANKE",
+          "station": "bar",
+          "source": "SMART_TABLE"
+        }
+      ]
     }
   ],
   "requestIds": [
     "PYTEST-6927af9cabfc43b981c4f068f44f6a10",
     "PYTEST-DUP-fa875fb74b5448959a4db2355fba973b",
-    "PYTEST-KDS-ac36eec19f5a42e3963f47aede6c6989"
+    "PYTEST-KDS-ac36eec19f5a42e3963f47aede6c6989",
+    "PYTEST-f675bf14ed1d43658f555b59148fe76f",
+    "PYTEST-DUP-583851c4b0de462e85b09f3db90b9e80",
+    "PYTEST-KDS-5b7f68586df84d138ef403b781df770a"
   ],
   "commands": [],
   "snapshot": {
-    "version": "pytest-fe02f605",
+    "version": "pytest-4a3cf8d3",
     "kpis": {
       "orders": 1,
       "tables": 23
     },
-    "createdAt": "2026-07-19T08:01:15",
-    "_serverReceivedAt": "2026-07-19T08:01:15+0000"
+    "createdAt": "2026-07-19T08:34:54",
+    "_serverReceivedAt": "2026-07-19T08:34:54+0000"
   }
 }

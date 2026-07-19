@@ -1,0 +1,87 @@
+{
+  "summary": "Executed backend pytest suite and public-preview isolated multi-session integration test for Shell/POS/Sala/Smart Table/KDC. Backend APIs pass, but public preview fails true cross-session MongoDB sync due to URL routing and Smart Table query-param handling issues.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "smart_table_kiosk.html",
+        "issue": "table query param is dropped in preview routing; opening ?table=T19 still resolves to T01, forcing orders to T01.",
+        "selector": "#welcome / URL query handling",
+        "priority": "CRITICAL"
+      }
+    ],
+    "integration_issues": [
+      {
+        "flow": "Smart Table smartphone session -> backend /api/table-orders",
+        "issue": "Order sent from smartphone session persisted only for T01 (default), not requested test table (e.g., T19), due to lost query parameter.",
+        "affected_selectors": [
+          "[data-testid=smart-table-welcome-label]",
+          "[data-testid=smart-table-send-order-button]"
+        ]
+      },
+      {
+        "flow": "POS/KDC cross-session sync on public preview",
+        "issue": "Mixed-content calls to http://<host>:8080 are blocked under HTTPS preview; this prevents command/snapshot/ping sync channels and breaks multi-session propagation expectations.",
+        "affected_selectors": [
+          "POS runtime fetches to http://...:8080/api/*",
+          "KDC list columns (#colNew/#colPreparing/#colReady)"
+        ]
+      },
+      {
+        "flow": "Isolated POS session receiving table order",
+        "issue": "POS isolated context did not receive new order from backend during test window; localStorage key existed but was not updated with new table payload.",
+        "affected_selectors": [
+          "marina_sala_orders_v1 localStorage",
+          "POS table/order runtime state"
+        ]
+      },
+      {
+        "flow": "Isolated KDC session receiving kitchen ticket",
+        "issue": "KDC showed no ticket for test flow and remained empty (all counters 0) in isolated session after smartphone order.",
+        "affected_selectors": [
+          ".card:has-text('T19')",
+          "#statNew",
+          "#colNew"
+        ]
+      }
+    ],
+    "design_issues": [
+      {
+        "screen": "Shell sidebar status card",
+        "issues": [
+          "Static text says origin 127.0.0.1:8080, misleading in public HTTPS preview and encourages invalid mixed-content endpoint assumptions."
+        ]
+      }
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_zlina_server_api.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "Remove hardcoded http://<host>:8080 calls in POS and related modules; use same-origin relative /api or env-driven HTTPS-safe base URL.",
+    "Fix preview route/query handling so smart_table_kiosk.html preserves ?table=... and does not collapse to default T01.",
+    "Revalidate POS/Sala/KDC polling logic in truly isolated contexts after HTTPS URL fix.",
+    "Retest required flow end-to-end: smartphone order -> POS+KDC receive -> KDC status advance -> Sala state/amount update."
+  ],
+  "critical_code_review_comments": [
+    "zlina_ready_centrale_pos.html contains multiple hardcoded SERVER_DEFAULT/KDS default URLs pointing to http://192.168.1.50:3000 or host:8080 patterns; violates env-only URL rule and breaks HTTPS preview integrations.",
+    "Cross-module integration still partially depends on localStorage/BroadcastChannel fallback paths; when server URL routing fails, true backend-based sync degrades."
+  ],
+  "updated_files": [
+    "/app/test_reports/iteration_2.json"
+  ],
+  "success_rate": {
+    "backend": "100%",
+    "frontend": "35%"
+  },
+  "test_credentials": "No auth required per /app/memory/test_credentials.md.",
+  "seed_data_creation": "Created Smart Table test orders during run (defaulted to T01 due to query-loss bug).",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Primary blockers are HTTPS mixed-content and Smart Table query-param loss on preview. Use isolated contexts again after fixes; do not rely on same-context shell iframes.",
+  "rca of the issue": "Reproduced on public preview: smart_table_kiosk.html?table=T19 is redirected/served as smart_table_kiosk (no query), welcome label stays T01, and POST writes T01. In parallel, console logs show blocked mixed-content calls to http://<preview-host>:8080/api/* from POS/KDC-related code. This combination prevents required cross-session order propagation verification and causes empty KDC/POS isolated views."
+}
