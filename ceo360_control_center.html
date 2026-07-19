@@ -79,10 +79,11 @@ body{background:radial-gradient(900px 520px at 10% 0%,rgba(0,229,255,.16),transp
 .hub-action.blue{background:#6caeff}.hub-action.yellow{background:#ffca56}.hub-action.red{background:#ff6572;color:white}
 .hub-body{display:grid;grid-template-columns:1fr 360px;gap:16px}
 .hub-box-grid{display:grid;grid-template-columns:repeat(5,minmax(140px,1fr));gap:12px}
-.hub-box{background:linear-gradient(180deg,#12203b,#0b1428);border:1px solid #263b64;border-radius:18px;padding:14px;min-height:142px;cursor:pointer}
+.hub-box{background:linear-gradient(180deg,#12203b,#0b1428);border:1px solid #263b64;border-radius:18px;padding:14px;min-height:142px;cursor:pointer;color:#eef7ff;text-align:left}
 .hub-box .boxno{font-size:20px;font-weight:950}.hub-box .state{display:inline-block;border-radius:999px;padding:5px 9px;font-size:11px;font-weight:950;margin:8px 0}
 .hub-box.free .state{background:#163d2a;color:#42ff9a}.hub-box.charging .state{background:#0f3461;color:#74c6ff}
 .hub-box.booked .state{background:#4b3510;color:#ffd05b}.hub-box.fault .state{background:#4b1620;color:#ff7885}
+.hub-box.completed .state{background:#3d2a63;color:#d8b4fe}
 .hub-box .info{font-size:12px;color:#b7c0d5;line-height:1.45}
 .hub-side{background:#101a32;border:1px solid #293a66;border-radius:20px;padding:16px}
 .hub-side h3{margin:0 0 12px;font-size:22px}
@@ -2016,21 +2017,21 @@ body{background:radial-gradient(900px 520px at 10% 0%,rgba(0,229,255,.16),transp
 
 
 <section id="hubChargeSection" class="hub-native" style="display:none">
-  <h2>⚡ HUB CHARGE 1.0</h2>
-  <div class="sub">30 box ricarica e servizi urbani — ricarica, prenotazione, noleggio, guasti, incasso.</div>
+  <div style="display:flex;justify-content:space-between;gap:14px;align-items:center"><h2>⚡ HUB CHARGE 1.0</h2><button class="hub-action blue" data-testid="ceo-hub-back-button" onclick="hubBackToCEO()">CEO360</button></div>
+  <div class="sub">E-mobility per batterie removibili — sessioni tavolo e walk-in sincronizzate.</div>
   <div class="hub-kpi-grid">
     <div class="hub-kpi-card"><div class="label">Disponibili</div><div class="value" id="hubFree">0</div></div>
     <div class="hub-kpi-card"><div class="label">In ricarica</div><div class="value" id="hubCharging">0</div></div>
     <div class="hub-kpi-card"><div class="label">Prenotati</div><div class="value" id="hubBooked">0</div></div>
-    <div class="hub-kpi-card"><div class="label">Fuori servizio</div><div class="value" id="hubFault">0</div></div>
-    <div class="hub-kpi-card"><div class="label">Energia oggi</div><div class="value" id="hubKwh">0.0</div></div>
+    <div class="hub-kpi-card"><div class="label">Completate</div><div class="value" id="hubFault">0</div></div>
+    <div class="hub-kpi-card"><div class="label">Storico</div><div class="value" id="hubKwh">0</div></div>
     <div class="hub-kpi-card"><div class="label">Incasso oggi</div><div class="value" id="hubRevenue">€0</div></div>
   </div>
   <div class="hub-actions">
-    <button class="hub-action" onclick="hubNewCharge()">Nuova ricarica</button>
-    <button class="hub-action blue" onclick="hubExport()">Esporta JSON</button>
-    <button class="hub-action yellow" onclick="hubResetDay()">Reset giornata</button>
-    <button class="hub-action red" onclick="hubMarkFault()">Segna guasto</button>
+    <button class="hub-action" data-testid="ceo-hub-new-session-button" onclick="hubNewCharge()">Nuova ricarica</button>
+    <button class="hub-action blue" data-testid="ceo-hub-export-button" onclick="hubExport()">Esporta JSON</button>
+    <button class="hub-action yellow" data-testid="ceo-hub-config-button" onclick="hubResetDay()">Configura locker</button>
+    <button class="hub-action red" data-testid="ceo-hub-open-pos-button" onclick="hubMarkFault()">Apri POS</button>
   </div>
   <div class="hub-body">
     <div class="hub-box-grid" id="hubGrid"></div>
@@ -2039,25 +2040,24 @@ body{background:radial-gradient(900px 520px at 10% 0%,rgba(0,229,255,.16),transp
       <div class="hub-form">
         <label>Box</label><input id="hubBoxNo" readonly>
         <label>Stato</label>
-        <select id="hubStatus"><option value="free">Libero</option><option value="charging">In ricarica</option><option value="booked">Prenotato</option><option value="fault">Guasto</option></select>
-        <label>Servizio</label>
-        <select id="hubService"><option>e-bike</option><option>scooter</option><option>powerbank</option><option>noleggio e-bike</option></select>
+        <select id="hubStatus" data-testid="ceo-hub-status-select"><option value="free">Libero</option><option value="reserved">Prenotato</option><option value="charging">In ricarica</option><option value="completed">Completato</option><option value="collected">Ritirato</option></select>
+        <label>Tipo batteria</label>
+        <select id="hubService" data-testid="ceo-hub-battery-type-select"><option value="e-bike">E-bike removibile</option><option value="e-scooter">Monopattino</option><option value="mobility">Mobilità personale</option><option value="other">Altro</option></select>
         <label>Cliente / riferimento</label><input id="hubClient" placeholder="Nome, numero, tavolo">
         <label>Ora inizio</label><input id="hubStart" type="time">
         <label>Fine prevista</label><input id="hubEnd" type="time">
         
-        <label>Importo €</label><input id="hubAmount" type="number" step="0.5" min="0">
+        <label>Tariffa €</label><input id="hubAmount" type="number" step="0.5" min="0" data-testid="ceo-hub-fee-input">
+        <label>Tipo tariffa</label><select id="hubFeeMode" data-testid="ceo-hub-fee-mode-select"><option value="free">Gratuita</option><option value="flat">Importo fisso</option><option value="time">A tempo · €/ora</option></select>
         
-        <label>Modalità</label>
-        <select id="hubMode">
-          <option value="free">Free Box</option>
-          <option value="table">Collegato a tavolo</option>
-          <option value="order">Collegato a ordine</option>
-          <option value="consumption">Collegato a consumazione</option>
+        <label>Cliente</label>
+        <select id="hubMode" data-testid="ceo-hub-customer-type-select">
+          <option value="table">Cliente al tavolo</option>
+          <option value="walk_in">Walk-in · solo ricarica</option>
         </select>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-          <div><label>Tavolo</label><input id="hubTable" placeholder="Es. 12"></div>
-          <div><label>Ordine</label><input id="hubOrder" placeholder="Es. 184"></div>
+          <div><label>Tavolo</label><input id="hubTable" data-testid="ceo-hub-table-input" placeholder="Es. T12"></div>
+          <div><label>ID batteria</label><input id="hubOrder" data-testid="ceo-hub-battery-id-input" placeholder="BAT-0001"></div>
         </div>
         <label>Chiave Box / Q</label><input id="hubKey" readonly placeholder="Generata dal sistema">
         <div style="margin:12px 0;padding:12px;border:1px solid #31466f;border-radius:14px;background:#071025">
@@ -2065,19 +2065,20 @@ body{background:radial-gradient(900px 520px at 10% 0%,rgba(0,229,255,.16),transp
           <div id="hubTimerLive" style="font-size:30px;font-weight:950;color:#b8ffbd;margin-top:6px">00:00:00</div>
           <div style="font-size:12px;color:#b7c0d5;margin-top:6px">Energia stimata: <b id="hubAutoEnergy">0.00 kWh</b> · Importo: <b id="hubAutoAmount">€ 0.00</b></div>
         </div>
-        <button class="hub-action" style="width:100%;margin-top:8px;background:#7be083;color:#041225" onclick="hubStartCharge()">▶ Avvia ricarica</button>
+        <button class="hub-action" data-testid="ceo-hub-start-button" style="width:100%;margin-top:8px;background:#7be083;color:#041225" onclick="hubStartCharge()">▶ Avvia ricarica</button>
 
-<button class="hub-action" style="width:100%;margin-top:12px" onclick="hubSaveBox()">Salva box</button>
-        <button class="hub-action blue" style="width:100%;margin-top:8px" onclick="hubCloseService()">Chiudi servizio</button>
+<button class="hub-action" data-testid="ceo-hub-save-button" style="width:100%;margin-top:12px" onclick="hubSaveBox()">Prenota / salva</button>
+        <button class="hub-action blue" data-testid="ceo-hub-complete-button" style="width:100%;margin-top:8px" onclick="hubCloseService()">Completa / consegna</button>
       </div>
       <div class="hub-log" id="hubLog"></div>
     </aside>
   </div>
 </section>
 
-
+<script>window.__HUB_MONGO_PRIMARY__=true;</script>
 <script id="zlina-hub-native-js">
 (function(){
+  if(window.__HUB_MONGO_PRIMARY__) return;
   const KEY="zlina_hub_charge_1_0_native";
   const LOG="zlina_hub_charge_log_native";
   function q(s){return document.querySelector(s)}
@@ -2154,6 +2155,7 @@ body{background:radial-gradient(900px 520px at 10% 0%,rgba(0,229,255,.16),transp
 
 <script id="zlina-hub-syntax-safe-js">
 (function(){
+  if(window.__HUB_MONGO_PRIMARY__) return;
   window.showHubCharge = function(){
     var hub = document.getElementById("hubChargeSection");
     if(!hub){ alert("Hub Charge non trovato"); return; }
@@ -2197,6 +2199,7 @@ body{background:radial-gradient(900px 520px at 10% 0%,rgba(0,229,255,.16),transp
 
 <script id="zlina-hub-scroll-clean-js">
 (function(){
+  if(window.__HUB_MONGO_PRIMARY__) return;
   function enableHubScroll(){
     document.documentElement.style.overflowY = "auto";
     document.body.style.overflowY = "auto";
@@ -2220,6 +2223,7 @@ body{background:radial-gradient(900px 520px at 10% 0%,rgba(0,229,255,.16),transp
 
 <script id="zlina-hub-key-timer-js">
 (function(){
+ if(window.__HUB_MONGO_PRIMARY__) return;
  const RATE_KWH_H=0.35, RATE_EUR_H=1.00;
  const q=s=>document.querySelector(s), pad=n=>String(n).padStart(2,"0");
  const fmt=sec=>pad(Math.floor(sec/3600))+":"+pad(Math.floor((sec%3600)/60))+":"+pad(sec%60);
@@ -2255,6 +2259,7 @@ body{background:radial-gradient(900px 520px at 10% 0%,rgba(0,229,255,.16),transp
 
 <script id="zlina-hub-input-fix-js">
 (function(){
+ if(window.__HUB_MONGO_PRIMARY__) return;
   function isEditingHub(){
     return document.activeElement && document.activeElement.closest && document.activeElement.closest(".hub-side");
   }
@@ -2282,6 +2287,7 @@ body{background:radial-gradient(900px 520px at 10% 0%,rgba(0,229,255,.16),transp
 
 <script id="zlina-hub-final-input-safe-fix">
 (function(){
+  if(window.__HUB_MONGO_PRIMARY__) return;
   var KEY = "zlina_hub_charge_1_0_native";
   var LOG = "zlina_hub_charge_log_native";
   var RATE_KWH_H = 0.35;
@@ -2399,17 +2405,46 @@ body{background:radial-gradient(900px 520px at 10% 0%,rgba(0,229,255,.16),transp
   setInterval(function(){ renderGrid(); if(!isHubFieldFocused()) fillForm(activeBox); }, 1000);
 })();
 </script>
-<style id="ceo360-hub-mongo-style">
-#ceoHubMongoDashboard{display:none}.ceoHubMongoKpis{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:16px 0}.ceoHubMongoKpi,.ceoHubMongoRow{background:#0b1730;border:1px solid #29406a;border-radius:14px;padding:14px}.ceoHubMongoKpi small{display:block;color:#aebbd2}.ceoHubMongoKpi b{display:block;font-size:30px;margin-top:5px}.ceoHubMongoColumns{display:grid;grid-template-columns:1fr 1fr;gap:14px}.ceoHubMongoList{display:grid;gap:8px;max-height:540px;overflow:auto}.ceoHubMongoRow{display:grid;grid-template-columns:1fr auto;gap:10px}.ceoHubMongoRow b,.ceoHubMongoRow small{display:block}.ceoHubMongoRow small{color:#aebbd2;margin-top:4px}@media(max-width:900px){.ceoHubMongoKpis{grid-template-columns:1fr 1fr}.ceoHubMongoColumns{grid-template-columns:1fr}}
-</style>
-<script id="ceo360-hub-mongo-bridge">
+<script id="ceo360-hub-mongo-native-controller">
 (function(){
- const status={reserved:'PRENOTATA',charging:'IN RICARICA',completed:'COMPLETATA',collected:'RITIRATA'};
- function esc(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
- function ensure(){const section=document.getElementById('hubChargeSection');if(!section||document.getElementById('ceoHubMongoDashboard'))return;section.querySelectorAll(':scope > .hub-kpi-grid,:scope > .hub-actions,:scope > .hub-body').forEach(el=>el.style.display='none');const d=document.createElement('div');d.id='ceoHubMongoDashboard';d.dataset.testid='ceo-hub-dashboard';d.innerHTML='<div class="ceoHubMongoKpis" id="ceoHubMongoKpis"></div><div class="ceoHubMongoColumns"><div><h3>Sessioni attive</h3><div class="ceoHubMongoList" id="ceoHubActive" data-testid="ceo-hub-active-list"></div></div><div><h3>Storico completato</h3><div class="ceoHubMongoList" id="ceoHubHistory" data-testid="ceo-hub-history-list"></div></div></div>';section.appendChild(d)}
- async function sync(){ensure();try{const r=await fetch('/api/hub/dashboard',{cache:'no-store'});if(!r.ok)return;const d=await r.json(),s=d.summary||{};const sub=document.querySelector('#hubChargeSection>.sub');if(sub)sub.textContent=`${s.lockerCount||0} locker e-mobility · sessioni tavolo e walk-in · storico MongoDB`;document.getElementById('ceoHubMongoKpis').innerHTML=[['Locker disponibili',s.available],['Sessioni attive',s.active],['In ricarica',s.charging],['Completate',s.completedTotal],['Storico',s.historyCount]].map((x,i)=>`<div class="ceoHubMongoKpi" data-testid="ceo-hub-kpi-${i}"><small>${x[0]}</small><b>${x[1]||0}</b></div>`).join('');const row=(x,i)=>`<div class="ceoHubMongoRow" data-testid="ceo-hub-session-${i}-row"><div><b>${esc(x.lockerId)} · ${esc(x.tableNumber||'WALK-IN')} · ${esc(x.batteryId)}</b><small>${esc(status[x.status]||x.status)} · ${esc(x.batteryType)} · € ${Number(x.amount||0).toFixed(2)}<br>${esc(x.startTime||x.createdAt||'')} ${x.endTime?'→ '+esc(x.endTime):''}</small></div></div>`;document.getElementById('ceoHubActive').innerHTML=(d.activeSessions||[]).map(row).join('')||'<div class="ceoHubMongoRow">Nessuna sessione attiva.</div>';document.getElementById('ceoHubHistory').innerHTML=(d.history||[]).map(row).join('')||'<div class="ceoHubMongoRow">Nessuna sessione raccolta.</div>';document.getElementById('ceoHubMongoDashboard').style.display='block'}catch(e){}
- }
- const old=window.showHubCharge;window.showHubCharge=function(){if(typeof old==='function')old();ensure();document.getElementById('ceoHubMongoDashboard').style.display='block';sync()};document.addEventListener('DOMContentLoaded',()=>{ensure();sync()});setInterval(sync,2000);
+  let dashboard={config:{lockerCount:30},summary:{},activeSessions:[],history:[]};
+  let activeBox=1;
+  const q=s=>document.querySelector(s);
+  const statuses={free:'LIBERO',reserved:'PRENOTATO',charging:'IN RICARICA',completed:'COMPLETATO',collected:'RITIRATO'};
+  const boxClass=s=>s==='reserved'?'booked':s;
+  const esc=v=>String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const selectedSession=()=>dashboard.activeSessions.find(x=>Number(x.lockerNumber)===Number(activeBox));
+  const fieldFocused=()=>q('#hubChargeSection')?.contains(document.activeElement)&&['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName);
+  const hhmm=value=>value?new Date(value).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'';
+  function payload(status){
+    const feeMode=q('#hubFeeMode').value;
+    const amount=Math.max(0,Number(q('#hubAmount').value||0));
+    return {customerType:q('#hubMode').value,tableNumber:q('#hubTable').value,batteryId:q('#hubOrder').value,batteryType:q('#hubService').value,lockerNumber:Number(q('#hubBoxNo').value||activeBox),status,feeMode,flatFee:feeMode==='flat'?amount:0,hourlyRate:feeMode==='time'?amount:0,customerReference:q('#hubClient').value,notes:''};
+  }
+  function renderGrid(){
+    const s=dashboard.summary||{};q('#hubFree').textContent=s.available||0;q('#hubCharging').textContent=s.charging||0;q('#hubBooked').textContent=s.reserved||0;q('#hubFault').textContent=s.completedTotal||0;q('#hubKwh').textContent=s.historyCount||0;q('#hubRevenue').textContent='€'+Number(s.revenueTotal||0).toFixed(2);
+    q('#hubChargeSection>.sub').textContent=`${s.lockerCount||30} locker e-mobility · ${s.active||0} sessioni attive · MongoDB multi-device`;
+    const byLocker=new Map((dashboard.activeSessions||[]).map(x=>[Number(x.lockerNumber),x]));
+    q('#hubGrid').innerHTML=Array.from({length:Number(s.lockerCount||30)},(_,i)=>{const no=i+1,x=byLocker.get(no),state=x?.status||'free';return `<button class="hub-box ${boxClass(state)}" data-testid="ceo-hub-locker-${String(no).padStart(2,'0')}-button" onclick="hubOpenBox(${no})"><div class="boxno">BOX ${String(no).padStart(2,'0')}</div><span class="state">${statuses[state]||state}</span><div class="info">${x?`${esc(x.tableNumber||'WALK-IN')} · ${esc(x.batteryId)}<br>${esc(x.customerReference||x.batteryType)} · € ${Number(x.amount||0).toFixed(2)}`:'Disponibile per una nuova sessione'}</div></button>`}).join('');
+    const rows=[...(dashboard.activeSessions||[]),...(dashboard.history||[]).slice(0,20)];q('#hubLog').innerHTML=rows.map(x=>`<div><b>${esc(x.lockerId)} · ${esc(x.tableNumber||'WALK-IN')}</b> · ${statuses[x.status]||x.status} · ${esc(x.batteryId)} · € ${Number(x.amount||0).toFixed(2)}</div>`).join('')||'Nessuna sessione registrata.';
+  }
+  function fillForm(){
+    const x=selectedSession();q('#hubPanelTitle').textContent=`BOX ${String(activeBox).padStart(2,'0')}`;q('#hubBoxNo').value=activeBox;q('#hubStatus').value=x?.status||'free';q('#hubService').value=x?.batteryType||'e-bike';q('#hubClient').value=x?.customerReference||'';q('#hubStart').value=hhmm(x?.startTime);q('#hubEnd').value=hhmm(x?.endTime);q('#hubMode').value=x?.customerType||'table';q('#hubTable').value=x?.tableNumber||'';q('#hubOrder').value=x?.batteryId||'';q('#hubKey').value=x?.id||'';q('#hubFeeMode').value=x?.feeMode||'free';q('#hubAmount').value=x?.feeMode==='time'?Number(x.hourlyRate||0):Number(x?.flatFee||x?.amount||0);updateTimer();
+  }
+  function updateTimer(){const x=selectedSession();let seconds=0;if(x?.startTime&&x.status==='charging')seconds=Math.max(0,Math.floor((Date.now()-new Date(x.startTime).getTime())/1000));const h=String(Math.floor(seconds/3600)).padStart(2,'0'),m=String(Math.floor(seconds%3600/60)).padStart(2,'0'),s=String(seconds%60).padStart(2,'0');q('#hubTimerLive').textContent=`${h}:${m}:${s}`;q('#hubAutoEnergy').textContent=(seconds/3600*.15).toFixed(2)+' kWh';q('#hubAutoAmount').textContent='€ '+Number(x?.amount||0).toFixed(2)}
+  async function sync(){try{const r=await fetch('/api/hub/dashboard',{cache:'no-store'});if(!r.ok)throw new Error();dashboard=await r.json();window.__hubDashboard=dashboard;renderGrid();if(!fieldFocused())fillForm()}catch(e){q('#hubLog').textContent='Backend Hub Charge non raggiungibile.'}}
+  async function request(url,options){const r=await fetch(url,options);const d=await r.json();if(!r.ok)throw new Error(d.detail||'Operazione non riuscita');await sync();return d}
+  window.hubOpenBox=no=>{activeBox=no;fillForm()};
+  window.hubNewCharge=()=>{const occupied=new Set(dashboard.activeSessions.map(x=>Number(x.lockerNumber)));activeBox=Array.from({length:Number(dashboard.config.lockerCount||30)},(_,i)=>i+1).find(x=>!occupied.has(x))||1;fillForm();q('#hubStatus').value='reserved';q('#hubOrder').focus()};
+  window.hubSaveBox=async()=>{try{const x=selectedSession(),body=payload('reserved');if(x)await request('/api/hub/sessions/'+encodeURIComponent(x.id),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});else await request('/api/hub/sessions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})}catch(e){alert(e.message)}};
+  window.hubStartCharge=async()=>{try{const x=selectedSession();if(x?.status==='reserved')await request('/api/hub/sessions/'+encodeURIComponent(x.id),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:'charging'})});else if(!x){const body=payload('charging');await request('/api/hub/sessions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})}else alert('La sessione non può essere avviata nello stato corrente.')}catch(e){alert(e.message)}};
+  window.hubCloseService=async()=>{try{const x=selectedSession();if(!x)return;const target=x.status==='charging'?'completed':x.status==='completed'?'collected':'';if(!target)return alert('Avvia prima la ricarica.');await request('/api/hub/sessions/'+encodeURIComponent(x.id),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:target})})}catch(e){alert(e.message)}};
+  window.hubExport=()=>{const blob=new Blob([JSON.stringify(dashboard,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='zlina_hub_charge_mongodb.json';a.click();URL.revokeObjectURL(a.href)};
+  window.hubResetDay=async()=>{const value=prompt('Numero locker Hub Charge',dashboard.config.lockerCount||30);if(value===null)return;try{await request('/api/hub/config',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({lockerCount:Number(value)})})}catch(e){alert(e.message)}};
+  window.hubMarkFault=()=>window.open('zlina_ready_centrale_pos.html','ZLINA_POS');
+  window.showHubCharge=()=>{const hub=q('#hubChargeSection');Array.from(document.body.children).forEach(el=>{if(el===hub||el.tagName==='SCRIPT'||el.tagName==='STYLE')return;el.dataset.hubPreviousDisplay=el.style.display||'';el.style.display='none'});hub.style.display='block';q('.zlina-hub-menu-btn')?.classList.add('active');window.scrollTo(0,0);sync()};
+  window.hubBackToCEO=()=>{const hub=q('#hubChargeSection');hub.style.display='none';Array.from(document.body.children).forEach(el=>{if(el.dataset.hubPreviousDisplay!==undefined){el.style.display=el.dataset.hubPreviousDisplay;delete el.dataset.hubPreviousDisplay}});q('.zlina-hub-menu-btn')?.classList.remove('active');window.scrollTo(0,0)};
+  document.addEventListener('DOMContentLoaded',()=>{sync();if(new URLSearchParams(location.search).get('module')==='hub')showHubCharge()});setInterval(sync,2000);setInterval(updateTimer,1000);
 })();
 </script>
 </body>

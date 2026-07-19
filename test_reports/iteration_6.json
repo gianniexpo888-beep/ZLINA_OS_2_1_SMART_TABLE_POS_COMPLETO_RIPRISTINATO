@@ -1,0 +1,61 @@
+{
+  "summary": "Executed backend + frontend validation for native Hub Charge migration. Backend regression (12 tests) passed, but frontend Hub integrations currently fail in this environment because /api requests from UI pages return 404, so native Hub dashboard/session flows do not load.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "CEO360 Native Hub (#hubChargeSection)",
+        "issue": "Hub locker grid/KPI data is empty because frontend fetch('/api/hub/dashboard') receives 404 repeatedly.",
+        "selector": "#hubGrid",
+        "priority": "CRITICAL"
+      },
+      {
+        "component": "POS Hub Charge modal",
+        "issue": "Modal shows 'Backend Hub Charge non disponibile.' due to failing /api/hub/dashboard call from frontend route.",
+        "selector": "[data-testid='pos-hub-charge-modal']",
+        "priority": "HIGH"
+      }
+    ],
+    "integration_issues": [
+      {
+        "flow": "Native CEO360 Hub Mongo sync",
+        "issue": "Frontend runtime cannot reach backend via /api routes in tested UI host; session create/refresh cannot be validated end-to-end from UI despite backend being healthy.",
+        "affected_selectors": [
+          "#hubChargeSection",
+          "#hubGrid",
+          "#hubLog"
+        ]
+      }
+    ],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_zlina_server_api.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "Fix frontend-to-backend routing for /api on the user-facing host so CEO360/Shell/POS pages resolve /api/hub/* and /api/* endpoints successfully.",
+    "After routing fix, retest native Hub UI flows: table + walk-in create, reserved→charging→completed→collected, configurable locker count update, and Sala/POS/CEO sync in isolated contexts.",
+    "Optional maintainability hardening: reduce duplicate legacy Hub script blocks in ceo360_control_center.html (currently guarded by __HUB_MONGO_PRIMARY__, but still high regression risk)."
+  ],
+  "critical_code_review_comments": [
+    "ceo360_control_center.html contains multiple legacy Hub script layers and redefinitions; guard works, but complexity increases merge/regression risk.",
+    "No public frontend .env with REACT_APP_BACKEND_URL was found in workspace; test execution had to use internal local routes for backend verification."
+  ],
+  "updated_files": [
+    "/app/test_reports/iteration_6.json"
+  ],
+  "success_rate": {
+    "backend": "100%",
+    "frontend": "55%"
+  },
+  "test_credentials": "No auth required per /app/memory/test_credentials.md.",
+  "seed_data_creation": "Backend tests created temporary Hub sessions and table/KDS records; no manual seed files created.",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Verified: #hubChargeSection is visible, #ceoHubMongoDashboard is absent, __HUB_MONGO_PRIMARY__ is true, hub_charge_os2.html redirects to ceo360_control_center.html?module=hub, shell/core static routes point to ceo360 native hub, and backend 12/12 regression tests pass. Blocking issue in this run: frontend host returns 404 for /api/hub/dashboard, causing native Hub UI data/actions to fail.",
+  "rca of the issue": "Root cause observed in browser automation: frontend page loads native Hub UI shell, but repeated network 404s on /api/hub/dashboard prevent dashboard hydration (no lockers/KPIs/session list). Backend service itself is healthy on port 8001 and passes regression tests, indicating a routing/base-URL integration gap between user-facing frontend host and backend /api paths."
+}

@@ -1,0 +1,1 @@
+location.replace('ceo360_control_center.html?module=hub')

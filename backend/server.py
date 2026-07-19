@@ -352,6 +352,39 @@ async def patch_hub_session(session_id: str, request: Request):
         updates.update({"endTime": end_time, "chargingStatus": "stopped", "completionStatus": "completed", "amount": hub_amount(current, end_time)})
     elif target_status == "collected":
         updates.update({"collectedAt": now_iso(), "chargingStatus": "stopped", "completionStatus": "collected"})
+    editable = current.get("status") == "reserved" or target_status == current.get("status")
+    if editable:
+        if "customerReference" in payload:
+            updates["customerReference"] = str(payload.get("customerReference") or "").strip()
+        if "notes" in payload:
+            updates["notes"] = str(payload.get("notes") or "").strip()
+        if "batteryId" in payload:
+            battery_id = str(payload.get("batteryId") or "").strip()
+            if not battery_id:
+                raise HTTPException(status_code=400, detail="batteryId is required")
+            updates["batteryId"] = battery_id
+        if "batteryType" in payload:
+            updates["batteryType"] = str(payload.get("batteryType") or "e-bike").strip()
+        if "feeMode" in payload:
+            fee_mode = str(payload.get("feeMode") or "free").strip().lower()
+            if fee_mode not in {"free", "flat", "time"}:
+                raise HTTPException(status_code=400, detail="feeMode must be free, flat or time")
+            updates["feeMode"] = fee_mode
+        for field in ("flatFee", "hourlyRate"):
+            if field in payload:
+                try:
+                    updates[field] = max(0, float(payload.get(field) or 0))
+                except (TypeError, ValueError):
+                    raise HTTPException(status_code=400, detail=f"{field} must be numeric")
+        if "customerType" in payload or "tableNumber" in payload:
+            customer_type = str(payload.get("customerType") or current.get("customerType") or "").strip().lower()
+            table_number = str(payload.get("tableNumber") if "tableNumber" in payload else current.get("tableNumber") or "").strip().upper()
+            if customer_type not in {"table", "walk_in"}:
+                raise HTTPException(status_code=400, detail="customerType must be table or walk_in")
+            if customer_type == "table" and not table_number:
+                raise HTTPException(status_code=400, detail="tableNumber is required for restaurant customers")
+            updates["customerType"] = customer_type
+            updates["tableNumber"] = table_number if customer_type == "table" else ""
     session = hub_sessions.find_one_and_update({"id": session_id}, {"$set": updates}, projection={"_id": 0}, return_document=ReturnDocument.AFTER)
     return {"ok": True, "session": hub_session_response(session)}
 
