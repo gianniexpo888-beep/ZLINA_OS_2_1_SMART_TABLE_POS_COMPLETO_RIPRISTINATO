@@ -1,12 +1,15 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+require('dotenv').config({ path: path.join(__dirname, '.env') });
 
 const host = process.env.HOST;
 const port = Number(process.env.PORT);
 if (!host || !port) throw new Error('HOST and PORT are required');
 
 const root = '/app';
+const backendUrl = process.env.REACT_APP_BACKEND_URL;
+if (!backendUrl) throw new Error('REACT_APP_BACKEND_URL is required');
 const mime = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'application/javascript; charset=utf-8',
@@ -24,6 +27,22 @@ const mime = {
 
 http.createServer((req, res) => {
   const requestUrl = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+  if (requestUrl.pathname.startsWith('/api/')) {
+    const target = new URL(requestUrl.pathname + requestUrl.search, backendUrl);
+    const proxy = http.request(target, {
+      method: req.method,
+      headers: { ...req.headers, host: target.host }
+    }, proxyResponse => {
+      res.writeHead(proxyResponse.statusCode || 502, proxyResponse.headers);
+      proxyResponse.pipe(res);
+    });
+    proxy.on('error', () => {
+      res.writeHead(502, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: 'Backend unavailable' }));
+    });
+    req.pipe(proxy);
+    return;
+  }
   if (requestUrl.pathname === '/') {
     res.writeHead(302, { Location: '/ZLINA_OS_2_0_SHELL.html' });
     res.end();
