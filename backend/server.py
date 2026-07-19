@@ -11,7 +11,7 @@ from typing import Any
 import bcrypt
 import jwt
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi import FastAPI, HTTPException, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from pymongo import MongoClient, ReturnDocument, UpdateOne
@@ -50,11 +50,11 @@ if not JWT_SECRET or not MANAGER_EMAIL or not MANAGER_PASSWORD:
     raise RuntimeError("JWT_SECRET, MANAGER_EMAIL and MANAGER_PASSWORD are required")
 
 app = FastAPI(title="ZLINA Core", version="2.1")
-cors_origins = [item.strip() for item in os.environ.get("CORS_ORIGINS", "*").split(",") if item.strip()]
+cors_origins = [item.strip() for item in os.environ.get("CORS_CREDENTIAL_ORIGINS", "").split(",") if item.strip()]
 app.add_middleware(
     CORSMiddleware,
     allow_origins=cors_origins,
-    allow_credentials=False,
+    allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -152,7 +152,7 @@ def create_manager_token(manager):
 
 def require_manager(request: Request):
     authorization = request.headers.get("Authorization", "")
-    token = authorization[7:] if authorization.startswith("Bearer ") else ""
+    token = authorization[7:] if authorization.startswith("Bearer ") else request.cookies.get("zlina_manager_access", "")
     if not token:
         raise HTTPException(status_code=401, detail="Manager authorization required")
     try:
@@ -592,13 +592,16 @@ async def create_command(request: Request):
 
 
 @app.post("/api/auth/manager-login", response_model=ManagerLoginResponse)
-async def manager_login(request: Request):
+async def manager_login(request: Request, response: Response):
     payload = await request.json()
     email = str(payload.get("email") or "").strip().lower()
     password = str(payload.get("password") or "")
-    identifier = f"{request.client.host if request.client else 'unknown'}:{email}"
+    identifier = email
     attempt = login_attempts.find_one({"identifier": identifier}, {"_id": 0})
-    if attempt and attempt.get("lockedUntil") and attempt["lockedUntil"] > datetime.now(timezone.utc):
+    locked_until = (attempt or {}).get("lockedUntil")
+    if locked_until and locked_until.tzinfo is None:
+        locked_until = locked_until.replace(tzinfo=timezone.utc)
+    if locked_until and locked_until > datetime.now(timezone.utc):
         raise HTTPException(status_code=429, detail="Manager login temporarily locked")
     manager = manager_users.find_one({"email": email, "active": True}, {"_id": 0})
     valid = bool(manager and bcrypt.checkpw(password.encode("utf-8"), manager["passwordHash"].encode("utf-8")))
@@ -620,7 +623,17 @@ async def manager_login(request: Request):
             "createdAt": now_iso(),
         }
     )
-    return {"ok": True, "accessToken": create_manager_token(manager), "manager": public_manager}
+    access_token = create_manager_token(manager)
+    response.set_cookie(
+        key="zlina_manager_access",
+        value=access_token,
+        max_age=900,
+        httponly=True,
+        secure=request.url.scheme == "https" or request.headers.get("x-forwarded-proto") == "https",
+        samesite="strict",
+        path="/api",
+    )
+    return {"ok": True, "accessToken": access_token, "manager": public_manager}
 
 
 @app.get("/api/inventory", response_model=InventoryResponse)
