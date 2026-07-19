@@ -61,6 +61,7 @@ aside{display:flex;flex-direction:column;gap:14px} .card{background:var(--panel)
       <div class="status-btn active" role="button" tabindex="0" data-testid="sala-set-active-button" onclick="setStatus('active')">Attivo</div>
     </div></div>
     <div class="card"><h3>Smart Table</h3><div class="meta" id="smartMeta"></div></div>
+    <div class="card" data-testid="sala-hub-charge-card"><h3>Hub Charge</h3><div class="meta" id="hubMeta" data-testid="sala-hub-charge-details">Caricamento sessioni...</div></div>
     <div class="card"><h3>DataBus</h3><div class="meta">Canale: <span class="kbd">zlina_os2_databus_events</span></div><div class="log" id="busLog"></div></div>
   </aside>
 </main>
@@ -182,6 +183,7 @@ function exportData(){
 }
 function renderBus(){ document.getElementById("busLog").innerHTML=loadBus().slice(0,20).map(e=>`<div>${new Date(e.createdAt).toLocaleTimeString()} · ${e.type}</div>`).join(""); }
 let lastRemoteOrders="";
+let hubDashboard={summary:{},activeSessions:[]};
 async function syncRemoteOrders(){
   if(location.protocol==="file:")return;
   try{
@@ -190,6 +192,17 @@ async function syncRemoteOrders(){
     const data=await response.json();
     const stamp=JSON.stringify(data.orders||{});
     if(stamp!==lastRemoteOrders){lastRemoteOrders=stamp;const local=loadOrders();Object.keys(data.orders||{}).forEach(id=>{const a=data.orders[id],b=local[id];if(!b||(Date.parse(a.updatedAt||0)||0)>(Date.parse(b.updatedAt||0)||0))local[id]=a});saveOrders(local);render()}
+  }catch(e){}
+}
+async function syncHubCharge(){
+  try{
+    const response=await fetch('/api/hub/dashboard',{cache:'no-store'});if(!response.ok)return;
+    hubDashboard=await response.json();
+    const related=(hubDashboard.activeSessions||[]).filter(x=>String(x.tableNumber||'').toUpperCase()===String(selected).toUpperCase());
+    const statusNames={reserved:'prenotata',charging:'in ricarica',completed:'completata · ritiro'};
+    const text=related.length?related.map(x=>`${x.lockerId} · ${statusNames[x.status]||x.status} · ${x.batteryId}`).join('<br>'):'Nessuna ricarica associata';
+    const el=document.getElementById('hubMeta');if(el)el.innerHTML=`${text}<br><small>${hubDashboard.summary.available||0} locker disponibili · ${hubDashboard.summary.active||0} sessioni attive</small>`;
+    const wall=document.querySelector('.service-wall .service small');if(wall)wall.textContent=`${hubDashboard.summary.lockerCount||0} BOX · ${hubDashboard.summary.available||0} LIBERI · E-MOBILITY`;
   }catch(e){}
 }
 function openPOS(){
@@ -209,7 +222,9 @@ document.addEventListener("DOMContentLoaded",()=>{
     if(e.key===KEY_ORDERS || e.key===KEY_TABLES || e.key==="marina_sala_active_table")render();
   });
   syncRemoteOrders();
+  syncHubCharge();
   setInterval(syncRemoteOrders,1500);
+  setInterval(syncHubCharge,2000);
 });
 </script>
 </body>
