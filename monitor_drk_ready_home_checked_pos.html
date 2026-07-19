@@ -492,6 +492,7 @@ const state = {
   drinkCats: new Set(DEFAULT_DRINK_CATEGORIES.map(s => normCat(s))),
   invMap: new Map(), // sku -> category (normalized)
   lastSeenNewIds: new Set(), // per beep
+  remoteOrders: [],
 };
 
 function $(id){ return document.getElementById(id); }
@@ -523,7 +524,11 @@ function toast(msg){
    LOAD/SAVE
    ========================================================= */
 function loadKDS(){
-  return safeJSON(localStorage.getItem(LS_KDS) || "[]", []);
+  const local=safeJSON(localStorage.getItem(LS_KDS) || "[]", []);
+  const map=new Map();
+  local.forEach(order=>map.set(String(order.id),order));
+  state.remoteOrders.forEach(order=>map.set(String(order.id),order));
+  return Array.from(map.values());
 }
 function saveKDS(list){
   localStorage.setItem(LS_KDS, JSON.stringify(list || []));
@@ -629,7 +634,8 @@ function lineIsDrink(line){
 
 function getBarLines(order){
   const lines = Array.isArray(order.lines) ? order.lines : [];
-  return lines.filter(lineIsDrink).map(l=>({
+  const selected = String(order.station||'').toLowerCase()==='bar' ? lines.filter(l=>l&&l.__type!=="FASE_SEP") : lines.filter(lineIsDrink);
+  return selected.map(l=>({
     sku: String(l.sku||""),
     name: String(l.name||""),
     qty: Number(l.qty||0) || 0,
@@ -691,6 +697,7 @@ function setBarStatus(orderId, newStatus){
 
   saveKDS(kds);
   renderAll();
+  fetch('/api/kds/orders/'+encodeURIComponent(orderId),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:newStatus,barStatus:newStatus})}).then(()=>syncRemoteDRK()).catch(()=>{});
 }
 
 /* =========================================================
@@ -797,6 +804,7 @@ function removeBarTicket(orderId){
   o.barUpdatedAt = new Date().toISOString();
   saveKDS(kds);
   renderAll();
+  fetch('/api/kds/orders/'+encodeURIComponent(orderId),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:'served',barStatus:'served',barHidden:true})}).then(()=>syncRemoteDRK()).catch(()=>{});
 }
 
 function clearServed(){
@@ -809,6 +817,7 @@ function clearServed(){
     }
   });
   saveKDS(kds);
+  state.remoteOrders.filter(o=>(o.barStatus||o.status)==='served').forEach(o=>fetch('/api/kds/orders/'+encodeURIComponent(o.id),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({barHidden:true})}).catch(()=>{}));
   toast(n ? `🧹 Nascosti ${n} ticket DRK serviti` : "Nessun ticket servito da pulire");
   renderAll();
 }
@@ -884,6 +893,18 @@ function renderCol(id, list){
   root.innerHTML = list.map(x => ticketHTML(x.order, x.lines)).join("");
 }
 
+async function syncRemoteDRK(){
+  try{
+    const response=await fetch('/api/kds/orders?station=bar',{cache:'no-store'});
+    if(!response.ok)throw new Error('HTTP '+response.status);
+    const data=await response.json();
+    state.remoteOrders=(data.orders||[]).map(order=>({...order,barStatus:order.barStatus||order.status||'new'}));
+    renderAll();
+  }catch(error){
+    $("sync-pill").textContent='SYNC: OFFLINE';
+  }
+}
+
 /* =========================================================
    EVENTS
    ========================================================= */
@@ -903,6 +924,7 @@ $("btn-clear-served").addEventListener("click", clearServed);
 
 // auto refresh ogni 2.5s + ascolto storage
 setInterval(renderAll, 2500);
+setInterval(syncRemoteDRK, 2500);
 window.addEventListener("storage", (e)=>{ if(!e.key || e.key === LS_KDS || e.key === 'zlina_kds_signal') renderAll(); });
 try{
   const bc = new BroadcastChannel('zlina_kds_sync');
@@ -917,6 +939,7 @@ loadCfg();
 buildInvMap();
 renderCfg();
 renderAll();
+syncRemoteDRK();
 toast("🍰 Monitor DRK pronto");
 
 </script>

@@ -3,13 +3,29 @@
 import os
 import time
 import uuid
+from pathlib import Path
 
 import pytest
 import requests
 
 
 # Core shared backend base URL from environment (public preview URL)
-BASE_URL = (os.environ.get("REACT_APP_BACKEND_URL") or os.environ.get("ZLINA_BASE_URL") or "").rstrip("/")
+def _read_frontend_env_backend_url() -> str:
+    env_file = Path("/app/frontend/.env")
+    if not env_file.exists():
+        return ""
+    for line in env_file.read_text(encoding="utf-8").splitlines():
+        if line.startswith("REACT_APP_BACKEND_URL="):
+            return line.split("=", 1)[1].strip()
+    return ""
+
+
+BASE_URL = (
+    os.environ.get("REACT_APP_BACKEND_URL")
+    or os.environ.get("ZLINA_BASE_URL")
+    or _read_frontend_env_backend_url()
+    or ""
+).rstrip("/")
 
 if not BASE_URL:
     pytest.skip("REACT_APP_BACKEND_URL or ZLINA_BASE_URL is required", allow_module_level=True)

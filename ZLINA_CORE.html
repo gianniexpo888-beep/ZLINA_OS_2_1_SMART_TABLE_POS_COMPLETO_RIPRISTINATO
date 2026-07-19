@@ -15,7 +15,7 @@ body{padding:26px}.shell{max-width:1480px;margin:auto}.top{display:flex;justify-
 <body>
 <div class="shell">
   <div class="top">
-    <div class="brand"><h1>ZLINA OS 2.1 — CORE EDITION</h1><p>Un cervello centrale · otto moduli indipendenti · un solo DataBus</p></div>
+    <div class="brand"><h1>ZLINA OS 2.1 — CORE EDITION</h1><p>Un cervello centrale · sette moduli originali · un solo DataBus</p></div>
     <div class="status"><span class="dot"></span><b>CORE OPERATIVO</b><span id="clock"></span></div>
   </div>
 
@@ -35,12 +35,11 @@ body{padding:26px}.shell{max-width:1480px;margin:auto}.top{display:flex;justify-
 const modules=[
  {id:'pos',icon:'🧾',title:'POS — Cassa',desc:'Vendita, tavoli, pagamenti e Bericht.',file:'zlina_ready_centrale_pos.html',state:'ready'},
  {id:'sala',icon:'🪑',title:'Sala Aurich',desc:'Digital Twin, Smart Table e stato tavoli.',file:'sala_aurich_os2.html',state:'ready'},
- {id:'hub',icon:'⚡',title:'ZHC',desc:'Hub Charge e-mobility, locker e sessioni tavolo/walk-in.',file:'zhc_monitor.html',state:'ready'},
- {id:'ceo',icon:'🧠',title:'CEO360',desc:'Controllo centrale, magazzino, vendite e operatori.',file:'ceo360_control_center.html',state:'ready'},
+ {id:'smart',icon:'▦',title:'Smart Table',desc:'Ordini cliente al tavolo collegati al POS.',file:'smart_table_kiosk.html',state:'ready'},
  {id:'kdc',icon:'🍳',title:'KDC Cucina',desc:'Ordini nuovi, preparazione e pronti.',file:'kdc_kiosk_ready_home_checked_pos.html',state:'ready'},
- {id:'cameriere',icon:'📱',title:'Cameriere',desc:'Ordini e stati tavolo da dispositivo mobile.',file:'marina_app_cameriere.html',state:'ready'},
- {id:'manager',icon:'📊',title:'Manager',desc:'Bericht e controllo operativo mobile.',file:'manager_mobile_bericht.html',state:'ready'},
- {id:'drk',icon:'🖥️',title:'DRK Monitor',desc:'Monitor ordini e stato operativo.',file:'monitor_drk_ready_home_checked_pos.html',state:'ready'}
+ {id:'zhc',icon:'⚡',title:'ZHC',desc:'Hub Charge e-mobility, locker e sessioni tavolo/walk-in.',file:'zhc_monitor.html',state:'ready'},
+ {id:'drk',icon:'🖥️',title:'DRK Monitor',desc:'Monitor ordini e stato operativo.',file:'monitor_drk_ready_home_checked_pos.html',state:'ready'},
+ {id:'ceo',icon:'🧠',title:'CEO360',desc:'Controllo centrale, magazzino, vendite e operatori.',file:'ceo360_control_center.html',state:'ready'}
 ];
 const windows={};
 const BUS_KEY='zlina_os2_databus_events';
