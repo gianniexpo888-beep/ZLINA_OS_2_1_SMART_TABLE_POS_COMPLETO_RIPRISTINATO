@@ -533,6 +533,7 @@ def digital_asset_live(asset):
     code = asset["code"]
     fallback = deterministic_asset_fallback(asset)
     product_terms = tuple(asset.get("inventoryTerms") or ())
+    row = None
     if code == "LAB-001":
         product_terms = ("pommes", "kringel", "nugget", "nagges", "nugges")
     inventory_rows = list(
@@ -859,6 +860,7 @@ def smart_table_snapshot(table_meta, order, sessions, requests_rows, kds_rows, s
 
 def smart_table_operation_data(include_history=False, selected_table=""):
     orders = list(table_orders.find({}, {"_id": 0}).sort("updatedAt", -1).limit(300))
+    meta = None
     sessions = list(smart_table_sessions.find({}, {"_id": 0}).sort("lastSeen", -1).limit(500))
     requests_rows = list(smart_table_requests.find({}, {"_id": 0}).sort("createdAt", -1).limit(500))
     kds_rows = list(kds_orders.find({}, {"_id": 0}).sort("createdAt", -1).limit(500))

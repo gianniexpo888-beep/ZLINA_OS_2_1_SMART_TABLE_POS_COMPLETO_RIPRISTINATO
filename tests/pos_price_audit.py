@@ -35,6 +35,7 @@ def flatten_prices(prices_obj):
 
 
 def main():
+    k = None
     prev_src = read_rev("HEAD~1")
     curr_src = read_rev("HEAD")
 

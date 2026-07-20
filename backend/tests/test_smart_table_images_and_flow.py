@@ -107,6 +107,8 @@ def test_catalog_has_exactly_65_products_in_8_categories(catalog):
 
 def test_every_catalog_sku_has_local_mapping_and_no_external_urls(catalog, smart_image_maps):
     # Every Smart Table SKU must map to a local image path
+    sku = None
+    path = None
     product_map, _ = smart_image_maps
     catalog_skus = {p["sku"] for p in catalog}
     mapped_skus = set(product_map.keys())
