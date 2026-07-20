@@ -41,6 +41,8 @@ receipts = db.receipts
 receipt_audits = db.receipt_audits
 manager_users = db.manager_users
 login_attempts = db.login_attempts
+digital_assets = db.digital_assets
+digital_asset_events = db.digital_asset_events
 LOCK = threading.RLock()
 
 JWT_SECRET = os.environ.get("JWT_SECRET")
@@ -97,6 +99,30 @@ class ReceiptsResponse(BaseModel):
 class ReceiptResponse(BaseModel):
     ok: bool
     receipt: dict[str, Any]
+
+
+class DigitalAssetsResponse(BaseModel):
+    ok: bool
+    assets: list[dict[str, Any]]
+
+
+class DigitalAssetResponse(BaseModel):
+    ok: bool
+    asset: dict[str, Any]
+    live: dict[str, Any]
+
+
+class DigitalAssetMaintenanceResponse(BaseModel):
+    ok: bool
+    asset: dict[str, Any]
+
+
+class DigitalAssetMaintenanceUpdate(BaseModel):
+    status: str = ""
+    notes: str = ""
+    lastServiceDate: str = ""
+    nextServiceDate: str = ""
+    responsiblePerson: str = ""
 
 
 def now_iso():
@@ -369,11 +395,212 @@ def receipt_summary():
     }
 
 
+DIGITAL_ASSET_DEFAULTS = [
+    {
+        "code": "LAB-001",
+        "name": "Banco lavoro principale refrigerato",
+        "category": "Refrigerazione e preparazione alimentare",
+        "description": "Banco lavoro principale refrigerato con organizzazione lineare, quattro cassetti refrigerati, griglia liscia, friggitrici a due vasche e zona preparazione.",
+        "capacity": {
+            "display": "51 kg nominali · 271 porzioni documentate",
+            "totalKg": 51,
+            "documentedPortions": 271,
+            "details": [
+                {"name": "Pommes · cassetto 1", "quantity": "10 kg", "portions": "50 × 200 g"},
+                {"name": "Kringol", "quantity": "10 kg", "portions": "50 × 200 g"},
+                {"name": "Nugges / Chicken Nuggets", "quantity": "16 kg", "portions": "96 × 7 pezzi"},
+                {"name": "Pommes aggiuntive", "quantity": "15 kg", "portions": "75 × 200 g"},
+            ],
+        },
+        "operatingTemperature": {"minC": 2, "maxC": 4, "display": "+2°C / +4°C"},
+        "status": "operational",
+        "maintenance": {
+            "status": "Non pianificata",
+            "notes": "Nessuna informazione di manutenzione presente nella scheda tecnica ufficiale.",
+            "lastServiceDate": "",
+            "nextServiceDate": "",
+            "responsiblePerson": "",
+            "updatedAt": "",
+        },
+        "technicalSpecifications": [
+            {"label": "Materiale", "value": "Acciaio Inox AISI 304 · facile da pulire"},
+            {"label": "Refrigerazione", "value": "4 cassetti refrigerati"},
+            {"label": "Ventilazione", "value": "Ventilazione assistita · temperatura uniforme"},
+            {"label": "Controllo", "value": "Display digitale preciso e affidabile"},
+            {"label": "Compressore", "value": "Alta efficienza · risparmio energetico"},
+            {"label": "Sicurezza", "value": "Chiusura con chiave e protezione del contenuto"},
+            {"label": "Linea operativa", "value": "Griglia liscia · friggitrici 2 vasche · banco preparazione"},
+        ],
+        "boardImage": "assets/lab/LAB001_banco_lavoro_refrigerato.jpg",
+        "boardType": "Official LAB Technical Board",
+        "connectedModules": ["POS", "Warehouse", "Product Identity", "Kitchen", "Delivery", "CEO360 Data Bus"],
+        "createdAt": now_iso(),
+        "updatedAt": now_iso(),
+    }
+]
+
+
+def ensure_digital_assets_seeded():
+    for asset in DIGITAL_ASSET_DEFAULTS:
+        maintenance = asset.get("maintenance", {}).copy()
+        official = {key: value for key, value in asset.items() if key not in {"maintenance", "createdAt"}}
+        digital_assets.update_one(
+            {"code": asset["code"]},
+            {
+                "$set": official,
+                "$setOnInsert": {"maintenance": maintenance, "createdAt": asset["createdAt"]},
+            },
+            upsert=True,
+        )
+
+
+def digital_asset_document(code):
+    return digital_assets.find_one({"code": str(code).strip().upper()}, {"_id": 0})
+
+
+def deterministic_asset_fallback(code):
+    bucket = int(datetime.now(timezone.utc).timestamp() // 300)
+    seed = sum(ord(char) for char in code) + bucket
+    temperature = round(3 + ((seed % 9) - 4) * 0.08, 1)
+    occupancy = 67 + (seed % 12)
+    stock_kg = round(51 * occupancy / 100, 1)
+    return {
+        "temperature": temperature,
+        "stockKg": stock_kg,
+        "availableKg": round(51 - stock_kg, 1),
+        "occupancyPercent": occupancy,
+    }
+
+
+def digital_asset_live(asset):
+    code = asset["code"]
+    fallback = deterministic_asset_fallback(code)
+    product_terms = ("pommes", "kringel", "nugget", "nagges", "nugges")
+    inventory_rows = list(
+        inventory_products.find(
+            {},
+            {"_id": 0, "sku": 1, "name": 1, "menuName": 1, "qty": 1, "min": 1, "ideal": 1, "unit": 1},
+        ).limit(2000)
+    )
+    matched_inventory = [
+        row
+        for row in inventory_rows
+        if any(term in normalize_inventory_text(row.get("menuName") or row.get("name")) for term in product_terms)
+    ]
+    low_inventory = [row for row in matched_inventory if as_number(row.get("qty")) <= as_number(row.get("min"))]
+    ideal_rows = [row for row in matched_inventory if as_number(row.get("ideal")) > 0]
+    if matched_inventory:
+        healthy_count = sum(
+            1
+            for row in matched_inventory
+            if max(0, as_number(row.get("qty"))) > max(0, as_number(row.get("min")))
+        )
+        stock_percent = round(healthy_count / len(matched_inventory) * 100)
+        stock_metric = {
+            "value": f"{healthy_count}/{len(matched_inventory)} referenze sopra minimo",
+            "numeric": stock_percent,
+            "source": "real",
+            "sourceLabel": "Warehouse · MongoDB live",
+            "matchedProducts": len(matched_inventory),
+        }
+    else:
+        stock_metric = {
+            "value": f"{fallback['stockKg']} kg stimati",
+            "numeric": fallback["stockKg"],
+            "source": "simulated",
+            "sourceLabel": "Simulated / No live telemetry",
+            "matchedProducts": 0,
+        }
+    if ideal_rows:
+        occupancy = round(
+            sum(min(1, max(0, max(0, as_number(row.get("qty"))) / as_number(row.get("ideal")))) for row in ideal_rows)
+            / len(ideal_rows)
+            * 100
+        )
+        available_metric = {
+            "value": f"{max(0, 100 - occupancy)}% disponibile",
+            "numeric": max(0, 100 - occupancy),
+            "source": "real",
+            "sourceLabel": "Warehouse · capacità ideale",
+        }
+    else:
+        available_metric = {
+            "value": f"{fallback['availableKg']} kg stimati",
+            "numeric": fallback["availableKg"],
+            "source": "simulated",
+            "sourceLabel": "Simulated / No live telemetry",
+        }
+    today = datetime.now(timezone.utc).date().isoformat()
+    paid_receipts = receipts.count_documents({"status": "paid", "createdAt": {"$regex": f"^{today}"}})
+    open_kitchen = kds_orders.count_documents({"station": "kitchen", "status": {"$nin": ["done", "served", "closed", "voided"]}})
+    canonical_products = read_catalog().get("products", [])
+    maintenance = asset.get("maintenance") or {}
+    alarms = []
+    if low_inventory:
+        alarms.append(
+            {
+                "level": "warning",
+                "title": "Scorta sotto minimo",
+                "detail": ", ".join(str(row.get("name") or row.get("sku")) for row in low_inventory[:5]),
+                "source": "Warehouse",
+            }
+        )
+    next_service = str(maintenance.get("nextServiceDate") or "")
+    if next_service and next_service < today:
+        alarms.append(
+            {
+                "level": "danger",
+                "title": "Manutenzione scaduta",
+                "detail": f"Intervento previsto il {next_service}",
+                "source": "Maintenance Registry",
+            }
+        )
+    if not alarms:
+        alarms.append(
+            {
+                "level": "ok",
+                "title": "Nessun allarme attivo",
+                "detail": "Controlli operativi nei limiti disponibili.",
+                "source": "CEO360",
+            }
+        )
+    status = "attention" if any(item["level"] in {"warning", "danger"} for item in alarms) else "operational"
+    return {
+        "code": code,
+        "currentStatus": {
+            "value": "ATTENZIONE" if status == "attention" else "OPERATIVO",
+            "source": "derived",
+            "sourceLabel": "CEO360 · stato derivato dai moduli reali",
+        },
+        "temperature": {
+            "value": f"+{fallback['temperature']:.1f}°C",
+            "numeric": fallback["temperature"],
+            "source": "simulated",
+            "sourceLabel": "Simulated / No live telemetry",
+        },
+        "stockLevel": stock_metric,
+        "availableCapacity": available_metric,
+        "alarms": alarms,
+        "maintenance": maintenance,
+        "lastUpdate": now_iso(),
+        "connectedModules": [
+            {"id": "pos", "name": "POS", "status": "connected", "value": f"{paid_receipts} ricevute pagate oggi", "source": "real", "sourceLabel": "MongoDB receipts"},
+            {"id": "warehouse", "name": "Warehouse", "status": "connected" if matched_inventory else "fallback", "value": f"{len(matched_inventory)} prodotti LAB collegati", "source": "real" if matched_inventory else "simulated", "sourceLabel": "MongoDB inventory" if matched_inventory else "Simulated / No live telemetry"},
+            {"id": "product-identity", "name": "Product Identity", "status": "connected", "value": f"{len(canonical_products)} prodotti canonici", "source": "real", "sourceLabel": "Catalogo ZLINA"},
+            {"id": "kitchen", "name": "Kitchen", "status": "connected", "value": f"{open_kitchen} comande cucina aperte", "source": "real", "sourceLabel": "MongoDB KDS"},
+            {"id": "delivery", "name": "Delivery", "status": "local", "value": "Dati completati dal client CEO360", "source": "local", "sourceLabel": "Local operational data"},
+            {"id": "databus", "name": "CEO360 Data Bus", "status": "local", "value": "Eventi completati dal client CEO360", "source": "local", "sourceLabel": "Local operational data"},
+        ],
+    }
+
+
 for collection, key in (
     (inventory_products, "sku"),
     (inventory_movements, "id"),
     (receipts, "id"),
     (manager_users, "email"),
+    (digital_assets, "code"),
+    (digital_asset_events, "id"),
 ):
     collection.create_index(key, unique=True)
 login_attempts.create_index("identifier", unique=True)
@@ -442,6 +669,7 @@ def startup():
     hub_sessions.create_index([("status", 1), ("updatedAt", -1)])
     hub_sessions.create_index([("tableNumber", 1), ("updatedAt", -1)])
     hub_settings()
+    ensure_digital_assets_seeded()
 
 
 @app.get("/api/ping")
@@ -453,6 +681,52 @@ def ping():
 @app.get("/api/catalog")
 def catalog():
     return read_catalog()
+
+
+@app.get("/api/digital-assets", response_model=DigitalAssetsResponse)
+def get_digital_assets():
+    ensure_digital_assets_seeded()
+    rows = list(digital_assets.find({}, {"_id": 0}).sort("code", 1))
+    return DigitalAssetsResponse(ok=True, assets=rows)
+
+
+@app.get("/api/digital-assets/{code}", response_model=DigitalAssetResponse)
+def get_digital_asset(code: str):
+    ensure_digital_assets_seeded()
+    asset = digital_asset_document(code)
+    if not asset:
+        raise HTTPException(status_code=404, detail="Digital asset not found")
+    return DigitalAssetResponse(ok=True, asset=asset, live=digital_asset_live(asset))
+
+
+@app.put("/api/digital-assets/{code}/maintenance", response_model=DigitalAssetMaintenanceResponse)
+def update_digital_asset_maintenance(code: str, payload: DigitalAssetMaintenanceUpdate):
+    ensure_digital_assets_seeded()
+    asset = digital_asset_document(code)
+    if not asset:
+        raise HTTPException(status_code=404, detail="Digital asset not found")
+    maintenance = {
+        "status": payload.status.strip() or "Non pianificata",
+        "notes": payload.notes.strip(),
+        "lastServiceDate": payload.lastServiceDate.strip(),
+        "nextServiceDate": payload.nextServiceDate.strip(),
+        "responsiblePerson": payload.responsiblePerson.strip(),
+        "updatedAt": now_iso(),
+    }
+    digital_assets.update_one(
+        {"code": asset["code"]},
+        {"$set": {"maintenance": maintenance, "updatedAt": now_iso()}},
+    )
+    event = {
+        "id": "DAE-" + uuid.uuid4().hex[:14],
+        "assetCode": asset["code"],
+        "type": "maintenance_updated",
+        "maintenance": maintenance,
+        "createdAt": now_iso(),
+    }
+    digital_asset_events.insert_one(event.copy())
+    updated = digital_asset_document(asset["code"])
+    return DigitalAssetMaintenanceResponse(ok=True, asset=updated)
 
 
 @app.get("/api/table-orders")
