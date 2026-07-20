@@ -1,5 +1,10 @@
 # ZLINA OS – Product Requirements and Handoff
 
+## 2026-07-20 — Builder's Contest Deployment Readiness
+- The contest form correctly identifies `zlina-hub-central` but reports it as not yet published; `Pubblica e invia` redirects to chat to initiate the publication workflow.
+- Deployment readiness analysis passes with no application blockers: frontend static server on port 3000, FastAPI backend on port 8001, MongoDB configuration, `/api` proxy routing, environment variables, CORS, compilation, dependencies, and supervisor configuration are valid.
+- Required next action is platform publication of `zlina-hub-central`, followed by returning to the Builder's Contest form and submitting the now-published app.
+
 ## 2026-07-20 — Submission Readiness: Undefined-Variable P0
 - Resolved exactly five static-analysis findings with inert initializations only: `row` and `meta` in `backend/server.py`, `k` in `tests/pos_price_audit.py`, and `sku` / `path` in `backend/tests/test_smart_table_images_and_flow.py`.
 - No functions were split or restructured. APIs, UI, routing, MongoDB schemas, data models, and business behavior remain unchanged.
