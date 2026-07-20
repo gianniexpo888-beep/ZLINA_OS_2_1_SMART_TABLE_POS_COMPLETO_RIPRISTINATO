@@ -1,8 +1,7 @@
 # ZLINA OS – Product Requirements and Handoff
 
 ## 2026-07-20 — Founder Story / Contest Narrative
-- Added standalone `la_mia_storia.html` presenting Gianni Pesce's first-person founder story: restaurant field experience transformed into ZLINA OS through AI-assisted product building.
-- Restored the story to the user's supplied wording and paragraph sequence, including the final conversational paragraph, without editorial rewriting.
+- Added standalone `la_mia_storia.html` presenting only the user-selected excerpt beginning “Ogni funzione nasce da un problema…” and ending with “innovazione concreta.” All preceding and following narrative paragraphs were removed on request.
 - Added the user-supplied ZLINA ecosystem infographic as a local production asset at `assets/story/zlina-ecosystem-story.png`, with contained responsive presentation, accessible alternative text, native dialog expansion, and full-resolution links.
 - Added non-invasive entry points from `ZLINA_OS_2_0_SHELL.html` and CEO360. Operational modules, APIs, MongoDB, data models, routes, and business logic remain unchanged.
 - Video/TTS work was explicitly cancelled by the user. No video, audio, TTS integration, API key, or generated media was added.
