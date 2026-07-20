@@ -1,153 +1,42 @@
 {
-  "theme": "Archetype 4: Swiss & High-Contrast (Dark mode for POS/Kitchen/CEO360; Accessible light mode for Smart Table Kiosk)",
   "typography": {
-    "headings": {
-      "family": "Cabinet Grotesk",
-      "weights": ["font-light", "font-black"],
-      "classes": "tracking-tight leading-none"
-    },
-    "body": {
-      "family": "IBM Plex Sans",
-      "classes": "leading-relaxed text-base md:text-sm"
-    },
-    "monospace": {
-      "family": "JetBrains Mono",
-      "usage": "Receipts, Order IDs, Kitchen Tickets, Data Tables"
-    },
-    "rules": [
-      "CRITICAL: Do NOT use Inter, Roboto, Open Sans, or Lato for Headings.",
-      "Headlines (>32px) MUST use tracking-tight or tracking-tighter.",
-      "Overlines/Labels (like order status) MUST be Uppercase + tracking-[0.2em] + text-xs.",
-      "Never center align the app container. Preserve natural human reading flow.",
-      "Hierarchy gap rule: Do not jump more than 2 Tailwind size steps between Heading and Subheading."
-    ]
+    "headings": "Arial, Helvetica, sans-serif, font-weight: 900, size 24px-34px, letter-spacing 0.8px-1.8px",
+    "body": "Arial, Helvetica, sans-serif, font-weight: 900 (as inherited), size 12px-16px",
+    "notes": "Use existing text styles. Do not introduce new font families. Maintain the tactical, technical aesthetic. Headings often have text-shadow (e.g., 0 0 18px rgba(132,80,255,.55))."
   },
   "colors": {
-    "base": {
-      "dark": "#0A0E17",
-      "light": "#FAFAFA"
-    },
-    "accents": {
-      "primary": "#DC2626",
-      "secondary": "#2563EB",
-      "warning": "#FACC15",
-      "success": "#10B981"
-    },
-    "surface": {
-      "dark_card": "#111827",
-      "light_card": "#FFFFFF",
-      "border_dark": "rgba(255, 255, 255, 0.1)",
-      "border_light": "rgba(0, 0, 0, 0.1)"
-    },
-    "rules": [
-      "Tinted Grey Rule: Never use pure #000000 or #808080. Greys are tinted with cool blue (#0A0E17).",
-      "Contrast Check: Normal text minimum 4.5:1 ratio. Large text minimum 3:1.",
-      "Hover states MUST explicitly define text colors (e.g., hover:bg-slate-900 hover:text-white).",
-      "FORBIDDEN: Teal green/blue (#1B93A4) for dashboards. Pure transparent backgrounds over content."
-    ]
+    "backgrounds": "Radial and linear gradients inherited from body. Panels use rgba(10,19,42,.82) or similar dark blues with transparency.",
+    "borders": "rgba(120,160,255,.28)",
+    "text": "Primary text: #eaf4ff; Secondary/Meta: #b8c2dd; Highlights: #9dffae (Ok/Green), #ffd65b (Warn/Yellow), #ffaaa5 (Danger/Red)",
+    "buttons": "Primary: linear-gradient(180deg,#77c4ff,#3d7ff0); Green: linear-gradient(180deg,#82ec8d,#49b958); Gold: linear-gradient(180deg,#ffd85b,#f59f31); Dark/Default: rgba(14,28,62,.92)",
+    "simulated_data": "Distinct badge color for 'Simulated / No live telemetry', e.g., border: 1px solid rgba(255,170,91,.45), bg: rgba(255,170,91,.13), text: #ffb85b"
   },
-  "visual_enhancers": {
-    "surfaces": [
-      {
-        "name": "Grid Borders (The Technical Look)",
-        "target": "POS Main Screen & CEO360 Dashboard",
-        "implementation": "border-collapse layout. Items use border-r border-b border-white/10. Expose the skeleton."
-      },
-      {
-        "name": "Glassmorphism (Crystal)",
-        "target": "Smart Table Kiosk Headers & Sticky Navs",
-        "implementation": "bg-white/70 backdrop-blur-xl border-b border-black/10 shadow-sm (Light mode)."
-      },
-      {
-        "name": "Neumorphism (Tactile Clay)",
-        "target": "Sala/Dining Room Table UI",
-        "implementation": "Mix soft shadows with sharp 1px inner borders for active tables."
-      }
-    ],
-    "shadows": [
-      "Use layered shadows (ambient + direct) instead of flat drop-shadows."
-    ]
+  "visual enhancers": {
+    "shadows": "Glow effects (text-shadow, box-shadow) using the primary neon colors (cyan, purple, green).",
+    "borders": "1px solid translucent blue/cyan borders on all cards/panels to create structural clarity.",
+    "badges": "Use pill shapes (.pillG2, .statusPill, .liveBadge) to denote statuses."
   },
-  "grids_and_layouts": {
-    "global_spacing": "Generous Spacing Philosophy: p-4, p-6, p-8. Containers with borders MUST have internal padding.",
-    "modules": {
-      "zlina_ready_centrale_pos.html": {
-        "layout": "High-Density 3-Column Grid (Mode B).",
-        "details": "Left: Menu Categories (col-span-1), Middle: Menu Items Grid (col-span-2), Right: Order Ticket/Cart (fixed width/sidebar). Massive tap targets for fast-paced environment (min-h-16)."
-      },
-      "smart_table_kiosk.html": {
-        "layout": "Bento Grid Protocol (Mode A) / Masonry.",
-        "details": "Image-heavy grid. Generous padding. Max image height 80vh on mobile to prevent scrolling fatigue."
-      },
-      "sala_aurich_os2.html": {
-        "layout": "Spatial Canvas/Grid.",
-        "details": "Represent tables visually. Use color coding (Success=Available, Warning=Occupied, Primary=Needs Attention)."
-      },
-      "ceo360_control_center.html": {
-        "layout": "High Density Grid (Mode B).",
-        "details": "Widget ratios: Summary (col-span-1), Primary Chart (col-span-2 row-span-2). Every pixel utilized, h-full to match neighbors."
-      }
+  "component name": "Digital Assets Registry & Digital Twin",
+  "grids": "Use existing grid classes: .gridTiles (4 cols), .missionGrid (4 cols), .operatorGrid (2 cols), .formGrid (2 cols).",
+  "layouts": {
+    "sidebar": "Add new navigation button for 'Digital Assets'.",
+    "registry_view": "Panel containing a search/filter bar and a grid (.gridTiles) of available LAB digital twins.",
+    "detail_view": "A layout split or tabbed into 'Technical Board' and 'Live Dashboard'.",
+    "technical_board": "Displays the unedited LAB image taking full width of its container, serving as visual documentation.",
+    "live_dashboard": "Grid of KPIs (.missionKpi or .quickBox) for temp, stock, capacity. A module grid for connected systems (POS, KDC, etc). A form section (.inventoryEditor or .panel + .formGrid) for Maintenance data."
+  },
+  "motion": "Inherit existing transitions. No universal transitions. Keep UI snappy and immediate.",
+  "accessibility": "CRITICAL: All interactive elements, inputs, buttons, and data display elements MUST have data-testid attributes. Ensure color contrasts meet WCAG standards using existing high-contrast neon-on-dark palettes.",
+  "media": "Use the specified LAB image path: assets/lab/LAB001_banco_lavoro_refrigerato.jpg without modification. Ensure max-width is 100% and border-radius matches existing style (16px).",
+  "3d libraries": "None needed. Keep it 2D and performant as requested.",
+  "image_urls": {
+    "lab_001": {
+      "url": "assets/lab/LAB001_banco_lavoro_refrigerato.jpg",
+      "description": "Official LAB-001 digital twin documentation board",
+      "category": "Digital Asset Image"
     }
   },
-  "motion": {
-    "rules": [
-      "Every interactive element needs micro-animations (hover, active, focus).",
-      "Use specific transitions (e.g., transition: transform 0.2s ease, opacity 0.2s ease). NEVER use 'transition: all'.",
-      "Stagger entrance animations for POS menu items to guide the eye.",
-      "Respect 'prefers-reduced-motion'."
-    ]
-  },
-  "accessibility": {
-    "rules": [
-      "All interactive and key informational elements MUST include a data-testid attribute.",
-      "data-testid convention: kebab-case, role-based (e.g., data-testid='pos-add-item-button').",
-      "Focus states must have HIGHER contrast than default state (e.g., focus:ring-2 focus:ring-blue-500)."
-    ]
-  },
-  "media": {
-    "icons": "Use Phosphor Icons (via CDN or SVG sprites) for dense dashboards and POS to ensure crisp legibility at small sizes.",
-    "images": [
-      "Use specific high-quality product images for Kiosk.",
-      "No placeholder images allowed."
-    ]
-  },
-  "image_urls": [
-    {
-      "url": "https://images.unsplash.com/photo-1676471926534-d5c9771909fa",
-      "category": "Smart Table Kiosk / POS Menu",
-      "description": "High-end fish and vegetables dish for menu items."
-    },
-    {
-      "url": "https://images.pexels.com/photos/27774175/pexels-photo-27774175.jpeg",
-      "category": "Smart Table Kiosk / POS Menu",
-      "description": "Exquisite plated vegetarian dish for menu items."
-    },
-    {
-      "url": "https://images.pexels.com/photos/2387675/pexels-photo-2387675.jpeg",
-      "category": "Backgrounds / Idle Screens",
-      "description": "Modern restaurant interior. Use with heavy bg-black/50 overlay if placing text."
-    }
-  ],
-  "instructions_to_main_agent": [
-    "You are working with vanilla HTML and JS files (.js, .html), NOT React (.tsx). Do not attempt to use React hooks or TSX syntax.",
-    "Implement the UI using Tailwind CSS utility classes directly in the HTML. If Tailwind is not present in the CSS folder, inject via CDN for styling.",
-    "Write modular, clean Vanilla JavaScript for UI interactions (e.g., updating order lists, tabs, modals).",
-    "Preserve the existing operational logic and module linking (POS -> Sala -> Smart Table -> KDC). Do not break the routing between HTML pages.",
-    "Apply the High-Contrast dark theme to zlina_ready_centrale_pos.html, sala_aurich_os2.html, and ceo360_control_center.html.",
-    "Apply the Clean accessible light theme to smart_table_kiosk.html.",
-    "Inject Phosphor Icons via script tag if needed, or use embedded SVGs.",
-    "Add data-testid attributes to EVERY button, order item, and input field."
-  ],
-  "UNIVERSAL GUIDELINES FOR MAIN AGENT": [
-    "Do not converge toward generic, on-distribution 'AI slop' outputs.",
-    "Dark colors look good when used independently without gradients. DO NOT use dark colors as gradients.",
-    "Create depth through layered design elements with z-index hierarchy.",
-    "Never apply universal transition (transition: all).",
-    "Never center align the app container (.App { text-align: center; }).",
-    "Always use modern button styles (pill-shaped or sharp with crisp interaction animations).",
-    "NEVER use AI assistant Emoji characters (🤖🧠💭💡🔮🎯) for icons.",
-    "Every interaction needs micro-animations. Static = dead.",
-    "Use 2-3x more spacing than feels comfortable. Cramped designs look cheap.",
-    "Use subtle grain textures, custom selection states, and loading animations."
-  ]
+  "component_path": "/app/ceo360_control_center.html",
+  "instructions_to_main_agent": "1. Open /app/ceo360_control_center.html and add a new button in the `.side` menu: `<button class=\"navBtn\" data-tab=\"digital_assets\" data-testid=\"nav-digital-assets\" onclick=\"showTab('digital_assets')\">🏗 Digital Assets</button>`. \n2. Create a new section `<section id=\"tab-digital-assets\" class=\"tab hidden\">` inside the `.content` div. \n3. Inside the new section, implement a JavaScript-toggled view system between 'Registry' (List of assets) and 'Digital Twin Details' (LAB-001). \n4. The Registry view should use `.gridTiles` to show the LAB-001 card. Clicking it opens the details. \n5. The Details view should have a sub-navigation (e.g., `.actions` or a custom tab bar) to toggle between 'Technical Board' and 'Live Dashboard'. \n6. The 'Technical Board' view just shows the image `assets/lab/LAB001_banco_lavoro_refrigerato.jpg` in a full-width `.panel`. \n7. The 'Live Dashboard' view must contain: \n   a. Live Metrics Grid (Status, Temp, Capacity, Alarms) using `.missionKpi` elements. \n   b. Connected Modules list using `.missionModules` or `.gridTiles` to show connections to POS, Warehouse, Product Identity, Kitchen, Delivery, Data Bus. \n   c. An Editable Maintenance Form using `.formGrid` and `.inputSafe`/`.textareaSafe` with fields: Status, Notes, Last Service, Next Service, Responsible Person. \n8. Add clear badges `<span class=\"simulatedBadge\" style=\"font-size:10px; color:#ffb85b; border:1px solid #ffb85b; padding:2px 6px; border-radius:10px;\">Simulated / No live telemetry</span>` to fallback data metrics. \n9. Do NOT redesign the UI. Heavily reuse existing classes like `.panel`, `.action`, `.inputSafe`. \n10. ALL new inputs, buttons, and cards MUST have unique `data-testid` attributes. \n11. Implement the required JavaScript logic either inside the existing `<script>` blocks or by adding a new inline `<script>` at the end of the file. Ensure `showTab()` logic recognizes the new tab.",
+  "UNIVERSAL GUIDELINES FOR MAIN AGENT": "- Strictly preserve existing visual identity, colors, typography, and spacing.\n- Prioritize using pre-existing CSS classes instead of inline styles.\n- All interactive and key informational elements MUST include a `data-testid` attribute.\n- Maintain the dark theme with neon accents.\n- Do not use HTML components for advanced logic if existing patterns suffice, but do not import new React/Shadcn tools as this is a vanilla JS/HTML file.\n- No generic centered layouts; use optical alignment matching the tactical industrial dashboard look."
 }
