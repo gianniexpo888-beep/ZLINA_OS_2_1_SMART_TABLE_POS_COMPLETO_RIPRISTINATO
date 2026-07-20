@@ -1,42 +1,110 @@
 {
+  "theme": "dark",
+  "archetype": "ARCHETYPE 4: SWISS & HIGH-CONTRAST (Industrial / Performance Pro)",
+  "vibe": "Operationally dense, scannable, industrial, high-visibility, rigid.",
   "typography": {
-    "headings": "Arial, Helvetica, sans-serif, font-weight: 900, size 24px-34px, letter-spacing 0.8px-1.8px",
-    "body": "Arial, Helvetica, sans-serif, font-weight: 900 (as inherited), size 12px-16px",
-    "notes": "Use existing text styles. Do not introduce new font families. Maintain the tactical, technical aesthetic. Headings often have text-shadow (e.g., 0 0 18px rgba(132,80,255,.55))."
-  },
-  "colors": {
-    "backgrounds": "Radial and linear gradients inherited from body. Panels use rgba(10,19,42,.82) or similar dark blues with transparency.",
-    "borders": "rgba(120,160,255,.28)",
-    "text": "Primary text: #eaf4ff; Secondary/Meta: #b8c2dd; Highlights: #9dffae (Ok/Green), #ffd65b (Warn/Yellow), #ffaaa5 (Danger/Red)",
-    "buttons": "Primary: linear-gradient(180deg,#77c4ff,#3d7ff0); Green: linear-gradient(180deg,#82ec8d,#49b958); Gold: linear-gradient(180deg,#ffd85b,#f59f31); Dark/Default: rgba(14,28,62,.92)",
-    "simulated_data": "Distinct badge color for 'Simulated / No live telemetry', e.g., border: 1px solid rgba(255,170,91,.45), bg: rgba(255,170,91,.13), text: #ffb85b"
-  },
-  "visual enhancers": {
-    "shadows": "Glow effects (text-shadow, box-shadow) using the primary neon colors (cyan, purple, green).",
-    "borders": "1px solid translucent blue/cyan borders on all cards/panels to create structural clarity.",
-    "badges": "Use pill shapes (.pillG2, .statusPill, .liveBadge) to denote statuses."
-  },
-  "component name": "Digital Assets Registry & Digital Twin",
-  "grids": "Use existing grid classes: .gridTiles (4 cols), .missionGrid (4 cols), .operatorGrid (2 cols), .formGrid (2 cols).",
-  "layouts": {
-    "sidebar": "Add new navigation button for 'Digital Assets'.",
-    "registry_view": "Panel containing a search/filter bar and a grid (.gridTiles) of available LAB digital twins.",
-    "detail_view": "A layout split or tabbed into 'Technical Board' and 'Live Dashboard'.",
-    "technical_board": "Displays the unedited LAB image taking full width of its container, serving as visual documentation.",
-    "live_dashboard": "Grid of KPIs (.missionKpi or .quickBox) for temp, stock, capacity. A module grid for connected systems (POS, KDC, etc). A form section (.inventoryEditor or .panel + .formGrid) for Maintenance data."
-  },
-  "motion": "Inherit existing transitions. No universal transitions. Keep UI snappy and immediate.",
-  "accessibility": "CRITICAL: All interactive elements, inputs, buttons, and data display elements MUST have data-testid attributes. Ensure color contrasts meet WCAG standards using existing high-contrast neon-on-dark palettes.",
-  "media": "Use the specified LAB image path: assets/lab/LAB001_banco_lavoro_refrigerato.jpg without modification. Ensure max-width is 100% and border-radius matches existing style (16px).",
-  "3d libraries": "None needed. Keep it 2D and performant as requested.",
-  "image_urls": {
-    "lab_001": {
-      "url": "assets/lab/LAB001_banco_lavoro_refrigerato.jpg",
-      "description": "Official LAB-001 digital twin documentation board",
-      "category": "Digital Asset Image"
+    "headings": {
+      "family": "IBM Plex Sans",
+      "weight": "font-bold",
+      "tracking": "tracking-tight",
+      "usage": "Page titles, Drawer titles, high-level structural text."
+    },
+    "body": {
+      "family": "Inter",
+      "weight": "font-normal",
+      "tracking": "tracking-normal",
+      "usage": "Standard labels, UI text."
+    },
+    "data_and_numbers": {
+      "family": "IBM Plex Mono",
+      "weight": "font-medium",
+      "tracking": "tracking-tight",
+      "usage": "Timestamps, order totals, table numbers, guest counts."
     }
   },
-  "component_path": "/app/ceo360_control_center.html",
-  "instructions_to_main_agent": "1. Open /app/ceo360_control_center.html and add a new button in the `.side` menu: `<button class=\"navBtn\" data-tab=\"digital_assets\" data-testid=\"nav-digital-assets\" onclick=\"showTab('digital_assets')\">🏗 Digital Assets</button>`. \n2. Create a new section `<section id=\"tab-digital-assets\" class=\"tab hidden\">` inside the `.content` div. \n3. Inside the new section, implement a JavaScript-toggled view system between 'Registry' (List of assets) and 'Digital Twin Details' (LAB-001). \n4. The Registry view should use `.gridTiles` to show the LAB-001 card. Clicking it opens the details. \n5. The Details view should have a sub-navigation (e.g., `.actions` or a custom tab bar) to toggle between 'Technical Board' and 'Live Dashboard'. \n6. The 'Technical Board' view just shows the image `assets/lab/LAB001_banco_lavoro_refrigerato.jpg` in a full-width `.panel`. \n7. The 'Live Dashboard' view must contain: \n   a. Live Metrics Grid (Status, Temp, Capacity, Alarms) using `.missionKpi` elements. \n   b. Connected Modules list using `.missionModules` or `.gridTiles` to show connections to POS, Warehouse, Product Identity, Kitchen, Delivery, Data Bus. \n   c. An Editable Maintenance Form using `.formGrid` and `.inputSafe`/`.textareaSafe` with fields: Status, Notes, Last Service, Next Service, Responsible Person. \n8. Add clear badges `<span class=\"simulatedBadge\" style=\"font-size:10px; color:#ffb85b; border:1px solid #ffb85b; padding:2px 6px; border-radius:10px;\">Simulated / No live telemetry</span>` to fallback data metrics. \n9. Do NOT redesign the UI. Heavily reuse existing classes like `.panel`, `.action`, `.inputSafe`. \n10. ALL new inputs, buttons, and cards MUST have unique `data-testid` attributes. \n11. Implement the required JavaScript logic either inside the existing `<script>` blocks or by adding a new inline `<script>` at the end of the file. Ensure `showTab()` logic recognizes the new tab.",
-  "UNIVERSAL GUIDELINES FOR MAIN AGENT": "- Strictly preserve existing visual identity, colors, typography, and spacing.\n- Prioritize using pre-existing CSS classes instead of inline styles.\n- All interactive and key informational elements MUST include a `data-testid` attribute.\n- Maintain the dark theme with neon accents.\n- Do not use HTML components for advanced logic if existing patterns suffice, but do not import new React/Shadcn tools as this is a vanilla JS/HTML file.\n- No generic centered layouts; use optical alignment matching the tactical industrial dashboard look."
+  "colors": {
+    "background": "#09090b",
+    "surface": "#18181b",
+    "surface_hover": "#27272a",
+    "border": "#27272a",
+    "text_primary": "#fafafa",
+    "text_secondary": "#a1a1aa",
+    "states": {
+      "free": { "bg": "#18181b", "border": "#3f3f46", "text": "#a1a1aa" },
+      "customer_connected": { "bg": "#172554", "border": "#3b82f6", "text": "#bfdbfe" },
+      "order_submitted": { "bg": "#422006", "border": "#eab308", "text": "#fef08a" },
+      "in_preparation": { "bg": "#431407", "border": "#f97316", "text": "#fed7aa" },
+      "ready": { "bg": "#052e16", "border": "#22c55e", "text": "#bbf7d0" },
+      "assistance_requested": { "bg": "#450a0a", "border": "#ef4444", "text": "#fecaca" },
+      "bill_requested": { "bg": "#4a044e", "border": "#d946ef", "text": "#fbcfe8" },
+      "closed": { "bg": "#18181b", "border": "#52525b", "text": "#71717a" }
+    },
+    "warning_banner": {
+      "bg": "#fef08a",
+      "text": "#854d0e"
+    }
+  },
+  "layouts": {
+    "page_container": "h-screen flex flex-col bg-[#09090b] text-[#fafafa] overflow-hidden",
+    "header": "flex-shrink-0 h-16 border-b border-zinc-800 bg-zinc-950 px-4 md:px-6 flex items-center justify-between",
+    "main_grid": "flex-1 overflow-y-auto p-4 md:p-6",
+    "table_grid": "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-3 md:gap-4",
+    "drawer": "w-full md:w-[500px] bg-zinc-950 border-l border-zinc-800 p-0 flex flex-col h-full"
+  },
+  "components": {
+    "table_card": {
+      "style": "Industrial cardless aesthetic. Sharp corners (rounded-none or max rounded-sm). Solid border, flat background tinted by status. Entire card is an interactive touch target.",
+      "layout": "Flex column, p-3. Top row: Table number (huge, mono) + Guest count. Middle row: Status text. Bottom row: Timer/Timestamp (mono) + Total (£).",
+      "interaction": "hover:brightness-125 transition-all cursor-pointer active:scale-95"
+    },
+    "connection_badges": {
+      "style": "Small, uppercase, mono, sharp edges. Indicator dot (green for connected, red for error).",
+      "layout": "Flex row gap-2 in the header."
+    },
+    "telemetry_warning": {
+      "style": "High-visibility industrial caution tape look. Yellow background, dark text, uppercase, mono.",
+      "text": "SIMULATED / NO LIVE TELEMETRY",
+      "placement": "Sticky below header or prominently in header."
+    },
+    "detail_drawer": {
+      "header": "P-6 border-b border-zinc-800. Big table number + Current status badge.",
+      "content": "P-6 flex-1 overflow-y-auto space-y-8",
+      "sections": [
+        "Order Items (List with modifiers)",
+        "Timestamps & Event History (Mono typography timeline)",
+        "Customer Requests (Actionable acknowledge buttons)",
+        "Kitchen Status (Sync status)"
+      ],
+      "actions": "P-6 border-t border-zinc-800 bg-zinc-950 flex flex-wrap gap-2 (Close Table, Manual Guest Override, Acknowledge)."
+    }
+  },
+  "motion": {
+    "transitions": "Use fast, crisp transitions (150ms ease-out). Avoid long floaty animations.",
+    "hover": "Subtle brightness increase on cards, no heavy lifting or shadows.",
+    "drawer": "Slide in from right (300ms cubic-bezier)."
+  },
+  "accessibility": {
+    "contrast": "Ensure all text on tinted status backgrounds passes APCA and WCAG AA.",
+    "focus": "focus-visible:ring-2 focus-visible:ring-zinc-300 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950",
+    "data_testid": "Apply strictly to table cards (`table-card-{id}`), action buttons (`btn-ack-assist`, `btn-close-table`), and drawer segments."
+  },
+  "instructions_to_main_agent": [
+    "CRITICAL: Do not modify the existing customer Smart Table UI logic or styles. The staff panel MUST be completely separate.",
+    "CRITICAL: Do not modify the existing business logic of POS, Kitchen, Warehouse, CEO360, or Digital Assets.",
+    "Implement the 'Smart Table Operations' route separately from the customer view.",
+    "Use Phosphor Icons (`@phosphor-icons/react`) for sharp, technical iconography. Run: yarn add @phosphor-icons/react",
+    "Add 'IBM Plex Sans' and 'IBM Plex Mono' to the app's font imports (e.g., via Google Fonts in index.html or layout wrapper) and configure in tailwind.config.js.",
+    "The UI must look industrial and scannable. Use Mode B High Density Grid for the table cards.",
+    "For the 'SIMULATED' telemetry state, display a fixed warning bar clearly indicating the mock status.",
+    "Table cards must use the saturated state colors for immediate peripheral reading by staff.",
+    "Use Shadcn's Sheet component for the detailed table view upon clicking a table card."
+  ],
+  "universal_guidelines_for_main_agent": [
+    "Do not use generic centered layouts or simplistic gradients.",
+    "DO NOT use dark colors as gradients. Use solid colors or subtle noise textures.",
+    "NEVER use emojis for icons.",
+    "Add transitions to specific properties (e.g., `transition-colors`, `transition-transform`), NOT `transition-all`.",
+    "Ensure all interactive elements have hover and focus states.",
+    "Use Shadcn components, but override generic styles to fit the industrial dark theme (e.g., remove rounded corners, use hard borders)."
+  ]
 }
