@@ -2,8 +2,10 @@
 
 ## 2026-07-20 — Founder Story / Contest Narrative
 - Added standalone `la_mia_storia.html` presenting Gianni Pesce's first-person founder story: restaurant field experience transformed into ZLINA OS through AI-assisted product building.
+- Restored the story to the user's supplied wording and paragraph sequence, including the final conversational paragraph, without editorial rewriting.
 - Added the user-supplied ZLINA ecosystem infographic as a local production asset at `assets/story/zlina-ecosystem-story.png`, with contained responsive presentation, accessible alternative text, native dialog expansion, and full-resolution links.
 - Added non-invasive entry points from `ZLINA_OS_2_0_SHELL.html` and CEO360. Operational modules, APIs, MongoDB, data models, routes, and business logic remain unchanged.
+- Video/TTS work was explicitly cancelled by the user. No video, audio, TTS integration, API key, or generated media was added.
 - Responsive browser checks pass at desktop and 320px mobile with no horizontal overflow; image modal and navigation work. Testing iteration 22 confirms all story/Shell/CEO360 integration flows and existing module navigation pass.
 - Existing regression baseline remains 33/34 on public preview; the sole failure is the documented Cloudflare credentialed `OPTIONS` edge policy, unrelated to this feature. FastAPI origin CORS remains correct.
 
