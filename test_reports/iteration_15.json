@@ -1,0 +1,45 @@
+{
+  "summary": "Frontend-only re-test completed on public POS endpoint. Runtime catalog now renders 117/117 products with exact category counts; all four restored Snack products are visible, priced correctly, clickable, and add correct order lines. Snack 4th row layout is stable at both requested viewports. One scope deviation remains: runtime image source uses photo_edition mappings; ZLINA_PROD_IMAGES is not exposed in the active runtime frame, so that exact object-level verification is not possible there.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {
+        "flow": "Image mapping verification against requested object",
+        "issue": "Active runtime frame does not expose ZLINA_PROD_IMAGES (count=0/undefined in runtime), while UI uses photo_edition image mapping layer. Rendered 117 image paths were validated as local non-menu_clear and all returned HTTP 200 valid WebP, but strict ZLINA_PROD_IMAGES object-level runtime assertion could not be executed.",
+        "affected_selectors": [
+          "#itemGrid .item.zl-product-card"
+        ]
+      }
+    ],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/zlina_ready_centrale_pos.html",
+    "/root/.emergent/automation_output/20260720_002623/console_20260720_002623.log",
+    "/root/.emergent/automation_output/20260720_002653/console_20260720_002653.log"
+  ],
+  "action_items": [
+    "If strict acceptance requires ZLINA_PROD_IMAGES runtime validation, expose/retain that object in the active POS runtime frame or align acceptance criteria to the active photo_edition mapping layer.",
+    "No fix needed for restored Snack product presence/count/price/click behavior; all passed in runtime UI."
+  ],
+  "critical_code_review_comments": [
+    "Catalog/image source-of-truth is split between legacy ZLINA_PROD_IMAGES and active photo_edition override, which can cause acceptance-test ambiguity.",
+    "The POS file remains very large/monolithic, increasing regression risk for narrowly scoped catalog updates."
+  ],
+  "updated_files": [
+    "/app/test_reports/iteration_15.json"
+  ],
+  "success_rate": {
+    "backend": "N/A",
+    "frontend": "97%"
+  },
+  "seed_data_creation": "None.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Validated in embedded POS frame (zlina_ready_centrale_pos.html loaded inside shell). Category traversal counts all matched expected totals (117). Restored Snack cards verified by normalized text and click-to-order pricing. Overflow checks passed at 1920x800 and 1366x768. Rendered image paths: 117 unique, local, no menu_clear, all HTTP 200 valid WebP. Runtime object ZLINA_PROD_IMAGES was not exposed in active frame (photo_edition mapping active).",
+  "rca of the issue": "Acceptance mismatch is due to runtime mapping override: late-stage photo_edition constants are applied in active runtime, while earlier object ZLINA_PROD_IMAGES exists in source but is not available as runtime verification target in tested frame. Result: functional/image validation passes through rendered paths, but strict object-name-based verification cannot be asserted directly in runtime."
+}
