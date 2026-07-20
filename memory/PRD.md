@@ -1,5 +1,13 @@
 # ZLINA OS – Product Requirements and Handoff
 
+## 2026-07-20 — Production BuildImage Failure Fix
+- Corrected only production build packaging after `InitialDeploy.BuildImage` failed with `TerminalCloudBuildFailure`; no UI, API, database, routing, operational configuration, or business behavior changed.
+- Reduced `backend/requirements.txt` from 127 preview-environment packages to 17 cleanly resolved runtime dependencies required by the backend imports. Removed the unused internal remote wheel and unrelated AI/cloud/test packages from the production install set.
+- Added `downloads/*.zip` exclusions to `.gitignore`, `.dockerignore`, and `.gcloudignore`; production packaging now omits both local project-export archives (approximately 66 MB), Git metadata, frontend dependencies, caches, and test reports.
+- Clean production verification passes: fresh Python virtual-environment install, backend import/start with 44 routes, fresh Yarn frozen-lock install, Node syntax, ZIP exclusion checks, and deployment readiness analysis all pass.
+- Functional regression remains unchanged: 33/34 public-preview tests pass, with the sole pre-existing failure caused by Cloudflare intercepting credentialed `OPTIONS`; FastAPI origin CORS passes and this does not affect the BuildImage correction.
+- Next deployment action: close the stale failed-deployment overlay, then use `Deploy / Redeploy → Deploy Now` for a new production attempt.
+
 ## 2026-07-20 — Builder's Contest Deployment Readiness
 - The contest form correctly identifies `zlina-hub-central` but reports it as not yet published; `Pubblica e invia` redirects to chat to initiate the publication workflow.
 - Deployment readiness analysis passes with no application blockers: frontend static server on port 3000, FastAPI backend on port 8001, MongoDB configuration, `/api` proxy routing, environment variables, CORS, compilation, dependencies, and supervisor configuration are valid.
