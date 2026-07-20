@@ -1,5 +1,12 @@
 # ZLINA OS – Product Requirements and Handoff
 
+## 2026-07-20 — Founder Story / Contest Narrative
+- Added standalone `la_mia_storia.html` presenting Gianni Pesce's first-person founder story: restaurant field experience transformed into ZLINA OS through AI-assisted product building.
+- Added the user-supplied ZLINA ecosystem infographic as a local production asset at `assets/story/zlina-ecosystem-story.png`, with contained responsive presentation, accessible alternative text, native dialog expansion, and full-resolution links.
+- Added non-invasive entry points from `ZLINA_OS_2_0_SHELL.html` and CEO360. Operational modules, APIs, MongoDB, data models, routes, and business logic remain unchanged.
+- Responsive browser checks pass at desktop and 320px mobile with no horizontal overflow; image modal and navigation work. Testing iteration 22 confirms all story/Shell/CEO360 integration flows and existing module navigation pass.
+- Existing regression baseline remains 33/34 on public preview; the sole failure is the documented Cloudflare credentialed `OPTIONS` edge policy, unrelated to this feature. FastAPI origin CORS remains correct.
+
 ## 2026-07-20 — Production BuildImage Failure Fix
 - Corrected only production build packaging after `InitialDeploy.BuildImage` failed with `TerminalCloudBuildFailure`; no UI, API, database, routing, operational configuration, or business behavior changed.
 - Reduced `backend/requirements.txt` from 127 preview-environment packages to 17 cleanly resolved runtime dependencies required by the backend imports. Removed the unused internal remote wheel and unrelated AI/cloud/test packages from the production install set.
