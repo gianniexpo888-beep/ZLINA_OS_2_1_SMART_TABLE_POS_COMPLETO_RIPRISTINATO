@@ -785,7 +785,11 @@ def smart_table_snapshot(table_meta, order, sessions, requests_rows, kds_rows, s
         except (TypeError, ValueError):
             connected_seconds = 0
     lines = list((order or {}).get("lines") or [])
-    table_kds = [row for row in kds_rows if str(row.get("table") or "").strip().upper() == table_id]
+    table_kds = [
+        row
+        for row in kds_rows
+        if str(row.get("table") or "").strip().upper() == table_id and row.get("smartTableActive") is not False
+    ]
     kitchen_status = smart_table_kitchen_status(table_kds)
     active_requests = [row for row in requests_rows if row.get("table") == table_id and row.get("status") in {"open", "acknowledged"}]
     assistance = next((row for row in active_requests if row.get("type") == "assistance"), None)
@@ -1204,7 +1208,10 @@ async def patch_smart_table_operation(table_id: str, request: Request):
         allowed = {"new", "preparing", "ready", "done", "served", "closed"}
         if kitchen_status not in allowed:
             raise HTTPException(status_code=400, detail="invalid kitchen status")
-        kds_orders.update_many({"table": table, "status": {"$nin": ["voided"]}}, {"$set": {"status": kitchen_status, "updatedAt": now}})
+        kds_orders.update_many(
+            {"table": table, "status": {"$nin": ["voided"]}, "smartTableActive": {"$ne": False}},
+            {"$set": {"status": kitchen_status, "updatedAt": now}},
+        )
     elif action in {"acknowledge_assistance", "resolve_assistance", "acknowledge_bill", "resolve_bill"}:
         request_type = "assistance" if "assistance" in action else "bill"
         status = "acknowledged" if action.startswith("acknowledge") else "resolved"
@@ -1229,6 +1236,7 @@ async def patch_smart_table_operation(table_id: str, request: Request):
         smart_table_staff_state.update_one({"table": table}, {"$set": {"table": table, "paymentStatus": "Pending", "billStatus": "Not requested", "updatedAt": now}, "$unset": {"guestOverride": "", "statusOverride": ""}}, upsert=True)
         table_orders.update_one({"id": table}, {"$set": {"status": "free", "lines": [], "phaseCount": 0, "updatedAt": now, "assistanceRequested": False, "contoRequested": False}})
         smart_table_sessions.update_many({"table": table}, {"$set": {"active": False, "updatedAt": now}})
+        kds_orders.update_many({"table": table, "smartTableActive": {"$ne": False}}, {"$set": {"status": "closed", "smartTableActive": False, "smartTableArchivedAt": now, "updatedAt": now}})
     else:
         raise HTTPException(status_code=400, detail="invalid Smart Table action")
     smart_table_event(table, action, "staff", details)

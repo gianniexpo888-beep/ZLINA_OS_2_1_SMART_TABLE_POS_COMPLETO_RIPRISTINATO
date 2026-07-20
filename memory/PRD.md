@@ -1,5 +1,17 @@
 # ZLINA OS – Product Requirements and Handoff
 
+## 2026-07-20 — Smart Table Operations Staff Control
+- Corrected the operating model by keeping `smart_table_kiosk.html` customer-facing and adding the completely separate staff page `smart_table_operations.html`. The staff page contains no catalog, add-to-cart, or customer order-placement controls; the customer page contains no staff-panel link.
+- Preserved the customer menu’s 8 categories, 65 products, prices, local thumbnails, cart, ordering submission, and responsive layout. Added only the user-authorized compact Assistance and Request Bill actions plus invisible 15-second device heartbeat telemetry.
+- Added MongoDB collections for `smart_table_sessions`, `smart_table_requests`, `smart_table_events`, and `smart_table_staff_state`, with indexes and Pydantic response contracts. No MongoDB `_id` values are exposed.
+- Added heartbeat, customer request, operations overview/detail, and staff action APIs. Customer requests create Smart Table events, CEO360 command records, and synchronized table-order flags without modifying the existing POS, CEO360, Warehouse, Kitchen, or Digital Assets frontend modules.
+- Staff overview monitors the canonical 23 restaurant tables (T01–T19 and D01–D04) every three seconds and excludes legacy TST test tables. Each card includes table, connection, guests, connected time, state, order status/total, Kitchen status, assistance, bill, last activity, zone, seats, and telemetry source.
+- Supported states: Free, Customer connected, Order submitted, In preparation, Ready, Assistance requested, Bill requested, and Closed. Staff can set state, set/clear guest overrides, update Kitchen status, acknowledge/resolve requests, mark payment, close, and reset a table.
+- Detail view includes ordered items, customer requests, order/Kitchen event history, timestamps, connection/guest source, Kitchen status, bill/payment status, and all staff actions.
+- Guest count uses active customer sessions. No heartbeat is labeled exactly `SIMULATED / NO LIVE TELEMETRY`; staff overrides are labeled `MANUAL STAFF OVERRIDE`; live devices are labeled `LIVE CUSTOMER HEARTBEAT`.
+- Module connection health covers POS, Kitchen, Warehouse, CEO360 Data Bus, and Smart Table customer sessions using existing MongoDB records.
+- Acceptance: `/app/backend/tests/test_smart_table_operations_regression.py` passes 14/14; customer/staff separation, 23-table aggregation, heartbeat expiry, multi-guest count, assistance/bill synchronization, order/KDS history, all eight states, payment/close/reset, desktop/tablet/mobile layouts, polling, and cleanup pass. The HIGH stale-KDS reset issue from `/app/test_reports/iteration_19.json` was fixed by archiving Smart Table KDS linkage on reset; targeted re-test confirms Free + Not sent + zero active KDS rows remains clean after a four-second polling cycle.
+
 ## 2026-07-20 — Smart Table Local Product Thumbnails
 - Enhanced only `smart_table_kiosk.html`; CEO360, POS, Warehouse, Kitchen, Delivery, Digital Assets, catalog data, prices, categories, cart, and order business logic remain unchanged.
 - Added a complete local SKU image map for all 65 Smart Table catalog products across 8 categories. Exact `assets/product_photos/*.webp` images are used where available; unmatched products use compact local category WebP fallbacks only. No external image URLs are permitted.
