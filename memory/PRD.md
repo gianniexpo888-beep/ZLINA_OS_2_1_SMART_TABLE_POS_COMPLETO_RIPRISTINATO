@@ -1,5 +1,12 @@
 # ZLINA OS – Product Requirements and Handoff
 
+## 2026-07-20 — Hub Charge Full Validation
+- Validated the latest Hub Charge implementation without changing application code. CEO360 Hub Charge and the dedicated ZHC monitor both load correctly against live MongoDB data.
+- Verified full lifecycle: table/walk-in validation, reserve, start charging, complete, collect, free locker, move session to history, flat-fee amount calculation, duplicate occupied-locker protection, and invalid-transition protection.
+- Verified CEO360/ZHC synchronization, 30-locker rendering, live KPIs, JSON export, POS/ZHC navigation, responsive desktop/mobile layouts, and cleanup/restoration of transient QA data.
+- Added reusable regression baseline `backend/tests/test_hub_charge_regression.py`; final result is 8/8 passing. Evidence: `test_reports/iteration_23.json`.
+- Non-blocking UX note: selecting an occupied locker in ZHC intentionally enters edit mode, so duplicate-create rejection is enforced by the API but is not exposed as a separate form error path.
+
 ## 2026-07-20 — Founder Story / Contest Narrative
 - Added standalone `la_mia_storia.html` presenting only the user-selected excerpt beginning “Ogni funzione nasce da un problema…” and ending with “innovazione concreta.” All preceding and following narrative paragraphs were removed on request.
 - Added the user-supplied ZLINA ecosystem infographic as a local production asset at `assets/story/zlina-ecosystem-story.png`, with contained responsive presentation, accessible alternative text, native dialog expansion, and full-resolution links.
