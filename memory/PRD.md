@@ -1,5 +1,15 @@
 # ZLINA OS – Product Requirements and Handoff
 
+## 2026-07-20 — Remaining Official LAB Digital Assets Registered
+- Received 29 uploaded artifacts, identified 28 unique images, removed one byte-identical duplicate, and excluded one unrelated POS screenshot. The remaining 26 original files were copied without recompression into `assets/lab`.
+- Added 12 missing MongoDB-backed Digital Assets using the existing LAB-001 architecture: LAB-003, LAB-004, LAB-005, LAB-006, LAB-007, LAB-008, LAB-009, LAB-010, LAB-011, LAB-012, LAB-013, and LAB-014. No LAB-002 board was present in the uploaded set, so no unsupported asset was invented.
+- LAB-001 was explicitly protected from updates with insert-only seed behavior; its name, 51 kg / 271 portions metadata, board path, maintenance data, and original temperature fallback algorithm remain unchanged.
+- The registry now contains 13 assets and 27 preserved official Technical Boards: LAB-001 (1), LAB-003 (11), LAB-004 (1), LAB-005 (1), LAB-006 (1), LAB-007 (1), LAB-008 (1), LAB-009 (2), LAB-010 (1), LAB-011 (1), LAB-012 (3), LAB-013 (2), LAB-014 (1).
+- Extended the existing Technical Board view into a responsive multi-document gallery. Every board remains byte-identical to the uploaded source and has an individual full-resolution link.
+- Every new Digital Twin uses the existing Live Dashboard, editable MongoDB maintenance, alarms, asset status, POS/Warehouse/Product Identity/Kitchen/Delivery/Data Bus module links, and clearly labeled deterministic telemetry fallback.
+- Added asset-specific capacity, temperature ranges, stock applicability, inventory matching terms, and technical specifications for preparation/service, fish/freezer storage, dessert, pizza, washing, dry storage, extraction, chemicals, beverage display, and Smart Table assets.
+- Acceptance: `/app/backend/tests/test_digital_assets_api.py` passes 10/10; all 13 registry cards and 27 images pass API/image integrity tests; maintenance persistence/restore passes for LAB-003/009/013/014; all cards/twins, multi-board galleries, six module links, source labels, desktop and mobile layouts pass frontend regression. See `/app/test_reports/iteration_17.json`.
+
 ## 2026-07-20 — CEO360 Digital Assets / Digital Twin Platform
 - Extended the existing CEO360 visual system with a new `Digital Assets` sidebar section, registry, and per-asset Digital Twin pages without replacing the existing LAB Manager or changing any existing module.
 - Registered every official LAB technical board currently available in the workspace: `LAB-001 — Banco lavoro principale refrigerato`. Its original board remains unchanged at `assets/lab/LAB001_banco_lavoro_refrigerato.jpg` and is displayed in a dedicated Technical Board view with a full-resolution link.
@@ -99,6 +109,6 @@ Latest CEO360 request: transform CEO360 into a Digital Twin platform by register
 - Add printer adapters and kitchen bump-bar support.
 
 ## Next tasks
-1. User acceptance review of CEO360 Digital Assets and LAB-001 Digital Twin.
-2. Upload any remaining official LAB boards so they can be registered with the same schema and two-view workflow.
+1. User acceptance review of the 13-asset CEO360 Digital Assets registry and 27 official boards.
+2. Upload LAB-002 only if an official technical board becomes available.
 3. Pilot on two physical devices connected to the same restaurant network.

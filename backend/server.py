@@ -475,10 +475,11 @@ def deterministic_asset_fallback(asset):
     minimum = as_number(temperature_range.get("minC"))
     maximum = as_number(temperature_range.get("maxC"))
     if code == "LAB-001":
-        minimum, maximum = 2, 4
-    center = (minimum + maximum) / 2
-    spread = max(0.1, abs(maximum - minimum) * 0.08)
-    temperature = round(center + ((seed % 9) - 4) * spread / 4, 1)
+        temperature = round(3 + ((seed % 9) - 4) * 0.08, 1)
+    else:
+        center = (minimum + maximum) / 2
+        spread = max(0.1, abs(maximum - minimum) * 0.08)
+        temperature = round(center + ((seed % 9) - 4) * spread / 4, 1)
     occupancy = 67 + (seed % 12)
     nominal = as_number((asset.get("capacity") or {}).get("nominalValue"))
     if code == "LAB-001":
