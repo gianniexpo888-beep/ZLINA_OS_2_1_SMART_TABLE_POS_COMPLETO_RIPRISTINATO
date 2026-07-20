@@ -1,0 +1,9 @@
+.gcloudignore
+.git
+.gitignore
+downloads/*.zip
+frontend/node_modules
+**/__pycache__
+**/*.pyc
+.pytest_cache
+test_reports

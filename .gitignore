@@ -17,3 +17,6 @@ venv/
 Thumbs.db
 Desktop.ini
 *.tmp
+
+# Archivi di esportazione locali
+downloads/*.zip

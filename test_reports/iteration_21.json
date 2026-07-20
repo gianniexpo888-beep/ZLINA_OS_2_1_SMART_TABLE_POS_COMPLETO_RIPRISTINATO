@@ -1,0 +1,48 @@
+{
+  "summary": "Validated production build/deploy corrections and ran backend+frontend regression against the public preview. Runtime dependency install, backend import/start checks, frontend frozen-lock install/syntax, and ZIP ignore rules passed. Regression remains green except known credentialed auth CORS preflight at preview edge.",
+  "backend_issues": {
+    "critical": [
+      {
+        "endpoint": "/api/auth/manager-login (OPTIONS via public preview)",
+        "issue": "Credentialed CORS preflight still returns Access-Control-Allow-Origin: * and omits Access-Control-Allow-Credentials, failing explicit-origin credentialed auth requirement.",
+        "priority": "HIGH"
+      }
+    ],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_smart_table_operations_regression.py",
+    "/app/backend/tests/test_smart_table_images_and_flow.py",
+    "/app/backend/tests/test_digital_assets_api.py",
+    "/app/backend/tests/test_zlina_p0_acceptance.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "Fix preview edge/Cloudflare preflight handling for /api/auth/manager-login so explicit allowed origin is reflected and Access-Control-Allow-Credentials=true is preserved.",
+    "Re-run only auth CORS preflight test after edge policy update.",
+    "No app source rollback needed for dependency/ignore-file changes; build-focused changes appear safe in current regression scope."
+  ],
+  "critical_code_review_comments": [
+    "backend/requirements.txt is now runtime-focused and cleanly installable in a fresh virtual environment; no app import break found.",
+    "Ignore-file changes correctly exclude downloads/*.zip for git, Docker, and Cloud Build packaging.",
+    "backend/server.py remains monolithic, increasing regression blast radius for future edits."
+  ],
+  "updated_files": [
+    "/app/test_reports/pytest/pytest_results.xml",
+    "/app/test_reports/iteration_21.json"
+  ],
+  "success_rate": {
+    "backend": "97%",
+    "frontend": "100%"
+  },
+  "seed_data_creation": "Transient regression test records only (smart-table sessions/requests/orders and receipt lifecycle artifacts).",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Build/deploy-focused validations passed: clean backend requirements install+import (44 routes), frontend yarn --frozen-lockfile and node syntax pass, downloads ZIP ignored by all three ignore files. Pytest run: 33/34 pass; only auth credentialed OPTIONS CORS fails at public edge. UI smoke passed for shell, smart_table_operations (23 cards), smart_table_kiosk controls, and CEO360 navigation.",
+  "rca of the issue": "Repro: send OPTIONS to https://zlina-hub-central.preview.emergentagent.com/api/auth/manager-login with Origin and Access-Control-Request-Method headers. Response 204 contains Server: cloudflare, Access-Control-Allow-Origin: *, and missing Access-Control-Allow-Credentials. This violates credentialed CORS requirements and fails the auth playbook assertion. FastAPI app behavior appears correct in prior internal-origin checks; failure is at edge policy layer."
+}
