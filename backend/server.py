@@ -15,6 +15,7 @@ from fastapi import FastAPI, HTTPException, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from pymongo import MongoClient, ReturnDocument, UpdateOne
+from digital_assets_catalog import missing_digital_assets
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -438,10 +439,18 @@ DIGITAL_ASSET_DEFAULTS = [
         "updatedAt": now_iso(),
     }
 ]
+DIGITAL_ASSET_DEFAULTS.extend(missing_digital_assets(now_iso()))
 
 
 def ensure_digital_assets_seeded():
     for asset in DIGITAL_ASSET_DEFAULTS:
+        if asset["code"] == "LAB-001":
+            digital_assets.update_one(
+                {"code": asset["code"]},
+                {"$setOnInsert": asset.copy()},
+                upsert=True,
+            )
+            continue
         maintenance = asset.get("maintenance", {}).copy()
         official = {key: value for key, value in asset.items() if key not in {"maintenance", "createdAt"}}
         digital_assets.update_one(
@@ -458,24 +467,39 @@ def digital_asset_document(code):
     return digital_assets.find_one({"code": str(code).strip().upper()}, {"_id": 0})
 
 
-def deterministic_asset_fallback(code):
+def deterministic_asset_fallback(asset):
+    code = asset["code"]
     bucket = int(datetime.now(timezone.utc).timestamp() // 300)
     seed = sum(ord(char) for char in code) + bucket
-    temperature = round(3 + ((seed % 9) - 4) * 0.08, 1)
+    temperature_range = asset.get("operatingTemperature") or {}
+    minimum = as_number(temperature_range.get("minC"))
+    maximum = as_number(temperature_range.get("maxC"))
+    if code == "LAB-001":
+        minimum, maximum = 2, 4
+    center = (minimum + maximum) / 2
+    spread = max(0.1, abs(maximum - minimum) * 0.08)
+    temperature = round(center + ((seed % 9) - 4) * spread / 4, 1)
     occupancy = 67 + (seed % 12)
-    stock_kg = round(51 * occupancy / 100, 1)
+    nominal = as_number((asset.get("capacity") or {}).get("nominalValue"))
+    if code == "LAB-001":
+        nominal = 51
+    if nominal <= 0:
+        nominal = 100
+    stock_value = round(nominal * occupancy / 100, 1)
     return {
         "temperature": temperature,
-        "stockKg": stock_kg,
-        "availableKg": round(51 - stock_kg, 1),
+        "stockValue": stock_value,
+        "availableValue": round(nominal - stock_value, 1),
         "occupancyPercent": occupancy,
     }
 
 
 def digital_asset_live(asset):
     code = asset["code"]
-    fallback = deterministic_asset_fallback(code)
-    product_terms = ("pommes", "kringel", "nugget", "nagges", "nugges")
+    fallback = deterministic_asset_fallback(asset)
+    product_terms = tuple(asset.get("inventoryTerms") or ())
+    if code == "LAB-001":
+        product_terms = ("pommes", "kringel", "nugget", "nagges", "nugges")
     inventory_rows = list(
         inventory_products.find(
             {},
@@ -485,11 +509,20 @@ def digital_asset_live(asset):
     matched_inventory = [
         row
         for row in inventory_rows
-        if any(term in normalize_inventory_text(row.get("menuName") or row.get("name")) for term in product_terms)
+        if product_terms and any(normalize_inventory_text(term) in normalize_inventory_text(row.get("menuName") or row.get("name")) for term in product_terms)
     ]
     low_inventory = [row for row in matched_inventory if as_number(row.get("qty")) <= as_number(row.get("min"))]
     ideal_rows = [row for row in matched_inventory if as_number(row.get("ideal")) > 0]
-    if matched_inventory:
+    stock_applicable = asset.get("stockApplicable", True)
+    if not stock_applicable:
+        stock_metric = {
+            "value": "Non applicabile",
+            "numeric": 0,
+            "source": "derived",
+            "sourceLabel": "Official asset configuration",
+            "matchedProducts": 0,
+        }
+    elif matched_inventory:
         healthy_count = sum(
             1
             for row in matched_inventory
@@ -504,14 +537,22 @@ def digital_asset_live(asset):
             "matchedProducts": len(matched_inventory),
         }
     else:
+        fallback_stock_value = f"{fallback['stockValue']} kg stimati" if code == "LAB-001" else f"{fallback['occupancyPercent']}% stimato"
         stock_metric = {
-            "value": f"{fallback['stockKg']} kg stimati",
-            "numeric": fallback["stockKg"],
+            "value": fallback_stock_value,
+            "numeric": fallback["occupancyPercent"],
             "source": "simulated",
             "sourceLabel": "Simulated / No live telemetry",
             "matchedProducts": 0,
         }
-    if ideal_rows:
+    if not stock_applicable:
+        available_metric = {
+            "value": str((asset.get("capacity") or {}).get("display") or "Non applicabile"),
+            "numeric": as_number((asset.get("capacity") or {}).get("nominalValue")),
+            "source": "real",
+            "sourceLabel": "Official Technical Board",
+        }
+    elif ideal_rows:
         occupancy = round(
             sum(min(1, max(0, max(0, as_number(row.get("qty"))) / as_number(row.get("ideal")))) for row in ideal_rows)
             / len(ideal_rows)
@@ -524,9 +565,10 @@ def digital_asset_live(asset):
             "sourceLabel": "Warehouse · capacità ideale",
         }
     else:
+        fallback_capacity_value = f"{fallback['availableValue']} kg stimati" if code == "LAB-001" else f"{max(0, 100 - fallback['occupancyPercent'])}% disponibile"
         available_metric = {
-            "value": f"{fallback['availableKg']} kg stimati",
-            "numeric": fallback["availableKg"],
+            "value": fallback_capacity_value,
+            "numeric": max(0, 100 - fallback["occupancyPercent"]),
             "source": "simulated",
             "sourceLabel": "Simulated / No live telemetry",
         }
@@ -565,6 +607,7 @@ def digital_asset_live(asset):
             }
         )
     status = "attention" if any(item["level"] in {"warning", "danger"} for item in alarms) else "operational"
+    temperature_display = f"{fallback['temperature']:+.1f}°C"
     return {
         "code": code,
         "currentStatus": {
@@ -573,7 +616,7 @@ def digital_asset_live(asset):
             "sourceLabel": "CEO360 · stato derivato dai moduli reali",
         },
         "temperature": {
-            "value": f"+{fallback['temperature']:.1f}°C",
+            "value": temperature_display,
             "numeric": fallback["temperature"],
             "source": "simulated",
             "sourceLabel": "Simulated / No live telemetry",
