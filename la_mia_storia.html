@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="La storia di Gianni Pesce e della nascita di ZLINA OS: esperienza reale nella ristorazione trasformata in innovazione concreta con l'intelligenza artificiale.">
+<title>La mia storia — ZLINA OS</title>
+<style>
+:root{--bg:#050b14;--surface:#0a1220;--surface-2:#0d1828;--text:#f7fbff;--muted:#a9b6c8;--green:#42f58d;--line:rgba(255,255,255,.11);--max:920px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;background:var(--bg)}
+body{margin:0;min-height:100vh;background-color:var(--bg);color:var(--text);font-family:"Manrope","Aptos","Segoe UI",sans-serif;letter-spacing:0;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.12;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:32px 32px;mask-image:linear-gradient(to bottom,#000,transparent 72%)}
+.storyNav{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:14px clamp(18px,4vw,54px);background:rgba(5,11,20,.88);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+.storyBrand{display:flex;align-items:center;gap:11px;min-width:0;font-family:"Bahnschrift Condensed","Arial Narrow",sans-serif;font-weight:900;text-transform:uppercase;letter-spacing:.12em;font-size:13px}
+.storyMark{width:11px;height:11px;background:var(--green);box-shadow:0 0 18px rgba(66,245,141,.75);transform:rotate(45deg);flex:0 0 auto}
+.storyBack,.storyAction{border:1px solid rgba(255,255,255,.2);background:#0a1422;color:var(--text);border-radius:999px;padding:11px 16px;font:800 12px/1 "Manrope","Aptos",sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .18s ease,border-color .18s ease,color .18s ease,background-color .18s ease}
+.storyBack:hover,.storyAction:hover{transform:translateY(-2px);border-color:var(--green);color:var(--green);background:#0e1d29}
+main{position:relative;z-index:1}
+.hero{width:min(var(--max),calc(100% - 36px));margin:0 auto;padding:clamp(70px,11vw,142px) 0 54px;border-bottom:1px solid var(--line)}
+.eyebrow{margin:0 0 24px;color:var(--green);font-weight:900;font-size:12px;text-transform:uppercase;letter-spacing:.22em}
+h1{margin:0;max-width:760px;font-family:"Bahnschrift Condensed","Arial Narrow",sans-serif;font-size:clamp(52px,9vw,108px);line-height:.88;letter-spacing:0;text-transform:uppercase}
+.heroLead{max-width:730px;margin:34px 0 0;color:#d8e2ef;font-family:Georgia,"Times New Roman",serif;font-size:clamp(21px,3vw,31px);line-height:1.42}
+.founderLine{margin-top:30px;display:flex;align-items:center;gap:14px;color:var(--muted);font-size:14px}
+.founderLine:before{content:"";width:48px;height:2px;background:var(--green)}
+article{width:min(var(--max),calc(100% - 36px));margin:0 auto;padding:74px 0 110px}
+.storyBlock{max-width:760px;margin-bottom:58px;animation:storyRise .7s ease both}
+.storyBlock:nth-child(2){animation-delay:.08s}.storyBlock:nth-child(3){animation-delay:.16s}.storyBlock:nth-child(4){animation-delay:.24s}
+.storyBlock p{margin:0 0 24px;color:var(--muted);font-size:clamp(17px,2vw,21px);line-height:1.78}
+.storyBlock p:first-child{color:#eaf2fb}
+.originQuote{margin:48px 0;padding:7px 0 7px clamp(20px,4vw,38px);border-left:4px solid var(--green);color:var(--text);font-family:Georgia,"Times New Roman",serif;font-size:clamp(27px,4.6vw,47px);line-height:1.2}
+.amplify{margin:58px 0;padding:38px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-family:"Bahnschrift Condensed","Arial Narrow",sans-serif;font-weight:900;text-transform:uppercase;font-size:clamp(36px,6.5vw,72px);line-height:1.02;color:#fff}
+.amplify strong{display:block;color:var(--green);font-weight:900}
+.ecosystem{margin:60px 0 74px}
+.ecosystemHead{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:18px}
+.ecosystemHead h2{margin:0;font-family:"Bahnschrift Condensed","Arial Narrow",sans-serif;font-size:clamp(30px,5vw,52px);line-height:1;text-transform:uppercase;letter-spacing:0}
+.ecosystemHead p{margin:0;max-width:330px;color:var(--muted);font-size:13px;line-height:1.5;text-align:right}
+.imageStage{position:relative;border:1px solid rgba(66,245,141,.26);background:#07101c;padding:8px;box-shadow:0 24px 70px rgba(0,0,0,.44)}
+.imageStage img{display:block;width:100%;aspect-ratio:3/2;object-fit:contain;background:#e9e9e5}
+.imageTools{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:14px}
+.storyAction.primary{background:var(--green);border-color:var(--green);color:#03110a}
+.storyAction.primary:hover{background:#77ffae;color:#03110a}
+.storyClose{position:sticky;top:16px;margin-left:auto;z-index:2;width:44px;height:44px;border:1px solid rgba(255,255,255,.3);border-radius:50%;background:#07101c;color:#fff;font-size:22px;cursor:pointer;display:grid;place-items:center}
+dialog{width:min(1400px,96vw);max-height:94vh;padding:14px;border:1px solid rgba(66,245,141,.45);background:#040912;color:#fff;box-shadow:0 30px 100px rgba(0,0,0,.72);overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.84);backdrop-filter:blur(12px)}
+.dialogImage{display:block;width:100%;height:auto;max-height:78vh;object-fit:contain;background:#e9e9e5}
+.dialogTools{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 2px 2px;color:var(--muted);font-size:12px}
+.signature{margin-top:62px;color:#fff;font-family:Georgia,"Times New Roman",serif;font-size:clamp(24px,3.5vw,36px);line-height:1.45}
+.signature b{display:block;margin-top:18px;color:var(--green);font-family:"Manrope","Aptos",sans-serif;font-size:13px;text-transform:uppercase;letter-spacing:.18em}
+@keyframes storyRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:680px){.storyNav{padding:12px 14px}.storyBrand span:last-child{display:none}.storyBack{padding:10px 13px}.hero{padding-top:64px}.ecosystemHead{display:block}.ecosystemHead p{text-align:left;margin-top:12px}.imageStage{padding:5px}.imageTools{justify-content:stretch}.imageTools .storyAction{flex:1;min-width:145px}.dialogTools{align-items:flex-start;flex-direction:column}.storyBlock p{line-height:1.68}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.storyBlock{animation:none}.storyBack,.storyAction{transition:none}}
+</style>
+</head>
+<body>
+<nav class="storyNav" aria-label="Navigazione storia">
+  <div class="storyBrand" data-testid="story-brand"><span class="storyMark" aria-hidden="true"></span><span>ZLINA OS · Founder Story</span></div>
+  <button class="storyBack" type="button" data-testid="story-back-button" aria-label="Torna a ZLINA OS" onclick="returnToZlina()">← Torna a ZLINA</button>
+</nav>
+<main>
+  <header class="hero">
+    <p class="eyebrow">Esperienza sul campo × Intelligenza artificiale</p>
+    <h1 data-testid="story-title">La mia<br>storia</h1>
+    <p class="heroLead">ZLINA non è nata davanti a un computer. È nata dietro un bancone, in cucina, in magazzino e nella gestione quotidiana di un ristorante.</p>
+    <div class="founderLine" data-testid="story-founder-name">Gianni Pesce · Fondatore di ZLINA OS</div>
+  </header>
+
+  <article data-testid="story-content">
+    <section class="storyBlock" aria-labelledby="story-origin-heading">
+      <p id="story-origin-heading">Mi chiamo Gianni Pesce.</p>
+      <p>Non sono un ingegnere informatico e non sono uno sviluppatore software.</p>
+      <p>Per anni ho lavorato nella ristorazione, vivendo ogni giorno i problemi reali di un locale: ordini, cucina, magazzino, personale, clienti, sprechi e organizzazione.</p>
+      <blockquote class="originQuote" data-testid="story-origin-quote">“Questo potrebbe essere fatto meglio.”</blockquote>
+      <p>Non sapevo programmare e, fino a poco tempo fa, pensavo che trasformare queste idee in un software fosse impossibile.</p>
+    </section>
+
+    <section class="storyBlock" aria-labelledby="story-ai-heading">
+      <p id="story-ai-heading">Poi è arrivata l'intelligenza artificiale.</p>
+      <p>Invece di usarla per fare qualcosa al posto mio, l'ho usata come uno strumento per trasformare la mia esperienza in un progetto concreto. Così è nato ZLINA OS.</p>
+      <p>Non è solo un gestionale o un POS. È un ecosistema pensato per collegare in un'unica piattaforma la cassa, la cucina, il magazzino, la sala, gli Smart Table e il centro decisionale CEO360.</p>
+    </section>
+
+    <figure class="ecosystem" data-testid="story-ecosystem-figure">
+      <div class="ecosystemHead">
+        <h2>Un solo ecosistema</h2>
+        <p data-testid="story-image-caption">La visione che ha guidato lo sviluppo di ZLINA OS, dal servizio alle decisioni.</p>
+      </div>
+      <div class="imageStage">
+        <img src="assets/story/zlina-ecosystem-story.png" alt="Visione dell'ecosistema ZLINA: POS, sala, Smart Table, KDS, magazzino e CEO360 collegati" data-testid="story-ecosystem-image">
+      </div>
+      <div class="imageTools">
+        <button class="storyAction primary" type="button" data-testid="story-image-expand-button" aria-label="Espandi la visione ZLINA" onclick="openStoryImage()">⛶ Espandi</button>
+        <a class="storyAction" href="assets/story/zlina-ecosystem-story.png" target="_blank" rel="noopener" data-testid="story-open-original-button">Apri in HD ↗</a>
+      </div>
+    </figure>
+
+    <section class="storyBlock" aria-labelledby="story-purpose-heading">
+      <p id="story-purpose-heading">Ogni funzione nasce da un problema che ho vissuto personalmente lavorando in un ristorante.</p>
+      <p>Il mio obiettivo non era dimostrare di saper programmare. Volevo dimostrare che oggi una persona con una profonda conoscenza del proprio mestiere può usare l'intelligenza artificiale per trasformare un'idea in un prodotto reale.</p>
+      <div class="amplify" data-testid="story-amplify-statement">L'AI non sostituisce<br>l'esperienza umana.<strong>La amplifica.</strong></div>
+      <p>Se un cameriere, un cuoco, un artigiano o un imprenditore conoscono davvero il proprio lavoro, oggi possono costruire strumenti che fino a pochi anni fa sarebbero stati possibili solo con un intero team di sviluppo.</p>
+      <p>ZLINA rappresenta proprio questo: l'incontro tra esperienza sul campo e intelligenza artificiale per creare innovazione concreta.</p>
+    </section>
+
+    <section class="storyBlock" aria-labelledby="story-difference-heading">
+      <p id="story-difference-heading">La vera forza di questa storia è che non ho inventato ZLINA seduto davanti a un computer, immaginando problemi astratti.</p>
+      <p>Ho iniziato a costruirla dopo anni passati dietro un bancone, in cucina, in magazzino e a gestire in prima persona un ristorante. È questa vita vissuta sul campo che rende il progetto completamente diverso.</p>
+      <div class="signature" data-testid="story-signature">L'innovazione più utile comincia da chi conosce davvero il problema.<b>Gianni Pesce · ZLINA OS</b></div>
+    </section>
+  </article>
+</main>
+
+<dialog id="storyImageDialog" data-testid="story-image-modal" aria-label="Visione ZLINA a piena risoluzione">
+  <button class="storyClose" type="button" data-testid="story-image-close-button" aria-label="Chiudi immagine" onclick="closeStoryImage()">×</button>
+  <img class="dialogImage" src="assets/story/zlina-ecosystem-story.png" alt="Visione completa dell'ecosistema ZLINA">
+  <div class="dialogTools"><span>Usa il collegamento HD per lo zoom nativo del browser.</span><a class="storyAction" href="assets/story/zlina-ecosystem-story.png" target="_blank" rel="noopener" data-testid="story-modal-open-original-button">Apri originale ↗</a></div>
+</dialog>
+
+<script>
+const storyDialog=document.getElementById('storyImageDialog');
+function openStoryImage(){if(storyDialog&&typeof storyDialog.showModal==='function')storyDialog.showModal();}
+function closeStoryImage(){if(storyDialog&&storyDialog.open)storyDialog.close();}
+function returnToZlina(){
+  try{if(window.parent!==window&&typeof window.parent.showModule==='function'){window.parent.showModule('ceo');return;}}catch(error){}
+  try{if(window.opener&&!window.opener.closed){window.close();return;}}catch(error){}
+  if(history.length>1){history.back();return;}
+  window.location.href='ZLINA_OS_2_0_SHELL.html';
+}
+storyDialog.addEventListener('click',function(event){if(event.target===storyDialog)closeStoryImage();});
+</script>
+</body>
+</html>
