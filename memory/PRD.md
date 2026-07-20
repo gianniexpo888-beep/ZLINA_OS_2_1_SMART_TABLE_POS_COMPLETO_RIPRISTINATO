@@ -1,5 +1,11 @@
 # ZLINA OS – Product Requirements and Handoff
 
+## 2026-07-20 — Final 117-Product POS Photography Catalog
+- Replaced generic, placeholder, screenshot-style, and mismatched POS product imagery with 117 local, optimized 900×600 WebP assets; branded products use official manufacturer or clean retail packshots where available, and generic products use realistic food photography.
+- Updated `ZLINA_PROD_IMAGES` without changing any product name, category, or price. The active `photo_edition` runtime asset paths were synchronized to the same approved catalog so the live POS displays the final images.
+- Restored only the four user-authorized missing Snacks entries: Chicken Wings 18, Chicken Box XXL, Frikadelle + Pommes, and Fisch Frikadelle + Pommes. Snacks alone uses the existing grid with a fourth row; all other category layouts remain unchanged.
+- Final frontend acceptance: 117/117 cards render across 11 categories, 117 unique local image paths return HTTP 200 valid WebP content, all restored products retain their original prices and add the correct order line, and desktop/narrow viewport overflow checks pass. See `/app/test_reports/iteration_15.json`.
+
 ## 2026-07-19 — POS Missing Price Completion
 - Populated all 37 previously zero/missing entries in the POS selling-price map with realistic category-based demo values.
 - Preserved every existing non-zero price, product name, category, layout, and interface element exactly.
@@ -40,6 +46,8 @@
 ## Original problem statement
 Review and improve the uploaded ZLINA OS restaurant operating system. The priority journey is POS → Sala → Smart Table → Kitchen Display, followed by CEO360 and Hub Charge. Assess the existing synchronization model first, then apply the safest solution. Complete code review, functional testing, bug fixes, and UI improvements.
 
+Final user request: retain the existing POS design and behavior while replacing only weak product imagery with locally stored premium photos, then ensure all 117 mapped products are visible and selectable.
+
 ## Architecture decisions
 - Preserved the existing standalone HTML modules and their localStorage compatibility.
 - Upgraded `zlina_server.py` into a unified, persistent shared core for catalog, table orders, KDS orders, snapshots, and commands.
@@ -77,6 +85,6 @@ Review and improve the uploaded ZLINA OS restaurant operating system. The priori
 - Add printer adapters and kitchen bump-bar support.
 
 ## Next tasks
-1. Pilot on two physical devices connected to the same restaurant network.
-2. Confirm kitchen/bar category routing against the final production menu.
-3. Add staff authentication and operational audit reporting.
+1. User acceptance review of the completed 117-product photo catalog.
+2. Pilot on two physical devices connected to the same restaurant network.
+3. Confirm kitchen/bar category routing against the final production menu.
