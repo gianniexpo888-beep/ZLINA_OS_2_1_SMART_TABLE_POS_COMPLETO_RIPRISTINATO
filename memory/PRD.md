@@ -1,5 +1,12 @@
 # ZLINA OS – Product Requirements and Handoff
 
+## 2026-07-20 — Smart Table Local Product Thumbnails
+- Enhanced only `smart_table_kiosk.html`; CEO360, POS, Warehouse, Kitchen, Delivery, Digital Assets, catalog data, prices, categories, cart, and order business logic remain unchanged.
+- Added a complete local SKU image map for all 65 Smart Table catalog products across 8 categories. Exact `assets/product_photos/*.webp` images are used where available; unmatched products use compact local category WebP fallbacks only. No external image URLs are permitted.
+- Replaced decorative background images with semantic native `<img>` thumbnails using `object-fit: contain`, centered layout, intrinsic dimensions, `loading="lazy"`, `decoding="async"`, one-shot local error fallback, alt text, and stable image `data-testid` selectors.
+- Reduced thumbnail containers to 132 px desktop and 92 px mobile and lowered card minimum heights, removing unnecessary empty image space without changing the two-column mobile grid or card actions.
+- Acceptance: 65/65 products and 8/8 categories render one valid local image; all mapped/fallback files exist and return HTTP 200; no external image requests or console errors; names/categories/prices match `/api/catalog`; category switching, repeated cart additions, totals, checkout, backend SMART_TABLE persistence, desktop/tablet/mobile overflow, and compact sizing pass. See `/app/test_reports/iteration_18.json` and `/app/backend/tests/test_smart_table_images_and_flow.py`.
+
 ## 2026-07-20 — Remaining Official LAB Digital Assets Registered
 - Received 29 uploaded artifacts, identified 28 unique images, removed one byte-identical duplicate, and excluded one unrelated POS screenshot. The remaining 26 original files were copied without recompression into `assets/lab`.
 - Added 12 missing MongoDB-backed Digital Assets using the existing LAB-001 architecture: LAB-003, LAB-004, LAB-005, LAB-006, LAB-007, LAB-008, LAB-009, LAB-010, LAB-011, LAB-012, LAB-013, and LAB-014. No LAB-002 board was present in the uploaded set, so no unsupported asset was invented.
