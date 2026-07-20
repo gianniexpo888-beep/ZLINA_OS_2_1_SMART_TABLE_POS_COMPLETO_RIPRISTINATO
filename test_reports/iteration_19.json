@@ -1,0 +1,56 @@
+{
+  "summary": "Completed backend + frontend Smart Table operations validation on public URL for customer/staff separation, heartbeat/guest telemetry, request lifecycles, order/KDS integration, state transitions, polling usability, and responsive regressions.",
+  "backend_issues": {
+    "critical": [
+      {
+        "endpoint": "/api/smart-table/operations/{table_id} (action=reset_table)",
+        "issue": "Reset sets table to Free and clears table_orders lines, but does not clear/void historical KDS rows for the table; table can remain Free with kitchenStatus derived from stale KDS records (e.g., New/Served), violating expected operational reset semantics.",
+        "priority": "HIGH"
+      }
+    ],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {
+        "flow": "Reset table -> verify fully clean operational state",
+        "issue": "Staff detail can show Free with non-empty KDS history/status due to backend reset behavior not clearing KDS linkage.",
+        "affected_selectors": [
+          "[data-testid='smart-ops-detail-state']",
+          "[data-testid='smart-ops-detail-kitchen-status']",
+          "[data-testid='smart-ops-detail-history']"
+        ]
+      }
+    ],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_smart_table_operations_regression.py",
+    "/app/backend/tests/test_smart_table_images_and_flow.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "Update reset_table behavior so KDS rows associated with reset test table are deterministically neutralized (voided/closed-and-ignored) or excluded from kitchenStatus derivation after reset.",
+    "Align kitchenStatus derivation for Free tables with reset semantics to prevent stale-status leakage from old KDS records.",
+    "After fix, retest close/reset lifecycle on canonical table T16 and verify detail/overview remain Free + clean across polling cycles."
+  ],
+  "critical_code_review_comments": [
+    "backend/server.py remains highly monolithic with multiple domains in one file, increasing regression risk for Smart Table changes.",
+    "Smart Table snapshot derives kitchenStatus from all table KDS records without reset scoping, enabling stale state bleed-through."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_smart_table_operations_regression.py",
+    "/app/test_reports/pytest/pytest_results.xml",
+    "/app/test_reports/iteration_19.json"
+  ],
+  "success_rate": {
+    "backend": "95%",
+    "frontend": "96%"
+  },
+  "seed_data_creation": "Used canonical T16 only; created temporary heartbeat sessions/requests/orders via APIs and reset table at end. No seed config changes.",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Executed pytest on /app/backend/tests/test_smart_table_operations_regression.py (14/14 pass) against REACT_APP_BACKEND_URL public endpoint. Validated: syntax checks, customer/staff UI separation, exact 23 canonical tables (T01-T19,D01-D04), no TST tables in operations API, 5 module connections, heartbeat guest counting/cutoff, manual guest override labels, assistance/bill request lifecycle + CEO360 command events, order submission visibility/history, kitchen transitions, all eight settable states, payment/close/reset actions. Playwright validated customer desktop/mobile and staff desktop/tablet/mobile flows, compact request controls, no horizontal overflow, and no page error selectors. One initial Playwright failure was selector-script related and resolved by using .first on add-button locator.",
+  "rca of the issue": "RCA: reset_table currently updates table_orders and sessions but does not clear or semantically detach existing kds_orders for that table. Snapshot computation always inspects table-linked KDS rows, so after reset the table can be state=Free while kitchenStatus/history still reflect prior orders. Repro: create order on T16 -> close/reset -> GET /api/smart-table/operations/T16 returns Free with stale kdsOrders and derived kitchenStatus. Mitigation: on reset_table, either mark related KDS rows as voided/reset and exclude them in snapshot, or derive kitchenStatus only from active order phase/current order context."
+}

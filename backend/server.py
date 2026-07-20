@@ -44,6 +44,10 @@ manager_users = db.manager_users
 login_attempts = db.login_attempts
 digital_assets = db.digital_assets
 digital_asset_events = db.digital_asset_events
+smart_table_sessions = db.smart_table_sessions
+smart_table_requests = db.smart_table_requests
+smart_table_events = db.smart_table_events
+smart_table_staff_state = db.smart_table_staff_state
 LOCK = threading.RLock()
 
 JWT_SECRET = os.environ.get("JWT_SECRET")
@@ -124,6 +128,36 @@ class DigitalAssetMaintenanceUpdate(BaseModel):
     lastServiceDate: str = ""
     nextServiceDate: str = ""
     responsiblePerson: str = ""
+
+
+class SmartTableOperationsResponse(BaseModel):
+    ok: bool
+    tables: list[dict[str, Any]]
+    summary: dict[str, Any]
+    connections: list[dict[str, Any]]
+    updatedAt: str
+
+
+class SmartTableOperationDetailResponse(BaseModel):
+    ok: bool
+    table: dict[str, Any]
+    updatedAt: str
+
+
+class SmartTableSessionResponse(BaseModel):
+    ok: bool
+    session: dict[str, Any]
+    activeGuests: int
+
+
+class SmartTableRequestResponse(BaseModel):
+    ok: bool
+    request: dict[str, Any]
+
+
+class SmartTableActionResponse(BaseModel):
+    ok: bool
+    table: dict[str, Any]
 
 
 def now_iso():
@@ -671,6 +705,209 @@ def station_for(line):
     return "bar" if category in {"GETRÄNKE", "GETRAENKE", "GETRANKE", "ALKOHOL", "KUCHEN", "EIS"} else "kitchen"
 
 
+SMART_TABLE_STATES = {
+    "Free",
+    "Customer connected",
+    "Order submitted",
+    "In preparation",
+    "Ready",
+    "Assistance requested",
+    "Bill requested",
+    "Closed",
+}
+
+SMART_TABLES = [
+    *[{"id": f"T{number:02d}", "seats": seats, "zone": zone} for number, seats, zone in (
+        (1, 2, "Finestra"), (2, 2, "Finestra"), (3, 4, "Finestra"), (4, 2, "Finestra"),
+        (5, 4, "Finestra"), (6, 2, "Finestra"), (7, 4, "Finestra"), (8, 2, "Finestra"),
+        (9, 4, "Finestra"), (10, 2, "Centro"), (11, 4, "Centro"), (12, 2, "Centro"),
+        (13, 4, "Centro"), (14, 2, "Centro"), (15, 4, "Centro"), (16, 2, "Interno"),
+        (17, 4, "Interno"), (18, 2, "Interno"), (19, 4, "Interno"),
+    )],
+    *[{"id": f"D{number:02d}", "seats": 6, "zone": "Divano"} for number in range(1, 5)],
+]
+
+
+def smart_table_event(table, event_type, actor="system", details=None):
+    event = {
+        "id": "STE-" + uuid.uuid4().hex[:14],
+        "table": table,
+        "type": event_type,
+        "actor": actor,
+        "details": details if isinstance(details, dict) else {},
+        "createdAt": now_iso(),
+    }
+    smart_table_events.insert_one(event.copy())
+    return event
+
+
+def smart_table_total(lines):
+    return round(sum(as_number(line.get("price")) * max(1, as_number(line.get("qty"))) for line in lines or []), 2)
+
+
+def smart_table_active_sessions(rows, table):
+    cutoff = (datetime.now(timezone.utc) - timedelta(seconds=45)).isoformat()
+    return [row for row in rows if row.get("table") == table and row.get("active") is True and str(row.get("lastSeen") or "") >= cutoff]
+
+
+def smart_table_kitchen_status(rows):
+    if not rows:
+        return "Not sent"
+    statuses = [str(row.get("status") or "new").strip().lower() for row in rows]
+    if any(status in {"ready", "pronto"} for status in statuses):
+        return "Ready"
+    if any(status in {"preparing", "preparazione", "in_preparation"} for status in statuses):
+        return "In preparation"
+    if all(status in {"done", "served", "servito", "closed"} for status in statuses):
+        return "Served"
+    return "New"
+
+
+def smart_table_snapshot(table_meta, order, sessions, requests_rows, kds_rows, staff, receipt_rows):
+    table_id = table_meta["id"]
+    active_sessions = smart_table_active_sessions(sessions, table_id)
+    guest_override = staff.get("guestOverride") if isinstance(staff, dict) else None
+    if guest_override is not None:
+        guests = max(0, int(guest_override))
+        guest_source = "MANUAL STAFF OVERRIDE"
+    elif active_sessions:
+        guests = len({row.get("id") for row in active_sessions})
+        guest_source = "LIVE CUSTOMER HEARTBEAT"
+    else:
+        guests = 0
+        guest_source = "SIMULATED / NO LIVE TELEMETRY"
+    connected_at_values = [str(row.get("connectedAt") or "") for row in active_sessions if row.get("connectedAt")]
+    connected_at = min(connected_at_values) if connected_at_values else ""
+    connected_seconds = 0
+    if connected_at:
+        try:
+            connected_seconds = max(0, int((datetime.now(timezone.utc) - datetime.fromisoformat(connected_at.replace("Z", "+00:00"))).total_seconds()))
+        except (TypeError, ValueError):
+            connected_seconds = 0
+    lines = list((order or {}).get("lines") or [])
+    table_kds = [row for row in kds_rows if str(row.get("table") or "").strip().upper() == table_id]
+    kitchen_status = smart_table_kitchen_status(table_kds)
+    active_requests = [row for row in requests_rows if row.get("table") == table_id and row.get("status") in {"open", "acknowledged"}]
+    assistance = next((row for row in active_requests if row.get("type") == "assistance"), None)
+    bill = next((row for row in active_requests if row.get("type") == "bill"), None)
+    payment_receipt = next(
+        (
+            row
+            for row in receipt_rows
+            if str(row.get("table") or row.get("tableId") or row.get("salaTable") or "").strip().upper() == table_id
+            and row.get("status") == "paid"
+        ),
+        None,
+    )
+    payment_status = (staff or {}).get("paymentStatus") or ("Paid" if payment_receipt else "Pending")
+    override = (staff or {}).get("statusOverride") or ""
+    raw_order_status = str((order or {}).get("status") or "").lower()
+    if override == "Closed" or raw_order_status == "closed":
+        state = "Closed"
+    elif bill:
+        state = "Bill requested"
+    elif assistance:
+        state = "Assistance requested"
+    elif override in SMART_TABLE_STATES:
+        state = override
+    elif kitchen_status == "Ready":
+        state = "Ready"
+    elif kitchen_status == "In preparation":
+        state = "In preparation"
+    elif lines:
+        state = "Order submitted"
+    elif active_sessions:
+        state = "Customer connected"
+    else:
+        state = "Free"
+    timestamps = [
+        str((order or {}).get("updatedAt") or ""),
+        str((staff or {}).get("updatedAt") or ""),
+        *[str(row.get("lastSeen") or "") for row in active_sessions],
+        *[str(row.get("updatedAt") or row.get("createdAt") or "") for row in table_kds],
+        *[str(row.get("updatedAt") or row.get("createdAt") or "") for row in active_requests],
+    ]
+    last_activity = max((value for value in timestamps if value), default="")
+    return {
+        "id": table_id,
+        "zone": table_meta.get("zone") or "External",
+        "seats": int(table_meta.get("seats") or 0),
+        "connectionStatus": "Connected" if active_sessions else "Disconnected",
+        "guests": guests,
+        "guestSource": guest_source,
+        "connectedAt": connected_at,
+        "connectedSeconds": connected_seconds,
+        "state": state,
+        "orderStatus": "Submitted" if lines else "No order",
+        "orderTotal": smart_table_total(lines),
+        "itemCount": int(sum(max(1, as_number(line.get("qty"))) for line in lines)),
+        "kitchenStatus": kitchen_status,
+        "assistanceRequest": bool(assistance),
+        "billRequest": bool(bill),
+        "paymentStatus": payment_status,
+        "billStatus": "Requested" if bill else (staff or {}).get("billStatus") or "Not requested",
+        "lastActivity": last_activity,
+        "orderItems": lines,
+        "requests": active_requests,
+        "kdsOrders": table_kds,
+    }
+
+
+def smart_table_operation_data(include_history=False, selected_table=""):
+    orders = list(table_orders.find({}, {"_id": 0}).sort("updatedAt", -1).limit(300))
+    sessions = list(smart_table_sessions.find({}, {"_id": 0}).sort("lastSeen", -1).limit(500))
+    requests_rows = list(smart_table_requests.find({}, {"_id": 0}).sort("createdAt", -1).limit(500))
+    kds_rows = list(kds_orders.find({}, {"_id": 0}).sort("createdAt", -1).limit(500))
+    staff_rows = list(smart_table_staff_state.find({}, {"_id": 0}).limit(300))
+    receipt_rows = list(receipts.find({}, {"_id": 0}).sort("createdAt", -1).limit(500))
+    order_map = {str(row.get("id") or "").upper(): row for row in orders if row.get("id")}
+    staff_map = {str(row.get("table") or "").upper(): row for row in staff_rows if row.get("table")}
+    table_map = {row["id"]: row for row in SMART_TABLES}
+    dynamic_ids = {
+        str(row.get("table") or "").strip().upper()
+        for row in [*sessions, *requests_rows, *staff_rows]
+        if str(row.get("table") or "").strip()
+    }
+    for table_id in dynamic_ids:
+        if table_id.startswith("TST"):
+            continue
+        table_map.setdefault(table_id, {"id": table_id, "seats": 0, "zone": "External"})
+    snapshots = [
+        smart_table_snapshot(meta, order_map.get(table_id), sessions, requests_rows, kds_rows, staff_map.get(table_id, {}), receipt_rows)
+        for table_id, meta in sorted(table_map.items())
+    ]
+    if selected_table:
+        table_id = selected_table.strip().upper()
+        snapshot = next((row for row in snapshots if row["id"] == table_id), None)
+        if not snapshot:
+            return None
+        all_requests = [row for row in requests_rows if row.get("table") == table_id]
+        events = list(smart_table_events.find({"table": table_id}, {"_id": 0}).sort("createdAt", -1).limit(200))
+        kds_history = [
+            {
+                "id": "KDS-HISTORY-" + str(row.get("id") or ""),
+                "table": table_id,
+                "type": "kitchen_status",
+                "actor": "Kitchen",
+                "details": {"status": row.get("status"), "station": row.get("station"), "orderId": row.get("id")},
+                "createdAt": row.get("updatedAt") or row.get("createdAt") or "",
+            }
+            for row in snapshot["kdsOrders"]
+        ]
+        snapshot["requests"] = all_requests
+        snapshot["history"] = sorted([*events, *kds_history], key=lambda row: str(row.get("createdAt") or ""), reverse=True)
+        return snapshot
+    counts = {state: sum(1 for row in snapshots if row["state"] == state) for state in SMART_TABLE_STATES}
+    connections = [
+        {"id": "pos", "name": "POS", "status": "connected", "value": f"{len(orders)} table records", "source": "LIVE MONGODB"},
+        {"id": "kitchen", "name": "Kitchen", "status": "connected", "value": f"{len(kds_rows)} KDS orders", "source": "LIVE MONGODB"},
+        {"id": "warehouse", "name": "Warehouse", "status": "connected", "value": f"{inventory_products.count_documents({})} products", "source": "LIVE MONGODB"},
+        {"id": "ceo360", "name": "CEO360", "status": "connected", "value": f"{commands.count_documents({'type': {'$regex': '^smart_table'}})} events", "source": "CEO360 DATA BUS"},
+        {"id": "customer", "name": "Smart Table customer", "status": "connected" if any(row["connectionStatus"] == "Connected" for row in snapshots) else "standby", "value": f"{sum(1 for row in snapshots if row['connectionStatus'] == 'Connected')} active tables", "source": "LIVE CUSTOMER HEARTBEAT"},
+    ]
+    return snapshots, counts, connections
+
+
 def hub_settings():
     settings = hub_config.find_one({"name": "main"}, {"_id": 0})
     if settings:
@@ -712,6 +949,13 @@ def startup():
     hub_sessions.create_index("id", unique=True)
     hub_sessions.create_index([("status", 1), ("updatedAt", -1)])
     hub_sessions.create_index([("tableNumber", 1), ("updatedAt", -1)])
+    smart_table_sessions.create_index("id", unique=True)
+    smart_table_sessions.create_index([("table", 1), ("lastSeen", -1)])
+    smart_table_requests.create_index("id", unique=True)
+    smart_table_requests.create_index([("table", 1), ("status", 1), ("createdAt", -1)])
+    smart_table_events.create_index("id", unique=True)
+    smart_table_events.create_index([("table", 1), ("createdAt", -1)])
+    smart_table_staff_state.create_index("table", unique=True)
     hub_settings()
     ensure_digital_assets_seeded()
 
@@ -806,6 +1050,12 @@ async def create_table_order(request: Request):
             }
         )
         table_orders.replace_one({"id": table}, current, upsert=True)
+        smart_table_event(
+            table,
+            "order_submitted",
+            "customer",
+            {"phase": phase, "lineCount": len(lines), "total": smart_table_total(lines)},
+        )
 
         created_ids = []
         for station in ("kitchen", "bar"):
@@ -832,6 +1082,162 @@ async def create_table_order(request: Request):
         if request_id:
             request_ids.insert_one({"requestId": request_id, "createdAt": now_iso()})
         return {"ok": True, "order": current, "kdsOrderIds": created_ids}
+
+
+@app.post("/api/smart-table/session", response_model=SmartTableSessionResponse)
+async def smart_table_session_heartbeat(request: Request):
+    payload = await request.json()
+    table = str(payload.get("table") or "").strip().upper()
+    session_id = str(payload.get("sessionId") or payload.get("id") or "").strip()
+    if not table or not session_id:
+        raise HTTPException(status_code=400, detail="table and sessionId are required")
+    now = now_iso()
+    existing = smart_table_sessions.find_one({"id": session_id}, {"_id": 0})
+    session = {
+        "id": session_id,
+        "table": table,
+        "active": bool(payload.get("active", True)),
+        "connectedAt": (existing or {}).get("connectedAt") or str(payload.get("connectedAt") or now),
+        "lastSeen": now,
+        "userAgent": str(payload.get("userAgent") or "")[:240],
+        "updatedAt": now,
+    }
+    smart_table_sessions.replace_one({"id": session_id}, session.copy(), upsert=True)
+    if not existing:
+        smart_table_event(table, "customer_connected", "customer", {"sessionId": session_id})
+    cutoff = (datetime.now(timezone.utc) - timedelta(seconds=45)).isoformat()
+    active_guests = smart_table_sessions.count_documents({"table": table, "active": True, "lastSeen": {"$gte": cutoff}})
+    return SmartTableSessionResponse(ok=True, session=session, activeGuests=active_guests)
+
+
+@app.post("/api/smart-table/requests", response_model=SmartTableRequestResponse)
+async def create_smart_table_request(request: Request):
+    payload = await request.json()
+    table = str(payload.get("table") or "").strip().upper()
+    request_type = str(payload.get("type") or "").strip().lower()
+    session_id = str(payload.get("sessionId") or "").strip()
+    if not table or request_type not in {"assistance", "bill"}:
+        raise HTTPException(status_code=400, detail="table and valid request type are required")
+    existing = smart_table_requests.find_one(
+        {"table": table, "type": request_type, "status": {"$in": ["open", "acknowledged"]}},
+        {"_id": 0},
+    )
+    if existing:
+        return SmartTableRequestResponse(ok=True, request=existing)
+    now = now_iso()
+    record = {
+        "id": "STR-" + uuid.uuid4().hex[:14],
+        "table": table,
+        "type": request_type,
+        "status": "open",
+        "sessionId": session_id,
+        "createdAt": now,
+        "updatedAt": now,
+        "acknowledgedAt": "",
+        "resolvedAt": "",
+    }
+    smart_table_requests.insert_one(record.copy())
+    event_type = "assistance_requested" if request_type == "assistance" else "bill_requested"
+    smart_table_event(table, event_type, "customer", {"requestId": record["id"]})
+    command = {
+        "id": "CMD-" + uuid.uuid4().hex[:14],
+        "type": "smart_table_" + event_type,
+        "table": table,
+        "requestId": record["id"],
+        "source": "SMART_TABLE",
+        "createdAt": now,
+    }
+    commands.insert_one(command.copy())
+    table_update = {
+        "updatedAt": now,
+        "source": "SMART_TABLE",
+    }
+    table_update["assistanceRequested" if request_type == "assistance" else "contoRequested"] = True
+    if request_type == "bill":
+        table_update["status"] = "conto"
+    table_orders.update_one({"id": table}, {"$set": table_update, "$setOnInsert": {"id": table, "lines": [], "phaseCount": 0}}, upsert=True)
+    return SmartTableRequestResponse(ok=True, request=record)
+
+
+@app.get("/api/smart-table/operations", response_model=SmartTableOperationsResponse)
+def get_smart_table_operations():
+    snapshots, counts, connections = smart_table_operation_data()
+    return SmartTableOperationsResponse(
+        ok=True,
+        tables=snapshots,
+        summary={"total": len(snapshots), "states": counts, "openRequests": sum(1 for row in snapshots if row["assistanceRequest"] or row["billRequest"])},
+        connections=connections,
+        updatedAt=now_iso(),
+    )
+
+
+@app.get("/api/smart-table/operations/{table_id}", response_model=SmartTableOperationDetailResponse)
+def get_smart_table_operation_detail(table_id: str):
+    snapshot = smart_table_operation_data(include_history=True, selected_table=table_id)
+    if not snapshot:
+        raise HTTPException(status_code=404, detail="table not found")
+    return SmartTableOperationDetailResponse(ok=True, table=snapshot, updatedAt=now_iso())
+
+
+@app.patch("/api/smart-table/operations/{table_id}", response_model=SmartTableActionResponse)
+async def patch_smart_table_operation(table_id: str, request: Request):
+    table = table_id.strip().upper()
+    payload = await request.json()
+    action = str(payload.get("action") or "").strip().lower()
+    now = now_iso()
+    details = {key: value for key, value in payload.items() if key != "action"}
+    if action == "set_guests":
+        try:
+            guests = max(0, int(payload.get("guests") or 0))
+        except (TypeError, ValueError):
+            raise HTTPException(status_code=400, detail="invalid guest count")
+        smart_table_staff_state.update_one({"table": table}, {"$set": {"table": table, "guestOverride": guests, "updatedAt": now}}, upsert=True)
+    elif action == "clear_guest_override":
+        smart_table_staff_state.update_one({"table": table}, {"$unset": {"guestOverride": ""}, "$set": {"table": table, "updatedAt": now}}, upsert=True)
+    elif action == "set_status":
+        status = str(payload.get("status") or "")
+        if status not in SMART_TABLE_STATES:
+            raise HTTPException(status_code=400, detail="invalid table status")
+        smart_table_staff_state.update_one({"table": table}, {"$set": {"table": table, "statusOverride": status, "updatedAt": now}}, upsert=True)
+    elif action == "set_kitchen_status":
+        kitchen_status = str(payload.get("status") or "").strip().lower()
+        allowed = {"new", "preparing", "ready", "done", "served", "closed"}
+        if kitchen_status not in allowed:
+            raise HTTPException(status_code=400, detail="invalid kitchen status")
+        kds_orders.update_many({"table": table, "status": {"$nin": ["voided"]}}, {"$set": {"status": kitchen_status, "updatedAt": now}})
+    elif action in {"acknowledge_assistance", "resolve_assistance", "acknowledge_bill", "resolve_bill"}:
+        request_type = "assistance" if "assistance" in action else "bill"
+        status = "acknowledged" if action.startswith("acknowledge") else "resolved"
+        updates = {"status": status, "updatedAt": now}
+        updates["acknowledgedAt" if status == "acknowledged" else "resolvedAt"] = now
+        smart_table_requests.update_many({"table": table, "type": request_type, "status": {"$in": ["open", "acknowledged"]}}, {"$set": updates})
+        if request_type == "bill":
+            smart_table_staff_state.update_one({"table": table}, {"$set": {"table": table, "billStatus": status.title(), "updatedAt": now}}, upsert=True)
+        if status == "resolved":
+            request_field = "assistanceRequested" if request_type == "assistance" else "contoRequested"
+            table_orders.update_one({"id": table}, {"$set": {request_field: False, "updatedAt": now}})
+    elif action == "set_payment_status":
+        payment_status = str(payload.get("status") or "Pending").strip()
+        smart_table_staff_state.update_one({"table": table}, {"$set": {"table": table, "paymentStatus": payment_status, "updatedAt": now}}, upsert=True)
+    elif action == "close_table":
+        smart_table_staff_state.update_one({"table": table}, {"$set": {"table": table, "statusOverride": "Closed", "paymentStatus": str(payload.get("paymentStatus") or "Paid"), "updatedAt": now}}, upsert=True)
+        table_orders.update_one({"id": table}, {"$set": {"status": "closed", "updatedAt": now}})
+        kds_orders.update_many({"table": table, "status": {"$nin": ["voided"]}}, {"$set": {"status": "closed", "updatedAt": now}})
+        smart_table_sessions.update_many({"table": table}, {"$set": {"active": False, "updatedAt": now}})
+        smart_table_requests.update_many({"table": table, "status": {"$in": ["open", "acknowledged"]}}, {"$set": {"status": "resolved", "resolvedAt": now, "updatedAt": now}})
+    elif action == "reset_table":
+        smart_table_staff_state.update_one({"table": table}, {"$set": {"table": table, "paymentStatus": "Pending", "billStatus": "Not requested", "updatedAt": now}, "$unset": {"guestOverride": "", "statusOverride": ""}}, upsert=True)
+        table_orders.update_one({"id": table}, {"$set": {"status": "free", "lines": [], "phaseCount": 0, "updatedAt": now, "assistanceRequested": False, "contoRequested": False}})
+        smart_table_sessions.update_many({"table": table}, {"$set": {"active": False, "updatedAt": now}})
+    else:
+        raise HTTPException(status_code=400, detail="invalid Smart Table action")
+    smart_table_event(table, action, "staff", details)
+    command = {"id": "CMD-" + uuid.uuid4().hex[:14], "type": "smart_table_" + action, "table": table, "details": details, "source": "SMART_TABLE_OPERATIONS", "createdAt": now}
+    commands.insert_one(command.copy())
+    snapshot = smart_table_operation_data(include_history=True, selected_table=table)
+    if not snapshot:
+        raise HTTPException(status_code=404, detail="table not found")
+    return SmartTableActionResponse(ok=True, table=snapshot)
 
 
 @app.get("/api/kds/orders")
