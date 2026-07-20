@@ -1,110 +1,103 @@
 {
+  "project_type": "vanilla_html_css_js",
   "theme": "dark",
-  "archetype": "ARCHETYPE 4: SWISS & HIGH-CONTRAST (Industrial / Performance Pro)",
-  "vibe": "Operationally dense, scannable, industrial, high-visibility, rigid.",
   "typography": {
     "headings": {
-      "family": "IBM Plex Sans",
-      "weight": "font-bold",
-      "tracking": "tracking-tight",
-      "usage": "Page titles, Drawer titles, high-level structural text."
+      "font_family": "Cabinet Grotesk, sans-serif",
+      "weights": ["700", "900"],
+      "usage": "Use for the main title and subheadings. DO NOT use generic fonts like Inter for headings."
     },
     "body": {
-      "family": "Inter",
-      "weight": "font-normal",
-      "tracking": "tracking-normal",
-      "usage": "Standard labels, UI text."
+      "font_family": "Manrope, sans-serif",
+      "weights": ["400", "500"],
+      "usage": "Use for the story paragraphs. High legibility, human but technical."
     },
-    "data_and_numbers": {
-      "family": "IBM Plex Mono",
-      "weight": "font-medium",
-      "tracking": "tracking-tight",
-      "usage": "Timestamps, order totals, table numbers, guest counts."
+    "sizes": {
+      "h1": "text-4xl md:text-5xl lg:text-6xl tracking-tighter leading-none",
+      "p": "text-lg md:text-xl leading-relaxed text-[#A0ABC0] mb-8"
     }
   },
   "colors": {
-    "background": "#09090b",
-    "surface": "#18181b",
-    "surface_hover": "#27272a",
-    "border": "#27272a",
-    "text_primary": "#fafafa",
-    "text_secondary": "#a1a1aa",
-    "states": {
-      "free": { "bg": "#18181b", "border": "#3f3f46", "text": "#a1a1aa" },
-      "customer_connected": { "bg": "#172554", "border": "#3b82f6", "text": "#bfdbfe" },
-      "order_submitted": { "bg": "#422006", "border": "#eab308", "text": "#fef08a" },
-      "in_preparation": { "bg": "#431407", "border": "#f97316", "text": "#fed7aa" },
-      "ready": { "bg": "#052e16", "border": "#22c55e", "text": "#bbf7d0" },
-      "assistance_requested": { "bg": "#450a0a", "border": "#ef4444", "text": "#fecaca" },
-      "bill_requested": { "bg": "#4a044e", "border": "#d946ef", "text": "#fbcfe8" },
-      "closed": { "bg": "#18181b", "border": "#52525b", "text": "#71717a" }
+    "background": {
+      "base": "#050B14",
+      "surface": "#0A1128",
+      "surface_glass": "rgba(10, 17, 40, 0.7)"
     },
-    "warning_banner": {
-      "bg": "#fef08a",
-      "text": "#854d0e"
+    "text": {
+      "primary": "#FFFFFF",
+      "secondary": "#A0ABC0",
+      "accent": "#00FF66"
+    },
+    "border": {
+      "subtle": "rgba(255, 255, 255, 0.08)"
     }
   },
-  "layouts": {
-    "page_container": "h-screen flex flex-col bg-[#09090b] text-[#fafafa] overflow-hidden",
-    "header": "flex-shrink-0 h-16 border-b border-zinc-800 bg-zinc-950 px-4 md:px-6 flex items-center justify-between",
-    "main_grid": "flex-1 overflow-y-auto p-4 md:p-6",
-    "table_grid": "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-3 md:gap-4",
-    "drawer": "w-full md:w-[500px] bg-zinc-950 border-l border-zinc-800 p-0 flex flex-col h-full"
+  "visual_enhancers": {
+    "gradients": "Subtle, large radial gradient of #00FF66 at 3% opacity anchored top-right. No harsh lines. Do NOT use full-screen gradients.",
+    "textures": "Include a faint CSS grain/noise overlay (opacity 0.03) to break digital flatness and give a 'restaurant grit' texture.",
+    "surfaces": "Use 'Glassmorphism' for the sticky header (backdrop-blur-xl, border-b subtle) and 'Neumorphism' twist for the image container."
+  },
+  "grids_layouts": {
+    "container": "max-w-3xl mx-auto px-6 py-32",
+    "reading_layout": "Single column. Optical alignment. Do not center text paragraphs. Asymmetrical header placement is encouraged.",
+    "image_container": "mt-16 mb-16 p-2 rounded-2xl border border-white/10 bg-[#0A1128] overflow-hidden relative group"
   },
   "components": {
-    "table_card": {
-      "style": "Industrial cardless aesthetic. Sharp corners (rounded-none or max rounded-sm). Solid border, flat background tinted by status. Entire card is an interactive touch target.",
-      "layout": "Flex column, p-3. Top row: Table number (huge, mono) + Guest count. Middle row: Status text. Bottom row: Timer/Timestamp (mono) + Total (£).",
-      "interaction": "hover:brightness-125 transition-all cursor-pointer active:scale-95"
+    "navigation": {
+      "style": "Sticky header (top-0), z-50, backdrop-blur-xl bg-[#050B14]/70 border-b border-white/10. NEVER fully transparent.",
+      "back_button": "Pill-shaped, border border-white/20 hover:border-[#00FF66] hover:text-[#00FF66] text-white transition-colors text-xs uppercase tracking-[0.2em] px-5 py-2.5 inline-flex items-center gap-2"
     },
-    "connection_badges": {
-      "style": "Small, uppercase, mono, sharp edges. Indicator dot (green for connected, red for error).",
-      "layout": "Flex row gap-2 in the header."
-    },
-    "telemetry_warning": {
-      "style": "High-visibility industrial caution tape look. Yellow background, dark text, uppercase, mono.",
-      "text": "SIMULATED / NO LIVE TELEMETRY",
-      "placement": "Sticky below header or prominently in header."
-    },
-    "detail_drawer": {
-      "header": "P-6 border-b border-zinc-800. Big table number + Current status badge.",
-      "content": "P-6 flex-1 overflow-y-auto space-y-8",
-      "sections": [
-        "Order Items (List with modifiers)",
-        "Timestamps & Event History (Mono typography timeline)",
-        "Customer Requests (Actionable acknowledge buttons)",
-        "Kitchen Status (Sync status)"
-      ],
-      "actions": "P-6 border-t border-zinc-800 bg-zinc-950 flex flex-wrap gap-2 (Close Table, Manual Guest Override, Acknowledge)."
+    "image_viewer": {
+      "mobile": "Contained image max-h-[60vh] object-cover or contain. Must include an overlay button 'Espandi / Visualizza HD' to prevent text squishing.",
+      "desktop": "Clickable image that opens native HTML <dialog> modal with backdrop-blur-2xl, showing the infographic unconstrained. Include a 'Apri originale' button for native browser zoom."
     }
   },
-  "motion": {
-    "transitions": "Use fast, crisp transitions (150ms ease-out). Avoid long floaty animations.",
-    "hover": "Subtle brightness increase on cards, no heavy lifting or shadows.",
-    "drawer": "Slide in from right (300ms cubic-bezier)."
+  "content": {
+    "title": "La mia storia",
+    "body_paragraphs": [
+      "Mi chiamo Gianni Pesce.",
+      "Non sono un ingegnere informatico e non sono uno sviluppatore software.",
+      "Per anni ho lavorato nella ristorazione, vivendo ogni giorno i problemi reali di un locale: ordini, cucina, magazzino, personale, clienti, sprechi e organizzazione.",
+      "Ogni difficoltà mi faceva pensare: \"Questo potrebbe essere fatto meglio.\"",
+      "Non sapevo programmare e, fino a poco tempo fa, pensavo che trasformare queste idee in un software fosse impossibile.",
+      "Poi è arrivata l'intelligenza artificiale.",
+      "Invece di usarla per fare qualcosa al posto mio, l'ho usata come uno strumento per trasformare la mia esperienza in un progetto concreto. Così è nato ZLINA OS.",
+      "Non è solo un gestionale o un POS. È un ecosistema pensato per collegare in un'unica piattaforma la cassa, la cucina, il magazzino, la sala, gli Smart Table e il centro decisionale CEO360.",
+      "Ogni funzione nasce da un problema che ho vissuto personalmente lavorando in un ristorante.",
+      "Il mio obiettivo non era dimostrare di saper programmare. Volevo dimostrare che oggi una persona con una profonda conoscenza del proprio mestiere può usare l'intelligenza artificiale per trasformare un'idea in un prodotto reale.",
+      "Credo che questo sia uno dei cambiamenti più importanti portati dall'AI. Non sostituisce l'esperienza umana. La amplifica.",
+      "Se un cameriere, un cuoco, un artigiano o un imprenditore conoscono davvero il proprio lavoro, oggi possono costruire strumenti che fino a pochi anni fa sarebbero stati possibili solo con un intero team di sviluppo.",
+      "ZLINA rappresenta proprio questo: l'incontro tra esperienza sul campo e intelligenza artificiale per creare innovazione concreta.",
+      "La vera forza di questa storia è che non ho inventato ZLINA seduto davanti a un computer, immaginando problemi astratti. Ho iniziato a costruirla dopo anni passati dietro un bancone, in cucina, in magazzino e a gestire in prima persona un ristorante. È questa vita vissuta sul campo che rende il progetto completamente diverso."
+    ]
+  },
+  "media": {
+    "infographic_url": "https://customer-assets-wrfwihn1.emergentagent.net/job_zlina-hub-central/artifacts/k8a99dbv_file_000000006f7481f58469222d87c72dad.png",
+    "placement": "Place after the paragraph describing the ecosystem ('...centro decisionale CEO360.')."
   },
   "accessibility": {
-    "contrast": "Ensure all text on tinted status backgrounds passes APCA and WCAG AA.",
-    "focus": "focus-visible:ring-2 focus-visible:ring-zinc-300 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950",
-    "data_testid": "Apply strictly to table cards (`table-card-{id}`), action buttons (`btn-ack-assist`, `btn-close-table`), and drawer segments."
+    "contrast": "Ensure text is minimum 4.5:1 against #050B14. Avoid gray-on-gray.",
+    "aria": "Include aria-labels on the image expansion buttons, modals, and back button.",
+    "data_testids": {
+      "back_button": "story-back-button",
+      "image_expand": "story-image-expand-button",
+      "image_modal": "story-image-modal",
+      "open_original": "story-open-original-button"
+    }
   },
   "instructions_to_main_agent": [
-    "CRITICAL: Do not modify the existing customer Smart Table UI logic or styles. The staff panel MUST be completely separate.",
-    "CRITICAL: Do not modify the existing business logic of POS, Kitchen, Warehouse, CEO360, or Digital Assets.",
-    "Implement the 'Smart Table Operations' route separately from the customer view.",
-    "Use Phosphor Icons (`@phosphor-icons/react`) for sharp, technical iconography. Run: yarn add @phosphor-icons/react",
-    "Add 'IBM Plex Sans' and 'IBM Plex Mono' to the app's font imports (e.g., via Google Fonts in index.html or layout wrapper) and configure in tailwind.config.js.",
-    "The UI must look industrial and scannable. Use Mode B High Density Grid for the table cards.",
-    "For the 'SIMULATED' telemetry state, display a fixed warning bar clearly indicating the mock status.",
-    "Table cards must use the saturated state colors for immediate peripheral reading by staff.",
-    "Use Shadcn's Sheet component for the detailed table view upon clicking a table card."
+    "Create a new standalone HTML file (e.g., storia.html) adhering to vanilla web tech. DO NOT use React or Shadcn for this task.",
+    "Inject a non-invasive link (e.g., 'La mia storia') into the existing Shell and CEO360 navigation menus.",
+    "Do NOT modify any operational logic, APIs, or existing workflows.",
+    "Implement the layout with custom CSS or Tailwind (if available in the vanilla stack). Use modern semantic HTML tags (<article>, <section>, <dialog>).",
+    "For the infographic: Address mobile density by wrapping the image in a container with a max-height (e.g. 60vh) and an overlay button to 'Zoom/Espandi'. Connect this button to a native <dialog> element that displays the image with backdrop-blur, and provide an option to open the raw URL in a new tab for native zooming."
   ],
-  "universal_guidelines_for_main_agent": [
-    "Do not use generic centered layouts or simplistic gradients.",
-    "DO NOT use dark colors as gradients. Use solid colors or subtle noise textures.",
-    "NEVER use emojis for icons.",
-    "Add transitions to specific properties (e.g., `transition-colors`, `transition-transform`), NOT `transition-all`.",
-    "Ensure all interactive elements have hover and focus states.",
-    "Use Shadcn components, but override generic styles to fit the industrial dark theme (e.g., remove rounded corners, use hard borders)."
+  "UNIVERSAL GUIDELINES FOR MAIN AGENT": [
+    "You tend to converge toward generic, 'on distribution' outputs. Avoid this: make creative, distinctive frontends that surprise and delight.",
+    "Dark colors look good when used independently without gradients. DO NOT use dark colors as gradients.",
+    "Create depth through layered design elements with z-index hierarchy.",
+    "Use glass-morphism effects with backdrop filters (12-24px blur) for sticky navs and dialogs.",
+    "You MUST NOT center align the app container or prose text. Keep reading text left-aligned.",
+    "All interactive and key informational elements MUST include a `data-testid` attribute."
   ]
 }
