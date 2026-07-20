@@ -1,5 +1,14 @@
 # ZLINA OS – Product Requirements and Handoff
 
+## 2026-07-20 — Submission Readiness: Undefined-Variable P0
+- Resolved exactly five static-analysis findings with inert initializations only: `row` and `meta` in `backend/server.py`, `k` in `tests/pos_price_audit.py`, and `sku` / `path` in `backend/tests/test_smart_table_images_and_flow.py`.
+- No functions were split or restructured. APIs, UI, routing, MongoDB schemas, data models, and business behavior remain unchanged.
+- Python compilation and Ruff F821 checks pass. The price audit confirms 117 products, zero price/layout/category drift, and no missing or zero prices.
+- Complete focused application regression passes: 33 public-preview workflow tests plus the explicit credentialed CORS preflight at the FastAPI origin (34/34 checks), covering Smart Table Operations, customer flow, POS/KDS synchronization, Inventory, Digital Assets, CEO360, authentication, and receipt/void lifecycle.
+- Frontend/proxy verification passes 10/10 across the public preview and local frontend service for root, `/api/ping`, Smart Table Operations, Smart Table kiosk, and CEO360.
+- Public preview Cloudflare intercepts credentialed `OPTIONS` with wildcard CORS headers before FastAPI. The FastAPI origin returns the required explicit origin and `Access-Control-Allow-Credentials: true`; same-origin login and all application flows pass. This pre-existing edge-policy discrepancy is not caused by the five-variable patch and application code was intentionally left unchanged.
+- Test evidence: `/app/test_reports/iteration_20.json`, focused pytest runs, browser smoke verification, origin/edge header comparison, and final layered regression command.
+
 ## 2026-07-20 — Smart Table Operations Staff Control
 - Corrected the operating model by keeping `smart_table_kiosk.html` customer-facing and adding the completely separate staff page `smart_table_operations.html`. The staff page contains no catalog, add-to-cart, or customer order-placement controls; the customer page contains no staff-panel link.
 - Preserved the customer menu’s 8 categories, 65 products, prices, local thumbnails, cart, ordering submission, and responsive layout. Added only the user-authorized compact Assistance and Request Bill actions plus invisible 15-second device heartbeat telemetry.
@@ -114,7 +123,7 @@ Latest CEO360 request: transform CEO360 into a Digital Twin platform by register
 
 ## Prioritized backlog
 ### P0
-- None. The requested core ordering and kitchen workflow is operational.
+- None. The requested core ordering and kitchen workflow is operational, and the five undefined-variable findings are resolved.
 
 ### P1
 - Add authenticated staff roles and an audit trail for voids, discounts, and KDS overrides.
@@ -128,6 +137,7 @@ Latest CEO360 request: transform CEO360 into a Digital Twin platform by register
 - Add printer adapters and kitchen bump-bar support.
 
 ## Next tasks
-1. User acceptance review of the 13-asset CEO360 Digital Assets registry and 27 official boards.
-2. Upload LAB-002 only if an official technical board becomes available.
-3. Pilot on two physical devices connected to the same restaurant network.
+1. Submission/user acceptance review of the stable build, including Smart Table Operations and the 13-asset CEO360 Digital Assets registry.
+2. Configure the preview edge to pass credentialed CORS preflight headers through unchanged if cross-origin cookie testing is required; no application-code change is needed.
+3. Upload LAB-002 only if an official technical board becomes available.
+4. Pilot on two physical devices connected to the same restaurant network.
