@@ -1,0 +1,53 @@
+{
+  "summary": "Executed scoped backend + frontend validation for Backkartoffel dedup in POS. Static and runtime checks confirm only Speisen layout changed (14→11), Backkartoffel category remains intact, PRICES/CATS unchanged, and core routes load. One known pre-existing public-edge CORS preflight failure persists.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {
+        "endpoint": "/api/auth/manager-login (OPTIONS via public preview)",
+        "issue": "Credentialed CORS header missing at Cloudflare edge (Access-Control-Allow-Origin: *, no Access-Control-Allow-Credentials). Reproduced in pytest; app-origin behavior remains previously documented as correct."
+      }
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {
+        "flow": "Automated POS card-name assertions during Speisen/Backkartoffel verification",
+        "issue": "POS cards render uppercase text with inline price (e.g., 'BACKKARTOFFEL CLASSIC 7,50 €'); strict name-only assertions in automation failed. UI itself rendered expected products.",
+        "affected_selectors": [
+          "#itemGrid .item",
+          "#itemGrid .item b"
+        ]
+      }
+    ],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_zlina_p0_acceptance.py",
+    "/app/tests/pos_price_audit.py",
+    "/app/test_reports/pytest/pytest_results_iteration_24.xml"
+  ],
+  "action_items": [
+    "No product-data fix required for the requested Backkartoffel/Speisen dedup scope based on executed checks.",
+    "If needed, update future Playwright assertions to parse product captions from '.zl-card-name' and strip inline prices/casing before equality checks.",
+    "Infrastructure: align preview edge CORS policy for credentialed OPTIONS if strict cross-origin cookie preflight validation is required."
+  ],
+  "critical_code_review_comments": [
+    "zlina_ready_centrale_pos.html is very large (~11k lines) and highly coupled, increasing regression risk for small scoped changes.",
+    "Given current search/render coupling to card markup, selector contracts for product name extraction should be stabilized (dedicated data-testid or data attribute for canonical product name)."
+  ],
+  "updated_files": [
+    "/app/test_reports/pytest/pytest_results_iteration_24.xml",
+    "/app/test_reports/iteration_24.json"
+  ],
+  "success_rate": {
+    "backend": "80%",
+    "frontend": "75%"
+  },
+  "seed_data_creation": "None",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Verified by code+runtime: CATS unchanged, PRICES unchanged (117), only LAYOUTS.SPEISEN changed with exactly 3 removed Backkartoffel duplicates, Backkartoffel layout unchanged (6 in same order), public routes (/Shell, POS, Sala, KDC, CEO360, /api/ping) all return 200. Playwright run reached Speisen and Backkartoffel rendering and confirmed expected visible lists, but stopped after three failed strict selector/assertion attempts per loop-prevention.",
+  "rca of the issue": "RCA (non-product): automation failures were caused by assertion strategy, not functional regression. Product tiles are rendered with uppercase labels and inline prices in card text; strict exact-name list comparisons in scripts treated this as mismatch. Mitigation: normalize text (strip price, case-fold) or assert via dedicated product-name DOM node/data attribute."
+}
