@@ -1,5 +1,13 @@
 # ZLINA OS – Product Requirements and Handoff
 
+## 2026-07-22 — POS Product Name Display Cleanup (`MIT`)
+- Added one presentation-only formatter, `marinaDisplayProductName`, removing standalone `mit/MIT` case-insensitively and normalizing whitespace. Substrings remain untouched (`Mittel` is unchanged).
+- Applied only to visible POS product cards/search results, cart lines, kitchen/bar/cash print previews, delivery receipt display, and RG receipt-copy display.
+- Raw product names remain byte-identical in `LAYOUTS`, catalog/API/database, search source keys, cart objects, stored receipt lines, IDs, categories, prices, images, and KDC/order payload construction.
+- Search now normalizes both visible candidate text and query, so searches with the original name (`Jäger Schnitzel mit Pommes`) and cleaned name (`Jäger Schnitzel Pommes`) return the same product without mutating raw keys.
+- Validation: all 11 affected Speisen titles display without standalone `MIT`; 117 prices and all layouts/categories/images/catalog data remain unchanged; browser confirms cards, both search forms, cart, print previews, and raw payload invariants. Regression `backend/tests/test_pos_mit_display_regression.py`: 6/6 passing.
+- Iteration 25 initially identified the cleaned-query search gap; the main-agent fix was applied and verified through browser retest. No application API/database changes were required.
+
 ## 2026-07-22 — Backkartoffel/Speisen Deduplication
 - Removed exactly three duplicate layout entries from `LAYOUTS.SPEISEN`: `Backkartoffel mit Matjes`, `Backkartoffel mit Stremellachs`, and `Backkartoffel mit mariniertem Lachs`.
 - Dedicated `LAYOUTS.BACKKARTOFFEL` remains unchanged with all six products in the original order. Category ordering, all other layouts, the embedded catalog/product IDs, MongoDB/backend, prices, product image mapping, POS/KDC/Sala/CEO360 logic, and UI/layout remain unchanged.

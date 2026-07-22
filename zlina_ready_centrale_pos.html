@@ -2982,10 +2982,10 @@ function renderGrid(){
     const subHtml=sub?'<span class="zl-card-sub">'+escHtml(sub)+'</span>':'';
     return '<div class="zl-card-caption"><span class="zl-card-name">'+escHtml(clean)+'</span>'+subHtml+priceHtml+'</div>';
   };
-  const term=marinaNormalizeSearchText(marinaProductSearchTerm);
+  const term=marinaNormalizeSearchText(marinaDisplayProductName(marinaProductSearchTerm));
   if(term){
     g.classList.add('marinaSearchResults');
-    const matches=marinaAllSearchableProducts().filter(r=>marinaNormalizeSearchText(r.text+' '+r.cat).includes(term)).slice(0,18);
+    const matches=marinaAllSearchableProducts().filter(r=>marinaNormalizeSearchText(marinaDisplayProductName(r.text)+' '+r.cat).includes(term)).slice(0,18);
     if(!matches.length){
       const c=document.createElement('div');c.className='item searchEmpty zl-empty-slot';c.innerHTML='<span class="zl-empty-message">Nessun prodotto trovato</span>';g.appendChild(c);
       for(let i=1;i<18;i++){const e=document.createElement('div');e.className='item zl-empty-slot';g.appendChild(e)}
