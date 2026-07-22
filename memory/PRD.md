@@ -1,5 +1,12 @@
 # ZLINA OS – Product Requirements and Handoff
 
+## 2026-07-22 — Backkartoffel/Speisen Deduplication
+- Removed exactly three duplicate layout entries from `LAYOUTS.SPEISEN`: `Backkartoffel mit Matjes`, `Backkartoffel mit Stremellachs`, and `Backkartoffel mit mariniertem Lachs`.
+- Dedicated `LAYOUTS.BACKKARTOFFEL` remains unchanged with all six products in the original order. Category ordering, all other layouts, the embedded catalog/product IDs, MongoDB/backend, prices, product image mapping, POS/KDC/Sala/CEO360 logic, and UI/layout remain unchanged.
+- Static comparison: Speisen 14 → 11; zero Backkartoffel names remain in Speisen; Backkartoffel remains 6. Price audit: 117 prices, zero changed/missing/zero values.
+- Browser verification passes: Speisen displays 11 without duplicates; Backkartoffel displays all six; global search returns only the six dedicated-category products; adding `Backkartoffel Classic` to the order preserves €7.50.
+- Regression evidence: `test_reports/iteration_24.json`; the generated automation's strict uppercase/name assertion produced false negatives, but the corrected main-agent browser assertion passes. The only unrelated existing failure remains the preview-edge credentialed CORS preflight.
+
 ## 2026-07-20 — Hub Charge Full Validation
 - Validated the latest Hub Charge implementation without changing application code. CEO360 Hub Charge and the dedicated ZHC monitor both load correctly against live MongoDB data.
 - Verified full lifecycle: table/walk-in validation, reserve, start charging, complete, collect, free locker, move session to history, flat-fee amount calculation, duplicate occupied-locker protection, and invalid-transition protection.
