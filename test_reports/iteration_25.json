@@ -1,0 +1,55 @@
+{
+  "summary": "Executed backend + frontend regression for MIT display-only removal scope. Backend/API/raw-data checks passed; frontend reproduced a functional gap: searching without MIT does not return the same raw product.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {
+        "endpoint": "/api/catalog",
+        "issue": "No issue found for this scope; catalog remains raw and unchanged (e.g., Jäger Schnitzel)."
+      }
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {
+        "flow": "POS product search equivalence (with MIT vs without MIT)",
+        "issue": "Searching 'Jäger Schnitzel mit Pommes' returns result, but searching 'Jäger Schnitzel Pommes' returns 'Nessun prodotto trovato'.",
+        "affected_selectors": [
+          "[data-testid='pos-product-search-input']",
+          "#itemGrid .item.searchResult",
+          "#itemGrid .item.searchEmpty"
+        ]
+      }
+    ],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_pos_mit_display_regression.py",
+    "/app/test_reports/pytest/pytest_results_iteration_25.xml"
+  ],
+  "action_items": [
+    "Fix POS search matching logic so query without standalone MIT still matches raw names containing MIT.",
+    "Keep display-only formatter behavior unchanged (already valid for product card caption and raw-with-MIT search result).",
+    "Re-test uncompleted acceptance points (cart raw object + print preview + payload retention) after search equivalence fix."
+  ],
+  "critical_code_review_comments": [
+    "Search currently uses plain substring matching against raw label/category; this breaks semantic equivalence when a middle token like 'mit' is removed in query.",
+    "One global display formatter is correctly centralized, but search normalization is not aligned with display normalization.",
+    "Reference file /app/kds_cucina.html is missing in workspace (stale reference path risk for future test scopes)."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_pos_mit_display_regression.py",
+    "/app/test_reports/pytest/pytest_results_iteration_25.xml",
+    "/app/test_reports/iteration_25.json"
+  ],
+  "success_rate": {
+    "backend": "100%",
+    "frontend": "60%"
+  },
+  "seed_data_creation": "None",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Backend regression file added and passing (6/6). Frontend validated that displayed title removes standalone MIT and raw-with-MIT search works. Blocker reproduced: no-MIT query fails to find same product. Stopped after third repeated UI attempt per loop-prevention.",
+  "rca of the issue": "RCA: marinaAllSearchableProducts/renderGrid search filter uses normalized raw text with strict substring includes(term). Query 'jäger schnitzel pommes' is not a substring of raw 'jäger schnitzel mit pommes', so result is empty. Mitigation: tokenize and ignore removable stop-word ('mit') in both indexed text and query, or compare against marinaDisplayProductName-normalized search keys while keeping raw product records/payloads untouched."
+}
