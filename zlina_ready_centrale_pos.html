@@ -3032,6 +3032,7 @@ function renderGrid(){
     const clean=cleanLabel(text);
     const price=(PRICES[current]&&((PRICES[current][text]!==undefined?PRICES[current][text]:PRICES[current][clean])))||0;
     c.className='item zl-product-card'+clsMap(cls);
+    c.dataset.rawProductName=text;
     if(current==='EIS'&&text==='Sahne')c.setAttribute('data-testid','pos-eis-sahne-button');
     if(current==='ALKOHOL')c.setAttribute('data-testid','pos-alkohol-slot-'+(i+1));
     if(current==='SPEISEN')c.setAttribute('data-testid','pos-speisen-slot-'+(i+1));
@@ -3242,6 +3243,8 @@ function addToComanda(text,options){
     return;
   }
 }
+function marinaPosCartSnapshot(){return cart.map(item=>({...item}))}
+window.marinaPosCartSnapshot=marinaPosCartSnapshot;
 function buildGroupedRows(items){const grouped=[];for(let i=0;i<items.length;i++){const row=items[i];const last=grouped[grouped.length-1];if(last&&last.label===row.label&&last.price===row.price&&String(last.sku||'')===String(row.sku||'')&&!!last.haus===!!row.haus&&!!last.wr===!!row.wr&&!!last.togo===!!row.togo){last.qty+=1;last.total+=row.price;last.indices.push(i)}else grouped.push({label:row.label,price:row.price,sku:row.sku||'',haus:!!row.haus,wr:!!row.wr,togo:!!row.togo,qty:1,total:row.price,indices:[i]})}return grouped}
 
 function nowStamp(){

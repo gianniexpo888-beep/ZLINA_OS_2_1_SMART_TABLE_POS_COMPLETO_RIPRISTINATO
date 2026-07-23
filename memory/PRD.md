@@ -1,5 +1,13 @@
 # ZLINA OS – Product Requirements and Handoff
 
+## 2026-07-23 — Speisen Fixed 3×6 Grid + Side-Dish Workflow
+- Added the exact user-approved 18-slot Speisen presentation grid. Blank slots are Row 1 Column 3, Row 2 Columns 4–5, and Row 3 Column 4.
+- Display-only mappings preserve existing raw products: `Hähnchenkeule Pommes` → `Hähnchenkeule mit Kartoffeln`; `Matjes Kartoffelsalat` → `Matjes mit Kartoffeln`; all requested `mit`-free labels remain searchable by either raw or visible name.
+- Restored the side-dish selector exclusively for Row 2 `Schnitzel` and `Hähnchenfilet paniert`, with exactly `Gemüse` and `Kartoffelsalat`. The separate Row 1 `Hähnchenfilet paniert Pommes` button remains direct-add.
+- Added `Backfisch Kartoffelsalat` as catalog product `HOT-021` at €9.90. FastAPI and the legacy local server both expose the addition exactly once while preserving the embedded catalog as the primary source.
+- Added stable test hooks for categories, all Speisen product/blank slots, selection modal controls, side-dish options, raw product targets, and a read-only cart snapshot used for payload verification.
+- Validation passes: JavaScript syntax, Python compilation, focused regressions 23/23, live catalog/API smoke, exact browser grid/modal/cart flow, raw payload targets for Hähnchenkeule and Matjes, raw/alias search, console monitoring, and desktop/narrow overflow checks. Testing iteration 28's initial payload observability gap was resolved and self-tested with explicit raw runtime evidence.
+
 ## 2026-07-23 — Drink mit Alkohol 3×6 Visual Layout
 - Added presentation-only `ALKOHOL_VISUAL_LAYOUT` with 18 fixed slots. Empty positions are exactly Row 1 Columns 4–6, Row 2 Column 4, and Row 3 Column 3.
 - Visual-to-raw mapping: `Jever` → `Jever 0,33`; `Jever Zitrone AF` → `Jever 0,50`; `Jever AF` → `Jever Alkoholfrei`; `Waizen` → `Weizen`; `Waizen AF` → `Büble`. Other display labels remain their existing product names.
@@ -181,7 +189,7 @@ Latest CEO360 request: transform CEO360 into a Digital Twin platform by register
 
 ## Prioritized backlog
 ### P0
-- None. The requested core ordering and kitchen workflow is operational, and the five undefined-variable findings are resolved.
+- None. The requested core ordering and kitchen workflow, including the final Speisen layout and side-dish flow, is operational.
 
 ### P1
 - Add authenticated staff roles and an audit trail for voids, discounts, and KDS overrides.
@@ -195,7 +203,7 @@ Latest CEO360 request: transform CEO360 into a Digital Twin platform by register
 - Add printer adapters and kitchen bump-bar support.
 
 ## Next tasks
-1. Submission/user acceptance review of the stable build, including Smart Table Operations and the 13-asset CEO360 Digital Assets registry.
+1. User acceptance review of the finalized Speisen 3×6 grid and side-dish workflow.
 2. Configure the preview edge to pass credentialed CORS preflight headers through unchanged if cross-origin cookie testing is required; no application-code change is needed.
 3. Upload LAB-002 only if an official technical board becomes available.
 4. Pilot on two physical devices connected to the same restaurant network.

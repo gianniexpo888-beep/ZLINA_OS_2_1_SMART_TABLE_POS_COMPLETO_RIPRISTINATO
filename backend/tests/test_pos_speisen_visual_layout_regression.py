@@ -136,3 +136,5 @@ def test_speisen_test_hooks_and_search_alias_wiring(pos_source):
     assert "pos-speisen-empty-slot-" in pos_source
     assert "pos-side-dish-" in pos_source
     assert "r.searchText" in pos_source
+    assert "c.dataset.rawProductName=text" in pos_source
+    assert "window.marinaPosCartSnapshot=marinaPosCartSnapshot" in pos_source
