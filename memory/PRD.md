@@ -1,5 +1,11 @@
 # ZLINA OS – Product Requirements and Handoff
 
+## 2026-07-23 — Complete Project ZIP Export
+- Rebuilt `/app/downloads/zlina-os-complete-project-latest.zip` after the latest Speisen and Snack changes.
+- Archive contains 1,755 entries (complete application source, assets, tests, memory documentation, and test reports) and passes ZIP integrity validation. SHA-256: `ad6cf5dc2642f9fc6d22e13265348068021a2d313f03004f11b64a78189d5319`.
+- Security/size exclusions: runtime `.env` files, `memory/test_credentials.md`, `.git`, `.emergent`, dependency directories, Python environments/caches, and older generated downloads. Safe `.env.example` templates are included for frontend and backend.
+- Public download route returns HTTP 200: `/downloads/zlina-os-complete-project-latest.zip`.
+
 ## 2026-07-23 — Snack Presentation-Only Fixed 3×6 Grid
 - Added `SNACKS_VISUAL_LAYOUT` with the exact user-approved 18-button order across three rows. The category renderer now uses three rows and exposes `pos-snacks-slot-1` through `pos-snacks-slot-18`.
 - Preserved every existing raw product name, price, image mapping, SKU/product ID, catalog/database record, category, search key, click target, sauce workflow, cart payload, and ordering path. No backend or business-logic code changed.
