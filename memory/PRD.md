@@ -1,5 +1,13 @@
 # ZLINA OS – Product Requirements and Handoff
 
+## 2026-07-23 — EIS 3×6 Visual Grid + SAHNE Add-on
+- Added a visual-only `EIS_VISUAL_LAYOUT` matching the requested fixed 3×6 arrangement. Existing raw EIS layout order remains unchanged for search/order behavior; Sahne is appended as the only new runtime option.
+- Row 3 column 5 is one intentional non-clickable blank slot. Row 3 column 6 is `Sahne`, category `EIS`, independently sellable at €1.00.
+- Existing 16 EIS products, product IDs/catalog, categories, prices, images, search keys, database/backend, and all non-EIS category order/layouts remain unchanged. No image was added or reassigned for Sahne.
+- Added stable test hooks for the new blank slot, Sahne button, and Sahne search result. The existing dynamic category hook `pos-eis-11` remains available.
+- Browser acceptance passes: exact 18-slot order, blank slot, Sahne position/price, cart raw object `{label/name: Sahne, category: EIS, price: 1}`, and Sahne search result. Focused existing regressions: 14/14 passing; broader suite remains 59/60 with only the documented preview-edge credentialed CORS preflight failure.
+- Iteration 26's frontend automation used an ambiguous text selector (`Eis` also matched `Speisen`); corrected main-agent testing with `pos-eis-11` passes. No application UI defect was found.
+
 ## 2026-07-22 — POS Product Name Display Cleanup (`MIT`)
 - Added one presentation-only formatter, `marinaDisplayProductName`, removing standalone `mit/MIT` case-insensitively and normalizing whitespace. Substrings remain untouched (`Mittel` is unchanged).
 - Applied only to visible POS product cards/search results, cart lines, kitchen/bar/cash print previews, delivery receipt display, and RG receipt-copy display.
