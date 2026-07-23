@@ -693,7 +693,14 @@ def read_catalog():
         source,
         re.S,
     )
-    return json.loads(match.group(1)) if match else {"products": []}
+    catalog_data = json.loads(match.group(1)) if match else {"products": []}
+    additions_match = re.search(r"const ZLINA_CATALOG_ADDITIONS=(\[.*?\]);", source, re.S)
+    additions = json.loads(additions_match.group(1)) if additions_match else []
+    existing_ids = {str(product.get("id") or "") for product in catalog_data.get("products", [])}
+    catalog_data.setdefault("products", []).extend(
+        product for product in additions if str(product.get("id") or "") not in existing_ids
+    )
+    return catalog_data
 
 
 def station_for(line):

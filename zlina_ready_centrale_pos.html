@@ -2163,11 +2163,11 @@ html,body{background:radial-gradient(circle at 38% 0%,rgba(25,67,105,.18),transp
   </div>
 </div>
 
-<div class="pizzaOverlay" id="pizzaOverlay">
+<div class="pizzaOverlay" id="pizzaOverlay" data-testid="pos-selection-modal">
   <div class="pizzaWindow">
-    <div class="pizzaHead" id="pizzaHead" style="justify-content:space-between;"><span id="pizzaHeadText">99* PIZZA: Pizza AuswahlFenster</span><button class="pizzaBtn" style="min-width:58px;height:46px;font-size:28px;padding:0 10px" onclick="confirmCurrentAuswahl()">V</button></div>
-    <div class="pizzaList" id="pizzaList"></div>
-    <div class="pizzaFoot"><button class="pizzaBtn" onclick="closePizzaAuswahl()">Escape</button><button class="pizzaBtn" onclick="closePizzaAuswahl()">Enter</button></div>
+    <div class="pizzaHead" id="pizzaHead" style="justify-content:space-between;"><span id="pizzaHeadText" data-testid="pos-selection-modal-title">99* PIZZA: Pizza AuswahlFenster</span><button class="pizzaBtn" data-testid="pos-selection-confirm-button" style="min-width:58px;height:46px;font-size:28px;padding:0 10px" onclick="confirmCurrentAuswahl()">V</button></div>
+    <div class="pizzaList" id="pizzaList" data-testid="pos-selection-options"></div>
+    <div class="pizzaFoot"><button class="pizzaBtn" data-testid="pos-selection-cancel-button" onclick="closePizzaAuswahl()">Escape</button><button class="pizzaBtn" data-testid="pos-selection-close-button" onclick="closePizzaAuswahl()">Enter</button></div>
   </div>
 </div>
 
@@ -2340,13 +2340,24 @@ Operai</div>
 
 <script>
 const CATS=[{"id":"GETRAENKE","label":"Getränke","cls":"w"},{"id":"KUCHEN","label":"Kuchen","cls":"y"},{"id":"ALKOHOL","label":"Drink mit Alkohol","cls":"p small"},{"id":"SPEISEN","label":"Speisen","cls":"b"},{"id":"SNACKS","label":"Snack","cls":"r"},{"id":"BACKKARTOFFEL","label":"Backkartoffel","cls":"y small"},{"id":"FISCHBROETCHEN","label":"Fischbrötchen","cls":"g small"},{"id":"BURGER","label":"Burger","cls":"g"},{"id":"COMBO","label":"Combo","cls":"g"},{"id":"BACKWAREN","label":"Backwaren","cls":"r"},{"id":"ABHOL_CAT","label":"Bericht","cls":"g"},{"id":"EIS","label":"Eis","cls":"b"}];
+const ZLINA_CATALOG_ADDITIONS=[{"id":"HOT-021","sku":"HOT-021","name":"Backfisch Kartoffelsalat","category":"Speisen","price":9.9,"cost":2.1,"station":"KDC","prep":4,"description":"Backfisch · Kartoffelsalat · Remoulade","available":true}];
+if(window.ZLINA_OFFICIAL_CATALOG&&Array.isArray(window.ZLINA_OFFICIAL_CATALOG.products)){
+  ZLINA_CATALOG_ADDITIONS.forEach(product=>{
+    if(!window.ZLINA_OFFICIAL_CATALOG.products.some(existing=>existing.id===product.id))window.ZLINA_OFFICIAL_CATALOG.products.push(product);
+  });
+}
 const LAYOUTS={"GETRAENKE":[["Pepsi","white"],["Pepsi Zero","white"],["Mirinda","white"],["7Up","white"],["Apfelschorle","white"],["Bionade","white"],["Eistee Pfirsich","white"],["Eistee Zitrone","white"],["Wasser Still","white"],["Wasser Sprudel","white"]],"KUCHEN":[["Käsekuchen","yellow"],["Mandarinenkuchen","yellow"],["Apfelkuchen","yellow"],["Schokokuchen","yellow"],["Muffin Schoko","yellow"],["Muffin Vanille","yellow"],["Donut Schoko","yellow"],["Donut Zucker","yellow"]],"ALKOHOL":[["Jever 0,33","purple"],["Jever 0,50","purple"],["Jever Alkoholfrei","purple"],["Radeberger","purple"],["Krombacher","purple"],["Krombacher Radler","purple"],["Büble","purple"],["Weizen","purple"],["Weißwein","purple"],["Rotwein","purple"],["Hugo","purple"],["Aperol Spritz","purple"],["Prosecco","purple"]],"SPEISEN":[["Jäger Schnitzel mit Pommes","blue"],["Ungarisches Schnitzel mit Pommes","blue"],["Hähnchenfilet paniert mit Pommes","blue"],["Hähnchenkeule mit Kartoffeln","blue"],["2 Hähnchenspieße mit Pommes","blue"],["Frikadelle mit Pommes","blue"],["Backfisch mit Pommes","blue"],["Backfisch mit Gemüse","blue"],["Matjes mit Kartoffeln","blue"],["Fischfrikadelle mit Kartoffelsalat","blue"],["Fischfrikadelle mit Pommes","blue"]],"SNACKS":[["Pommes Klein 100 g","red"],["Pommes Mittel 200 g","red"],["Pommes Groß 300 g","red"],["Kringel Klein 200 g","red"],["Kringel Groß 300 g","red"],["Fisch Frikadelle","red"],["Nuggets 4","red"],["Nuggets 6","red"],["Nuggets 8","red"],["Chicken Sticks 2","red"],["Chicken Sticks 4","red"],["Chicken Sticks 6","red"],["Chicken Wings 6","red"],["Chicken Wings 12","red"],["Chicken Tender 2","red"],["Chicken Tender 4","red"],["Chicken Tender 8","red"],["Nuggets + Pommes","red"]],"BACKKARTOFFEL":[["Backkartoffel Classic","yellow"],["Backkartoffel Chicken","yellow"],["Backkartoffel Shrimps","yellow"],["Backkartoffel Matjes","yellow"],["Backkartoffel Stremellachs","yellow"],["Backkartoffel Marinierter Lachs","yellow"]],"FISCHBROETCHEN":[["Matjesbrötchen","green"],["Stremellachsbrötchen","green"],["Marinierter Lachsbrötchen","green"],["Shrimpsbrötchen","green"],["Fischfrikadellenbrötchen","green"]],"BURGER":[["Frikadellenbrötchen","green"],["Hamburger","green"],["Cheeseburger","green"],["Star Burger","green"],["Chicken Burger","green"],["Double Star Burger","green"]],"COMBO":[["6 Wings Menü","green"],["12 Wings Menü","green"],["18 Wings Menü","green"],["Chicken Burger Menü","green"],["Star Burger Menü","green"],["Double Star Burger Menü","green"],["Matjes Menü","green"],["Backfisch Menü","green"],["Schnitzel Menü","green"],["Kids Hamburger Menü","green"],["Kids Chicken Burger Menü","green"],["Kids Nuggets Menü","green"]],"BACKWAREN":[["Croissant","red"],["Brezel","red"],["Käsestange","red"],["Baguette","red"],["Brot","red"]],"EIS":[["Viennetta Kirsch","purple"],["Viennetta Erdbeer","purple"],["Viennetta Waldfrucht","purple"],["Viennetta Schoko","purple"],["Magnum Classic","purple"],["Magnum Mandel","purple"],["Magnum White","purple"],["Cornetto Nuss","purple"],["Cornetto Zitrone","purple"],["Cornetto Erdbeer","purple"],["Cornetto King","purple"],["Nogger","purple"],["Calippo Cola","purple"],["Calippo Limette","purple"],["Flutschfinger","purple"],["Push Up Haribo","purple"]]};
+LAYOUTS.SPEISEN.push(["Schnitzel mit Kartoffelsalat","blue"],["Backfisch Kartoffelsalat","blue"]);
 LAYOUTS.SNACKS.splice(14,0,["Chicken Wings 18","red"]);
 LAYOUTS.SNACKS.splice(18,0,["Chicken Box XXL","red"],["Frikadelle + Pommes","red"],["Fisch Frikadelle + Pommes","red"]);
 LAYOUTS.EIS.push(["Sahne","purple"]);
 const EIS_VISUAL_LAYOUT=[["Calippo Cola","purple"],["Calippo Limette","purple"],["Flutschfinger","purple"],["Push Up Haribo","purple"],["Magnum Classic","purple"],["Magnum Mandel","purple"],["Cornetto Nuss","purple"],["Cornetto Zitrone","purple"],["Cornetto Erdbeer","purple"],["Cornetto King","purple"],["Magnum White","purple"],["Nogger","purple"],["Viennetta Kirsch","purple"],["Viennetta Schoko","purple"],["Viennetta Erdbeer","purple"],["Viennetta Waldfrucht","purple"],["",""],["Sahne","purple"]];
 const ALKOHOL_VISUAL_LAYOUT=[["Jever 0,33","purple","Jever"],["Jever 0,50","purple","Jever Zitrone AF"],["Jever Alkoholfrei","purple","Jever AF"],["",""],["",""],["",""],["Radeberger","purple"],["Krombacher","purple"],["Krombacher Radler","purple"],["",""],["Weizen","purple","Waizen"],["Büble","purple","Waizen AF"],["Weißwein","purple"],["Rotwein","purple"],["",""],["Hugo","purple"],["Aperol Spritz","purple"],["Prosecco","purple"]];
+const SPEISEN_VISUAL_LAYOUT=[["Jäger Schnitzel mit Pommes","blue","Jäger Schnitzel Pommes"],["Ungarisches Schnitzel mit Pommes","blue","Ungarisches Schnitzel Pommes"],["",""],["2 Hähnchenspieße mit Pommes","blue","2 Hähnchenspieße Pommes"],["Hähnchenfilet paniert mit Pommes","blue","Hähnchenfilet paniert Pommes"],["Frikadelle mit Pommes","blue","Frikadelle Pommes"],["Schnitzel mit Kartoffelsalat","blue","Schnitzel","SIDE_DISH"],["Hähnchenfilet paniert mit Pommes","blue","Hähnchenfilet paniert","SIDE_DISH"],["Hähnchenkeule mit Kartoffeln","blue","Hähnchenkeule Pommes"],["",""],["",""],["Matjes mit Kartoffeln","blue","Matjes Kartoffelsalat"],["Backfisch mit Pommes","blue","Backfisch Pommes"],["Backfisch mit Gemüse","blue","Backfisch Gemüse"],["Backfisch Kartoffelsalat","blue"],["",""],["Fischfrikadelle mit Pommes","blue","Fischfrikadelle Pommes"],["Fischfrikadelle mit Kartoffelsalat","blue","Fischfrikadelle Kartoffelsalat"]];
+const SPEISEN_PRODUCT_IMAGE_FALLBACKS={"Backfisch Kartoffelsalat":"Backfisch mit Pommes","Schnitzel mit Kartoffelsalat":"Jäger Schnitzel mit Pommes"};
 const PRICES={"GETRAENKE":{"Pepsi":3,"Pepsi Zero":3,"Mirinda":3,"7Up":3,"Apfelschorle":3,"Bionade":3,"Eistee Pfirsich":3,"Eistee Zitrone":3,"Wasser Still":3,"Wasser Sprudel":3},"KUCHEN":{"Käsekuchen":3,"Mandarinenkuchen":3,"Apfelkuchen":3,"Schokokuchen":3,"Muffin Schoko":4.5,"Muffin Vanille":4.5,"Donut Schoko":4.5,"Donut Zucker":4.5},"ALKOHOL":{"Jever 0,33":3.5,"Jever 0,50":3.5,"Jever Alkoholfrei":3.5,"Radeberger":3.5,"Krombacher":3.5,"Krombacher Radler":3.5,"Büble":3.5,"Weizen":4,"Weißwein":6,"Rotwein":6,"Hugo":6,"Aperol Spritz":6,"Prosecco":6},"SPEISEN":{"Jäger Schnitzel mit Pommes":10.5,"Ungarisches Schnitzel mit Pommes":10.5,"Hähnchenfilet paniert mit Pommes":9.9,"Hähnchenkeule mit Kartoffeln":8.5,"2 Hähnchenspieße mit Pommes":8.9,"Frikadelle mit Pommes":9.5,"Backfisch mit Pommes":9.5,"Backfisch mit Gemüse":9.9,"Matjes mit Kartoffeln":8.9,"Backkartoffel mit Matjes":11.5,"Backkartoffel mit Stremellachs":12.5,"Backkartoffel mit mariniertem Lachs":12.5,"Fischfrikadelle mit Kartoffelsalat":13.5,"Fischfrikadelle mit Pommes":9.5},"SNACKS":{"Pommes Klein 100 g":2.7,"Pommes Mittel 200 g":3.6,"Pommes Groß 300 g":4,"Kringel Klein 200 g":3.5,"Kringel Groß 300 g":5,"Fisch Frikadelle":6,"Nuggets 4":4.5,"Nuggets 6":5.5,"Nuggets 8":6.5,"Chicken Sticks 2":4.5,"Chicken Sticks 4":5.5,"Chicken Sticks 6":6.5,"Chicken Wings 6":6,"Chicken Wings 12":9,"Chicken Wings 18":12,"Chicken Tender 2":5,"Chicken Tender 4":7.5,"Chicken Tender 8":11,"Chicken Box XXL":12,"Frikadelle + Pommes":9.5,"Fisch Frikadelle + Pommes":9.5,"Nuggets + Pommes":6.5},"BACKKARTOFFEL":{"Backkartoffel Classic":7.5,"Backkartoffel Chicken":9.5,"Backkartoffel Shrimps":10.5,"Backkartoffel Matjes":11.5,"Backkartoffel Stremellachs":12.5,"Backkartoffel Marinierter Lachs":12.5},"FISCHBROETCHEN":{"Matjesbrötchen":5,"Stremellachsbrötchen":6,"Marinierter Lachsbrötchen":6.5,"Shrimpsbrötchen":6,"Fischfrikadellenbrötchen":6},"BURGER":{"Frikadellenbrötchen":5.5,"Hamburger":6,"Cheeseburger":6.5,"Star Burger":6,"Chicken Burger":5.5,"Double Star Burger":8},"COMBO":{"6 Wings Menü":9.5,"12 Wings Menü":12.5,"18 Wings Menü":15,"Chicken Burger Menü":9.5,"Star Burger Menü":10,"Double Star Burger Menü":12,"Matjes Menü":10.5,"Backfisch Menü":11.5,"Schnitzel Menü":12.5,"Kids Hamburger Menü":7,"Kids Chicken Burger Menü":7,"Kids Nuggets Menü":7},"BACKWAREN":{"Croissant":3.5,"Brezel":3.5,"Käsestange":3.5,"Baguette":4.5,"Brot":4.5},"EIS":{"Viennetta Kirsch":6,"Viennetta Erdbeer":6,"Viennetta Waldfrucht":6,"Viennetta Schoko":6,"Magnum Classic":4,"Magnum Mandel":4,"Magnum White":4,"Cornetto Nuss":3.5,"Cornetto Zitrone":3.5,"Cornetto Erdbeer":3.5,"Cornetto King":4.5,"Nogger":3.5,"Calippo Cola":2.5,"Calippo Limette":2.5,"Flutschfinger":2.5,"Push Up Haribo":3}};
+PRICES.SPEISEN["Schnitzel mit Kartoffelsalat"]=9.2;
+PRICES.SPEISEN["Backfisch Kartoffelsalat"]=9.9;
 PRICES.EIS.Sahne=1;
 function marinaDefaultSellingPrice(category,name){const cat=String(category||'').toUpperCase(),label=String(name||'').toLowerCase();if(/wasser|water/.test(label))return 2.5;if(/espresso|kaffee|coffee|caff/.test(label))return 2.8;if(cat==='GETRAENKE')return 3;if(cat==='KUCHEN')return 5.5;if(cat==='EIS')return 4.5;if(cat==='BACKWAREN')return 4.5;if(cat==='BURGER')return 7.5;if(cat==='FISCHBROETCHEN')return 6;if(cat==='BACKKARTOFFEL')return 9.5;if(cat==='SNACKS')return /pommes/.test(label)?4.5:6;if(cat==='SPEISEN')return 10.5;if(cat==='COMBO')return 11.5;if(cat==='ALKOHOL'){if(/wein|wine|prosecco/.test(label))return 6.5;if(/hugo|aperol|spritz|cocktail/.test(label))return 9.5;return 5}return 6;}
 try{ window.PRICES = PRICES; window.CATS = CATS; window.LAYOUTS = LAYOUTS; }catch(e){}
@@ -2358,7 +2369,7 @@ Crossies:[['Majo +',0.5],['Ketchup +',0.5],['Senf +',0.5],['Remoula +',0.5],['Ma
 Frikadele:[['Majo +',0.5],['Ketchup +',0.5],['Senf +',0.5],['Remoula +',0.5],['Majo + Ketchup',1]],
 'Fisch Frikadele':[['Majo +',0.5],['Ketchup +',0.5],['Senf +',0.5],['Remoula +',0.5],['Majo + Ketchup',1]]
 };
-const SPEISEN_BEILAGE=[['Pommes',5],['Kringel',6],['Ins. Patate',5],['Verdure',5]];
+const SPEISEN_BEILAGE=[['Gemüse',0],['Kartoffelsalat',0]];
 const SPEISEN_SALSE=[['Majo +',0.5],['Ketchup +',0.5],['Senf +',0.5],['Remoula +',0.5],['Majo + Ketchup',1],['no salsa',0],['salsa separata',0],['salsa doppia',0]];
 
 
@@ -2949,10 +2960,11 @@ function marinaGetCategoryImage(cat){
 function marinaGetProductImage(label,cat){
   try{
     const clean=String(label||'').replace(/\n/g,' ').trim();
-    return ZLINA_PROD_IMAGES[String(cat||'')+'|'+clean] || (window.marinaInventoryProductImageForMenu?window.marinaInventoryProductImageForMenu(clean,cat):null) || null;
+    const fallback=SPEISEN_PRODUCT_IMAGE_FALLBACKS[clean]||'';
+    return ZLINA_PROD_IMAGES[String(cat||'')+'|'+clean] || ZLINA_PROD_IMAGES[String(cat||'')+'|'+fallback] || (window.marinaInventoryProductImageForMenu?window.marinaInventoryProductImageForMenu(clean,cat):null) || null;
   }catch(e){return null}
 }
-function renderCats(){const p=document.getElementById('catPanel');p.innerHTML='';CATS.forEach(c=>{const d=document.createElement('div');d.className='btn '+c.cls+(c.id===current?' active':'');const img=(c.id==='ABHOL_CAT')?(window.MARINA_BERICHT_FIXED_IMAGE||''):marinaGetCategoryImage(c.id);if(c.id==='ABHOL_CAT'){d.innerHTML='Bericht';d.classList.add('berichtCat');marinaApplyMenuImage(d,img);d.onclick=()=>openBerichtOriginal()}else{d.innerHTML=c.label;marinaApplyMenuImage(d,img);d.onclick=()=>selectCategory(c.id)}p.appendChild(d)})}
+function renderCats(){const p=document.getElementById('catPanel');p.innerHTML='';CATS.forEach(c=>{const d=document.createElement('div');d.className='btn '+c.cls+(c.id===current?' active':'');d.setAttribute('data-testid','pos-category-'+String(c.id).toLowerCase().replace(/_/g,'-'));const img=(c.id==='ABHOL_CAT')?(window.MARINA_BERICHT_FIXED_IMAGE||''):marinaGetCategoryImage(c.id);if(c.id==='ABHOL_CAT'){d.innerHTML='Bericht';d.classList.add('berichtCat');marinaApplyMenuImage(d,img);d.onclick=()=>openBerichtOriginal()}else{d.innerHTML=c.label;marinaApplyMenuImage(d,img);d.onclick=()=>selectCategory(c.id)}p.appendChild(d)})}
 let marinaProductSearchTerm='';
 function marinaNormalizeSearchText(v){return String(v||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim()}
 function marinaProductSearchInput(v){marinaProductSearchTerm=String(v||'');renderGrid()}
@@ -2973,7 +2985,7 @@ function marinaToggleProductSearch(open){
 }
 function marinaTouchKey(k){const i=document.getElementById('marinaProductSearch');if(!i){return;}i.value=(i.value||'')+String(k||'');marinaProductSearchInput(i.value);}
 function marinaTouchBack(){const i=document.getElementById('marinaProductSearch');if(!i){return;}i.value=(i.value||'').slice(0,-1);marinaProductSearchInput(i.value);} 
-function marinaAllSearchableProducts(){const rows=[];Object.keys(LAYOUTS||{}).forEach(cat=>{(LAYOUTS[cat]||[]).forEach(spec=>{const text=spec&&spec[0]?String(spec[0]).replace(/\n/g,' ').trim():'';if(!text)return;if(window.marinaAdminIsMenuHidden&&window.marinaAdminIsMenuHidden(text,cat))return;const price=(PRICES[cat]&&PRICES[cat][text])||0;rows.push({text,cat,cls:(spec[1]||''),price});});});const seen=new Set();return rows.filter(r=>{const k=marinaNormalizeSearchText(r.cat+'|'+r.text);if(seen.has(k))return false;seen.add(k);return true;});}
+function marinaAllSearchableProducts(){const rows=[];const visualLayouts={SPEISEN:SPEISEN_VISUAL_LAYOUT,ALKOHOL:ALKOHOL_VISUAL_LAYOUT,EIS:EIS_VISUAL_LAYOUT};const visualByRaw={};Object.entries(visualLayouts).forEach(([cat,specs])=>{(specs||[]).forEach(spec=>{const raw=spec&&spec[0]?String(spec[0]).trim():'';const visual=spec&&spec[2]?String(spec[2]).trim():raw;if(!raw)return;const key=cat+'|'+raw;visualByRaw[key]=visualByRaw[key]||[];if(visual&&!visualByRaw[key].includes(visual))visualByRaw[key].push(visual);});});Object.keys(LAYOUTS||{}).forEach(cat=>{(LAYOUTS[cat]||[]).forEach(spec=>{const text=spec&&spec[0]?String(spec[0]).replace(/\n/g,' ').trim():'';if(!text)return;if(window.marinaAdminIsMenuHidden&&window.marinaAdminIsMenuHidden(text,cat))return;const aliases=visualByRaw[cat+'|'+text]||[];const visualText=aliases[0]||text;const price=(PRICES[cat]&&PRICES[cat][text])||0;rows.push({text,visualText,searchText:[text].concat(aliases).join(' '),cat,cls:(spec[1]||''),price});});});const seen=new Set();return rows.filter(r=>{const k=marinaNormalizeSearchText(r.cat+'|'+r.text);if(seen.has(k))return false;seen.add(k);return true;});}
 function renderGrid(){
   const g=document.getElementById('itemGrid');
   if(!g)return;
@@ -2989,7 +3001,7 @@ function renderGrid(){
   const term=marinaNormalizeSearchText(marinaDisplayProductName(marinaProductSearchTerm));
   if(term){
     g.classList.add('marinaSearchResults');
-    const matches=marinaAllSearchableProducts().filter(r=>marinaNormalizeSearchText(marinaDisplayProductName(r.text)+' '+r.cat).includes(term)).slice(0,18);
+    const matches=marinaAllSearchableProducts().filter(r=>marinaNormalizeSearchText(marinaDisplayProductName(r.searchText)+' '+r.cat).includes(term)).slice(0,18);
     if(!matches.length){
       const c=document.createElement('div');c.className='item searchEmpty zl-empty-slot';c.innerHTML='<span class="zl-empty-message">Nessun prodotto trovato</span>';g.appendChild(c);
       for(let i=1;i<18;i++){const e=document.createElement('div');e.className='item zl-empty-slot';g.appendChild(e)}
@@ -3000,7 +3012,7 @@ function renderGrid(){
       if(!r){c.className='item zl-empty-slot';g.appendChild(c);continue;}
       c.className='item searchResult zl-product-card'+clsMap(r.cls);
       if(r.cat==='EIS'&&r.text==='Sahne')c.setAttribute('data-testid','pos-search-sahne-result');
-      c.innerHTML=cardMarkup(r.text,r.cat,r.price,r.cat);
+      c.innerHTML=cardMarkup(r.visualText,r.cat,r.price,r.cat);
       marinaApplyMenuImage(c,marinaGetProductImage(r.text,r.cat));
       c.onclick=()=>{current=r.cat;renderCats();addToComanda(r.text);};
       g.appendChild(c);
@@ -3008,12 +3020,12 @@ function renderGrid(){
     return;
   }
   g.classList.remove('marinaSearchResults');
-  const items=current==='EIS'?EIS_VISUAL_LAYOUT:(current==='ALKOHOL'?ALKOHOL_VISUAL_LAYOUT:(LAYOUTS[current]||[]));
+  const items=current==='EIS'?EIS_VISUAL_LAYOUT:(current==='ALKOHOL'?ALKOHOL_VISUAL_LAYOUT:(current==='SPEISEN'?SPEISEN_VISUAL_LAYOUT:(LAYOUTS[current]||[])));
   const slotCount=current==='SNACKS'?24:18;
   g.style.setProperty('grid-template-rows',current==='SNACKS'?'repeat(4,minmax(0,1fr))':'repeat(3,minmax(0,1fr))','important');
   for(let i=0;i<slotCount;i++){
     const spec=items[i]||['',''];const text=spec[0]||'';const cls=spec[1]||'';const visualText=spec[2]||text;const c=document.createElement('div');
-    if(!text){c.className='item zl-empty-slot';if(current==='EIS'&&i===16)c.setAttribute('data-testid','pos-eis-empty-slot');if(current==='ALKOHOL')c.setAttribute('data-testid','pos-alkohol-empty-slot-'+(i+1));g.appendChild(c);continue;}
+    if(!text){c.className='item zl-empty-slot';if(current==='EIS'&&i===16)c.setAttribute('data-testid','pos-eis-empty-slot');if(current==='ALKOHOL')c.setAttribute('data-testid','pos-alkohol-empty-slot-'+(i+1));if(current==='SPEISEN')c.setAttribute('data-testid','pos-speisen-empty-slot-'+(i+1));g.appendChild(c);continue;}
     if(window.marinaAdminIsMenuHidden&&window.marinaAdminIsMenuHidden(text,current)){
       c.className='item hidden-pos-item zl-empty-slot';g.appendChild(c);continue;
     }
@@ -3022,9 +3034,10 @@ function renderGrid(){
     c.className='item zl-product-card'+clsMap(cls);
     if(current==='EIS'&&text==='Sahne')c.setAttribute('data-testid','pos-eis-sahne-button');
     if(current==='ALKOHOL')c.setAttribute('data-testid','pos-alkohol-slot-'+(i+1));
+    if(current==='SPEISEN')c.setAttribute('data-testid','pos-speisen-slot-'+(i+1));
     c.innerHTML=cardMarkup(visualText,current,price,'');
     marinaApplyMenuImage(c,marinaGetProductImage(text,current));
-    c.onclick=()=>addToComanda(text);
+    c.onclick=()=>addToComanda(text,{sideDishSelection:spec[3]==='SIDE_DISH',displayLabel:visualText});
     g.appendChild(c);
   }
 }
@@ -3049,12 +3062,12 @@ function assignAbhol(){const n=parseInt(qtyBuffer,10);if(!isNaN(n)&&n>0){abholNu
 function addBasePizza(label,price){marinaResetScaricoVendita();const qty=getQty();const cat=(label==='Pizza mini'?'PIZZA_MINI':'PIZZA');for(let i=0;i<qty;i++)cart.push({label,name:label,category:cat,...marinaInventoryMetaForMenuItem(label,cat),price:hausMode?0:price,haus:hausMode,wr:wrMode,togo:togoMode});resetQty();renderComanda()}
 function normalizePizzaPopupLabel(label){const map={'Fungi':'Champions','Paprica':'Paprika','Cipolla':'Cipolla','Pizza':'PIZZA'};return map[label]||label}
 function normalizeSauceLabel(label){return label}
-function openSpeisenAuswahl(productLabel){
+function openSpeisenAuswahl(productLabel,displayLabel){
   pendingSpeisenProduct=productLabel;
   pendingSpeisenSide=null;
   speisenPopupType='BEILAGE';
   speisenSelections=[];
-  document.getElementById('pizzaHeadText').textContent=productLabel+': Beilage';
+  document.getElementById('pizzaHeadText').textContent=marinaDisplayProductName(displayLabel||productLabel)+': Beilage wählen';
   const vbtn=document.querySelector('#pizzaHead .pizzaBtn');
   if(vbtn) vbtn.style.display='none';
   renderSpeisenAuswahlList();
@@ -3068,6 +3081,7 @@ function renderSpeisenAuswahlList(){
     const count = speisenSelections.filter(x=>x===row[0]).length;
     const d=document.createElement('div');
     d.className='pizzaRow'+(count>0?' sel':'');
+    d.setAttribute('data-testid','pos-side-dish-'+String(row[0]).toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-button');
     d.innerHTML='<span>'+(idx+1)+'</span><span>'+row[0]+'</span><span style="text-align:right">'+row[1].toFixed(2).replace('.',',')+(count>0?'   '+count:'')+'</span>';
     d.onclick=()=>toggleSpeisenSelection(row[0]);
     list.appendChild(d);
@@ -3088,19 +3102,14 @@ function confirmSpeisenAuswahl(){
   if(!pendingSpeisenProduct){closePizzaAuswahl();return}
   if(speisenPopupType==='BEILAGE'){
     pendingSpeisenSide = speisenSelections[0] || null;
-    speisenPopupType='SALSE';
-    speisenSelections=[];
-    document.getElementById('pizzaHeadText').textContent=pendingSpeisenProduct+': Salse';
-    renderSpeisenAuswahlList();
-    return;
-  }
-  if(pendingSpeisenSide){
     const sidePrice = 0; // 1 contorno incluso nel prezzo Speisen
     cart.push({label:pendingSpeisenSide,name:pendingSpeisenSide,category:'SPEISEN',...marinaInventoryMetaForMenuItem(pendingSpeisenSide,'SPEISEN'),price:hausMode?0:sidePrice,haus:hausMode,wr:wrMode,togo:togoMode});
-  }
-  for(const label of speisenSelections){
-    let price=(PRICES['SPEISEN']&&PRICES['SPEISEN'][label]!=null)?PRICES['SPEISEN'][label]:0;
-    cart.push({label,name:label,category:'SPEISEN',...marinaInventoryMetaForMenuItem(label,'SPEISEN'),price:hausMode?0:price,haus:hausMode,wr:wrMode,togo:togoMode});
+    speisenSelections=[];
+    pendingSpeisenProduct=null;
+    pendingSpeisenSide=null;
+    closePizzaAuswahl();
+    renderComanda();
+    return;
   }
   speisenSelections=[];
   pendingSpeisenProduct=null;
@@ -3202,7 +3211,7 @@ function closePizzaAuswahl(){
   pendingSpeisenSide=null;
 }
 function selectCategory(id){if(id==='ABHOL_CAT'){assignAbhol();return}marinaProductSearchTerm='';const psi=document.getElementById('marinaProductSearch');if(psi)psi.value='';current=id;if(id==='PIZZA'){addBasePizza('PIZZA',11);openPizzaAuswahl('PIZZA')}if(id==='PIZZA_MINI'){addBasePizza('Pizza mini',8);openPizzaAuswahl('PIZZA_MINI')}renderCats();renderGrid()}
-function addToComanda(text){
+function addToComanda(text,options){
   marinaResetScaricoVendita();
   const label=normalizeLabel(text);
   if((current==='PIZZA'&&label==='PIZZA')||(current==='PIZZA_MINI'&&label==='Pizza mini')) return;
@@ -3228,8 +3237,8 @@ function addToComanda(text){
       return;
     }
   }
-  if(current==='SPEISEN' && ['Pollo spiess','Pollo pailert','Jäger schnitzel','Ungar schnitzel','Backfisch','Scholle','Lachs'].includes(label)){
-    openSpeisenAuswahl(label);
+  if(current==='SPEISEN' && options&&options.sideDishSelection){
+    openSpeisenAuswahl(label,options.displayLabel);
     return;
   }
 }
@@ -11112,7 +11121,8 @@ html,body{font-family:"IBM Plex Sans","Segoe UI",sans-serif!important;background
  window.marinaGetCategoryImage=function(cat){return CAT[String(cat||'')]||null;};
  window.marinaGetProductImage=function(label,cat){
    const clean=String(label||'').replace(/\n/g,' ').trim();
-   return PROD[String(cat||'')+'|'+clean]||null;
+   const fallback=SPEISEN_PRODUCT_IMAGE_FALLBACKS[clean]||'';
+   return PROD[String(cat||'')+'|'+clean]||PROD[String(cat||'')+'|'+fallback]||null;
  };
  document.addEventListener('DOMContentLoaded',()=>setTimeout(()=>{try{renderCats();renderGrid();}catch(e){console.error(e)}},80));
 })();
