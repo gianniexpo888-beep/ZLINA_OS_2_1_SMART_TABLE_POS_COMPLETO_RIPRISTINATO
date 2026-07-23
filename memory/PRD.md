@@ -1,5 +1,12 @@
 # ZLINA OS – Product Requirements and Handoff
 
+## 2026-07-23 — Snack Presentation-Only Fixed 3×6 Grid
+- Added `SNACKS_VISUAL_LAYOUT` with the exact user-approved 18-button order across three rows. The category renderer now uses three rows and exposes `pos-snacks-slot-1` through `pos-snacks-slot-18`.
+- Preserved every existing raw product name, price, image mapping, SKU/product ID, catalog/database record, category, search key, click target, sauce workflow, cart payload, and ordering path. No backend or business-logic code changed.
+- `Fisch Frikadelle`, `Chicken Sticks 6`, `Frikadelle + Pommes`, and `Fisch Frikadelle + Pommes` remain in the raw product structures and search/order flows but are intentionally omitted from the Snack category grid per Option A.
+- Added regression coverage at `backend/tests/test_pos_snacks_visual_layout_regression.py`. Focused regressions pass 27/27; browser validation confirms exact labels/order, all images, representative canonical payload/price, omitted-product search/order availability, no category regressions, no console errors, and no horizontal overflow.
+- Final independent test report: `/app/test_reports/iteration_29.json` with backend 100%, frontend 100%, no defects, and no mocked APIs.
+
 ## 2026-07-23 — Speisen Fixed 3×6 Grid + Side-Dish Workflow
 - Added the exact user-approved 18-slot Speisen presentation grid. Blank slots are Row 1 Column 3, Row 2 Columns 4–5, and Row 3 Column 4.
 - Display-only mappings preserve existing raw products: `Hähnchenkeule Pommes` → `Hähnchenkeule mit Kartoffeln`; `Matjes Kartoffelsalat` → `Matjes mit Kartoffeln`; all requested `mit`-free labels remain searchable by either raw or visible name.
@@ -203,7 +210,7 @@ Latest CEO360 request: transform CEO360 into a Digital Twin platform by register
 - Add printer adapters and kitchen bump-bar support.
 
 ## Next tasks
-1. User acceptance review of the finalized Speisen 3×6 grid and side-dish workflow.
+1. User acceptance review of the finalized Snack and Speisen 3×6 category grids.
 2. Configure the preview edge to pass credentialed CORS preflight headers through unchanged if cross-origin cookie testing is required; no application-code change is needed.
 3. Upload LAB-002 only if an official technical board becomes available.
 4. Pilot on two physical devices connected to the same restaurant network.
