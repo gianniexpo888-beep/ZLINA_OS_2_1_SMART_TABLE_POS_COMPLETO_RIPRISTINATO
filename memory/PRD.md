@@ -1,5 +1,12 @@
 # ZLINA OS – Product Requirements and Handoff
 
+## 2026-07-23 — Drink mit Alkohol 3×6 Visual Layout
+- Added presentation-only `ALKOHOL_VISUAL_LAYOUT` with 18 fixed slots. Empty positions are exactly Row 1 Columns 4–6, Row 2 Column 4, and Row 3 Column 3.
+- Visual-to-raw mapping: `Jever` → `Jever 0,33`; `Jever Zitrone AF` → `Jever 0,50`; `Jever AF` → `Jever Alkoholfrei`; `Waizen` → `Weizen`; `Waizen AF` → `Büble`. Other display labels remain their existing product names.
+- All 13 raw Alkohol products remain present exactly once. Visual aliases do not alter raw click targets, search keys, cart/order payloads, prices, images, product IDs/catalog, category, or backend/database records.
+- Added slot/blank test hooks. Browser acceptance confirms exact 3×6 labels, blanks, original image/price, and raw cart payload when clicking aliases.
+- Regression evidence: `backend/tests/test_pos_alkohol_visual_layout_regression.py` 11/11 passing; final focused regressions 25/25 passing; `test_reports/iteration_27.json` reports no application defects.
+
 ## 2026-07-23 — EIS 3×6 Visual Grid + SAHNE Add-on
 - Added a visual-only `EIS_VISUAL_LAYOUT` matching the requested fixed 3×6 arrangement. Existing raw EIS layout order remains unchanged for search/order behavior; Sahne is appended as the only new runtime option.
 - Row 3 column 5 is one intentional non-clickable blank slot. Row 3 column 6 is `Sahne`, category `EIS`, independently sellable at €1.00.
