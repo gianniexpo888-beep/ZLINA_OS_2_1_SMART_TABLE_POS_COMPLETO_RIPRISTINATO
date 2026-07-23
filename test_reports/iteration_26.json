@@ -1,0 +1,61 @@
+{
+  "summary": "Ran backend + focused POS EIS validation for the Sahne/grid change. Backend regression is stable (59/60 pass; one known preview-edge CORS preflight failure). Static/code-level checks confirm EIS raw layout preservation, visual layout override, and Sahne pricing setup. UI automation hit selector ambiguity on 'Eis' vs 'Speisen' after 3 attempts, so full cart/search runtime assertions for Sahne were not completed in this run.",
+  "backend_issues": {
+    "critical": [
+      {
+        "endpoint": "/api/auth/manager-login (OPTIONS preflight via preview edge)",
+        "issue": "Credentialed CORS preflight response is returned by preview edge with wildcard origin and without Access-Control-Allow-Credentials.",
+        "priority": "HIGH"
+      }
+    ],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "POS category buttons",
+        "issue": "No stable data-testid per category; text-based selector for 'Eis' repeatedly matched 'Speisen' (substring collision), blocking deterministic automation.",
+        "selector": ".cats .btn",
+        "priority": "MEDIUM"
+      }
+    ],
+    "integration_issues": [
+      {
+        "flow": "EIS runtime add/search validation for Sahne",
+        "issue": "Could not complete full runtime assertions due repeated category selector ambiguity (stopped after 3 attempts per loop-prevention).",
+        "affected_selectors": [
+          ".cats .btn:has-text('Eis')",
+          "[data-testid='pos-eis-sahne-button']"
+        ]
+      }
+    ],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_pos_mit_display_regression.py",
+    "/app/tests/pos_price_audit.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "Add deterministic data-testid attributes for each POS category button (e.g., pos-category-eis, pos-category-speisen) to remove selector ambiguity and improve regression reliability.",
+    "Re-run focused UI test for Sahne cart/search payload once category selectors are stable.",
+    "Keep tracking/handling the known preview-edge credentialed CORS preflight mismatch separately from app code."
+  ],
+  "critical_code_review_comments": [
+    "zlina_ready_centrale_pos.html is very large (>700 lines by a wide margin), increasing regression risk and making targeted testing brittle.",
+    "Interactive category controls still miss stable test IDs, violating the testability guideline for critical interactive elements."
+  ],
+  "updated_files": [
+    "/app/test_reports/iteration_26.json",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "success_rate": {
+    "backend": "98%",
+    "frontend": "55%"
+  },
+  "seed_data_creation": "None",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Backend suite run completed: 59/60 pass, only known edge CORS preflight fail. Static EIS checks in zlina_ready_centrale_pos.html confirm LAYOUTS.EIS raw append (Sahne), EIS_VISUAL_LAYOUT 18 slots with blank index 16, and PRICES.EIS.Sahne=1. UI screenshot evidence showed correct EIS visual ordering in one run, but automation flow failed due 'Eis' matching 'Speisen'. Use exact category testid after main-agent adds it, then retest Sahne add/search/cart raw payload assertions.",
+  "rca of the issue": "RCA (frontend testability): category selection relied on substring text match. 'Eis' is contained in 'Speisen', causing accidental Speisen selection in automation and cascading assertion failures. Mitigation: add exact, unique data-testid for each category button and avoid substring text matching in regression scripts."
+}
